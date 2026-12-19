@@ -1,5 +1,7 @@
 // Frames are relative to the survey anchors, in local east/up/south metres.
 // Shooting one November day keeps the sun, shadows and leaves consistent.
+import {MALL,mallPoint} from './mallSite.js'
+import {plaza,projectionOffset} from './mallWalk.js'
 import {VISTAS} from './vistas.js'
 import {STORE,auditoriumFloor} from './pictureHouse.js'
 import {clamp,cos,sin,max,min,mix,rad,ease} from './math.js'
@@ -29,10 +31,12 @@ export const REEL=[
  scene('mall','教育路夜色',19.124,48.9,[4,58,217],[-7.09,168,381],[-9,16,12],[-1,34,13],{size:394,endFov:54})
 ]
 export const cut=5,filmLength=cut*REEL.length
-export function frame(t,geo,aspect=16/9){
- const sec=clamp(t,0,filmLength),i=Math.min(REEL.length-1,Math.floor(sec/cut)),s=REEL[i],u=clamp((sec-i*cut)/cut)
+const booth=mallPoint(0,-projectionOffset.depth)
+const mallOpening={...REEL[0],name:'辛集万达广场 · 三楼影城',site:'mall',vista:'mall',ref:[booth.x,booth.z,MALL.a]}
+export function frame(t,geo,aspect=16/9,atMall=false){
+ const sec=clamp(t,0,filmLength),i=Math.min(REEL.length-1,Math.floor(sec/cut)),s=i===0&&atMall?mallOpening:REEL[i],u=clamp((sec-i*cut)/cut)
  const f=s.screen?u*(.403+.597*u):mix(u,ease(0,1,u),.143)
- const [x,z,a]=s.ref,y=geo.height(x,z)
+ const [x,z,a]=s.ref,y=s===mallOpening?plaza.ground+projectionOffset.rise:geo.height(x,z)
  const tween=([i,j,k],[l,m,n])=>{
   const X=mix(i,l,f),D=mix(k,n,f)
   return {x:x+X*cos(a)-D*sin(a),y:y+mix(j,m,f),z:z+X*sin(a)+D*cos(a)}

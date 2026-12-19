@@ -126,7 +126,7 @@ export class ShopReflection{
   this.look=new T.Vector3();this.direction=new T.Vector3();this.prev=new T.Vector3()
   this.stamp=-100;this.frames=0
   this.image={value:this.target.texture}
-  for(const [m,name] of [[env.mats.glass,'facade-reflection'],[env.mats.shopGlass,'door-reflection']]){
+  for(const [m,name] of [[env.mats.glass,'facade-reflection'],[env.mats.shopGlass,'door-reflection'],[env.mats.portal,'portal-reflection']]){
    const prepare=m.onBeforeCompile.bind(m)
    m.customProgramCacheKey=()=>name
    m.onBeforeCompile=(program,renderer)=>{

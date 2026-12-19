@@ -131,6 +131,7 @@ export class World{
   while(this.queue.length&&(performance.now()-start<limit||force&&this.queue[0].priority<500))this.buildTile(this.queue.shift())
   this.m.go.color.setScalar(this.signalPhase()===0?1.48:.15)
   this.m.stop.color.setScalar(this.signalPhase()===1?1.68:.115)
+  this.env.room=null
   this.landmarks.step(this.env.time,p)
  }
  signalPhase(){return floor(this.env.time/13)%2}

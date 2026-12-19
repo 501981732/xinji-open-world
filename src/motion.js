@@ -1,3 +1,4 @@
+import {mallEntry,mallSurface,mallLanding,mallEye,mallRoof,inMall,plaza,stepMall} from './mallWalk.js'
 import {CarAccess,accessPoint,exitSpace,keepClear} from './alight.js'
 import {inXY,xyPoint} from './xinyuSite.js'
 import {inFoyer,entrance} from './pictureHouse.js'
@@ -7,7 +8,7 @@ import {inRetail,RETAIL,stepRetail,retailEye,floorHeight,portico} from './concou
 import {inGallery} from './gallery.js'
 import {inRinkHall,onRink,RINK} from './ice.js'
 import {iceStep,prepareSkates,CHECKS,ICE_START} from './skate.js'
-import {HOME} from './places.js'
+import {HOME,byId} from './places.js'
 import {Traveller} from './people.js'
 import {SportsCar} from './vehicles.js'
 import {Kit} from './mesh.js'
@@ -69,6 +70,12 @@ export class Motion{
   Object.assign(this.p,initial(loc),{mode,alt})
   const base=this.g.height(loc.x,loc.z)
   this.p.y=mode==='fly'?base+alt:this.g.support(loc.x,loc.z,Number.isFinite(loc.surface)?base+loc.surface:null)
+  if(inMall(this.p)){
+   if(mode!=='walk')return this.locate(byId.mall,'car',true)
+   const {u,d}=mallLanding(this.p),floor=mallSurface(u,d,loc.hall)
+   if(floor==null)return this.locate(mallEntry,'walk',true)
+   this.p.y=plaza.ground+floor
+  }
   if(inRetail(this.p)){
    if(mode!=='walk')return this.locate(HOME,'car',true)
    const floor=floorHeight(loc.z-RETAIL.z,loc.x-RETAIL.x,loc.hall)
@@ -89,6 +96,10 @@ export class Motion{
    return
   }
   game.navigation.auto=false
+  if(inMall(p)&&mode!=='car'){
+   game.ui.toast('万达广场内请步行 · 从一楼东门或南门离场')
+   return
+  }
   if(inRetail(p)&&mode!=='car'){
    game.ui.toast('商场内请步行 · 在一楼西门离场或按上车键')
    return
@@ -130,7 +141,10 @@ export class Motion{
   }
   if(mode==='car'){
    if(inRetail(p)&&!this.parked){Object.assign(p,HOME);contact=null}
-   else if(this.parked&&(dist(p,this.parked)<10||inRetail(p)&&dist(p,this.parked)<190)){
+   else if(inMall(p)&&(!this.parked||dist(p,this.parked)>296)){
+    p.x=byId.mall.x;p.z=byId.mall.z;p.h=byId.mall.h;contact=null
+   }
+   else if(this.parked&&(dist(p,this.parked)<10||inMall(p)||inRetail(p)&&dist(p,this.parked)<190)){
     const old=this.parked
     p.x=old.x;p.z=old.z;p.h=old.h;contact=old.y-old.zJump
    }else{
@@ -161,6 +175,12 @@ export class Motion{
   if(this.game.active?.type==='skate'){
    const q=CHECKS[this.game.active.stage-1]||ICE_START
    this.locate(q,'walk',true);this.game.ui.toast('回到上一个标记');return
+  }
+  if(inMall(p)){
+   const keep=this.parked
+   this.locate(mallEntry,'walk',true)
+   this.parked=keep
+   this.game.ui.toast('已返回万达广场东门');return
   }
   if(inXY(p)){this.locate(xyPoint(0,8.7,.014),'walk',true);this.game.ui.toast('已返回信誉楼商厦门口');return}
   if(inFoyer(p)){this.locate(entrance,'walk',true);this.game.ui.toast('已返回北国商城门口');return}
@@ -246,7 +266,7 @@ export class Motion{
      else p.speed*=.26
     }
    }
-   const z0=stepRetail(g,p,from,dt)??(inRinkHall(p)?g.height(p.x,p.z)+(p.skating?.166:.082):g.support(p.x,p.z,from.y-p.zJump,near))
+   const z0=stepMall(p,from,dt)??stepRetail(g,p,from,dt)??(inRinkHall(p)?g.height(p.x,p.z)+(p.skating?.166:.082):g.support(p.x,p.z,from.y-p.zJump,near))
    if(abs(z0-p.y)>2.4&&from.y>g.height(from.x,from.z)+2.36&&p.zJump<=0&&!game.navigation.auto){
     p.x=from.x;p.z=from.z;p.speed*=.5
    }else{
@@ -355,6 +375,8 @@ export class Motion{
   for(let u=0;u<=65;u+=8){
    const q=ahead(p,p.h,u)
    this.g.staticGrid.query(q.x,q.z,5,b=>{if(orientDistance(b,q.x,q.z)<6.2)safe=max(safe,b.h+8-u*.33)})
+   const roof=mallRoof(q.x,q.z)
+   if(roof)safe=max(safe,roof+8-u*.33)
    if(hypot(q.x+40,q.z+114)<22)safe=max(safe,171-u*.47)
   }
   p.y=clamp(p.y+p.v*dt,h+safe,h+1250)
@@ -418,14 +440,14 @@ export class FollowCamera{
   const rr=p.skating?[4.96,3.31,0,8.13]:fly?[14.5,9.8,0,26]:walk?[3.52,2.01,0,6.4]:bike?[4.55,3.41,0,9.6]:[6.47,5.11,0,10.7]
   const base=p.skating?[.274,.145,.071,.681]:fly?[.23,.17,0,.56]:walk?[.186,.075,0,.61]:bike?[.165,.096,0,.5]:[.161,.112,.058,.43]
   let pitch=clamp(base[preset]+this.extraPitch-(car?p.pitch*.67:0),-.86,1.43)
-  if((preset===0||preset===1)&&(inRetail(p)||inFoyer(p)||inXY(p)))pitch-=preset===0?.121:.057
+  if((preset===0||preset===1)&&(inRetail(p)||inFoyer(p)||inXY(p)||inMall(p)))pitch-=preset===0?.121:.057
   const view=this.open&&preset===0?this.feature||0:0
   this.pan=view||damp(this.pan||0,0,4.93,dt)
   let radius=(rr[preset]+this.pan*((walk?4.8:3.9)+this.wide))*(1+adjust)*clamp(.68/cam.aspect,1,1.72)*(1+(car?.081:0)*speed)*this.zoom
   // Portrait screens normally pull the lens much further back. Here that
   // would put it under the canvas awning opposite the arch.
   if(walk&&game.street?.active&&game.street.current===3)radius=min(radius,10.1)
-  let focus=fly?2.38:walk?1.13:bike?1.04:game.motion.car?.touring?1.38:1.09
+  let focus=fly?2.38:walk?inMall(p)?1.378:1.13:bike?1.04:game.motion.car?.touring?1.38:1.09
   const pet=game.buddy
   this.greeting=damp(this.greeting||0,walk&&pet?.pat&&preset<2&&!this.open&&!this.dragging?1:0,6.02,dt)
   if(this.greeting>.001&&walk&&preset<2){
@@ -451,7 +473,7 @@ export class FollowCamera{
    pos.set(p.x+c*u+s*.14,this.y+(car?1.172:fly?1.437:1.653)+jolt,p.z+s*u-c*.14)
    if(car)pitch-=p.pitch*.34
   }else{
-   const off=walk&&preset<=1?.36*(1-patch):0
+   const off=walk&&preset<=1?(inMall(p)&&preset===0&&cam.aspect>1.1?.672:.36)*(1-patch):0
    const target={x:p.x+c*off,z:p.z+s*off}
    const elev=this.y+focus
    let co=cos(pitch),si=sin(pitch)
@@ -462,6 +484,7 @@ export class FollowCamera{
     if(blocksLens(geo,x,z,candidate-floor)){radius=max(.49,i-.31);break}
    }
    if(si>0&&(inFoyer(p)||inXY(p)))radius=min(radius,max(.55,(geo.height(p.x,p.z)+4.041-elev)/si))
+   radius=mallEye(p,s,c,co,si,elev,target,radius)
    radius=retailEye(p,geo,s,c,co,si,elev,target,radius)
    this.r=radius<this.r?radius:damp(this.r,radius,10.5,dt)
    if(abs(this.r-radius)>4.7||this.open)this.r=radius

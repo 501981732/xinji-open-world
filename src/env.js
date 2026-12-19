@@ -1,3 +1,5 @@
+import {plazaMaterials} from './mallArt.js'
+import {inMall} from './mallWalk.js'
 import {towerLED,towerProgram,plazaSpill,cornerGlow} from './mallLamps.js'
 import {departmentArt} from './departmentArt.js'
 import {shopArt} from './storeArt.js'
@@ -495,6 +497,7 @@ export function buildMats(env,geo){
    outgoingLight+=vec3(1.,.73,.38)*spec*3.8*(1.-xjNight);
    outgoingLight+=.029*vec3(.55,.69,.81)*max(0.,wave);`}),-1.4,1)
  retailMaterials(m,paint,diffuse,basic,U,maps)
+ plazaMaterials(m,paint,diffuse,basic,U,maps)
  return m
 }
 
@@ -688,13 +691,13 @@ export class Environment{
   m.glow.opacity=.035+this.night*.96
   m.shadow.opacity=.65-this.night*.16
   this.headlamps.align(p,wet)
-  const viewing=inGallery(p)||inRetail(p)||inFoyer(p)||inXY(p)
+  const viewing=inMall(p)||inGallery(p)||inRetail(p)||inFoyer(p)||inXY(p)
   this.inHall=inRinkHall(p)||viewing
   if(this.inHall){
    this.sun.intensity=.19
    this.hemi.color.set(0xe2f1ff);this.hemi.groundColor.set(0xd8eaff)
    if(viewing){this.hemi.color.set(0xfff0dc);this.hemi.groundColor.set(0xffeddc)}
-   this.hemi.intensity=inRetail(p)?2.126:2.53
+   this.hemi.intensity=inRetail(p)?2.126:inMall(p)?2.49:2.53
    this.renderer.toneMappingExposure=1.12
    m.shadow.opacity=.72;g.fog.density=.00009
   }
@@ -711,7 +714,19 @@ export class Environment{
    pos.needsUpdate=true
   }
  }
- draw(){this.streetlights.draw();this.headlamps.draw();this.paintPass?.();this.reflections.draw();this.monitor?.();this.windows.draw();this.finish.render()}
+ draw(){
+  const shadow=this.renderer.shadowMap,prev=shadow.autoUpdate
+  const room=this.room
+  this.enclosed=!!room?.enter(this)
+  if(this.enclosed)shadow.autoUpdate=false
+  try{
+   this.streetlights.draw();this.headlamps.draw();this.paintPass?.()
+   this.reflections.draw();this.monitor?.();this.windows.draw();this.finish.render()
+  }finally{
+   if(this.enclosed)room.leave()
+   shadow.autoUpdate=prev
+  }
+ }
 }
 const tmpMoon=new T.Vector3()
 const C={warm:new T.Color(0xffbf83),moon:new T.Color(0xabcafa),dark:new T.Color(0x819bc7),black:new T.Color(0x404258),blue:new T.Color(0xc7d8ff),orange:new T.Color(0xe5bc97),horizon:new T.Color(0xffd6ae),overcast:new T.Color(0x99aab8),dusk:new T.Color(0x394561)}

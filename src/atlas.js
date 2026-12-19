@@ -1,3 +1,5 @@
+import {MALL} from './mallSite.js'
+import {inMall,mallLanding,belts,plaza,cinemaFurniture} from './mallWalk.js'
 import {earthLookAt} from './coordinates.js'
 import {basinAt,basinMark} from './basins.js'
 import {roadNote} from './roadNames.js'
@@ -131,6 +133,57 @@ function retailPlan(ctx,w,h,g){
  marker(d-14.52*cos(rot),u-14.52*sin(rot),(level+1)+'F','#ffe2a4')
  ctx.restore()
 }
+function plazaPlan(ctx,w,h,g){
+ const p=g.p,{u,d,level}=mallLanding(p)
+ const yaw=g.motion.camera.yaw,rot=yaw-MALL.a,cx=w*.5,cy=h*.54,k=w/60,r=min(w,h)/2-1
+ const pos=(X,Z)=>[cx+((X-u)*cos(rot)-(Z-d)*sin(rot))*k,cy-((Z-d)*cos(rot)+(X-u)*sin(rot))*k]
+ ctx.save();ctx.beginPath();ctx.arc(cx,h*.5,r,0,TAU);ctx.clip()
+ ctx.fillStyle='#182328';ctx.fillRect(0,0,w,h)
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(-rot);ctx.scale(k,k);ctx.translate(-u,d)
+ const block=(x,z,W,H,col)=>{ctx.fillStyle=col;ctx.fillRect(x-W*.5,-z-H*.5,W,H)}
+ block(0,51,44.6,75.8,'#977e5f');block(0,51,39.3,70,'#44585a')
+ if(level===0){
+  block(0,7.47,14.74,19.88,'#977e5f');block(0,7.47,10.71,18,'#44585a')
+  block(0,-14.01,4.72,26,'#6a958f')
+  block(0,120.03,18.39,71.93,'#977e5f');block(-26.91,148,59.46,16.03,'#977e5f')
+  block(0,119.98,14.43,68.37,'#44585a');block(-27.59,148,55.44,12.27,'#44585a')
+  block(-66,148,22,4.719,'#689991')
+  block(0,51,5.79,2.118,'#b79565')
+ }else{
+  ctx.beginPath();ctx.ellipse(0,-plaza.main,plaza.rx,plaza.rz,0,0,TAU)
+  ctx.fillStyle='#19292b';ctx.fill();ctx.strokeStyle='#e7c589';ctx.lineWidth=.36;ctx.stroke()
+ }
+ if(level===2){
+  block(0,79.42,38.9,12.99,'#5c4e4c')
+  for(const [x,z,a,b] of cinemaFurniture)block(x,z,a*2,b*2,'#9c7458')
+ }
+ for(const {x,a,b,ride,w} of belts){
+  block(x,(a+b)/2,w*2,b-a,ride===1?'#ffcc69':'#66c9cc')
+  for(let j=1;j<9;j++)block(x,a+(b-a)*j/9,w*2,.344,'#142b2b88')
+ }
+ ctx.restore()
+ function mark(x,y,label,color='#ecf1e9',edge=false){
+  const [a,b]=pos(x,y),dist=Math.hypot(a-cx,b-cy)
+  if(dist>r-5&&!edge||dist<9)return
+  const m=min(1,(r-13)/dist)
+  const X=(a-cx)*m+cx,Y=(b-cy)*m+cy
+  ctx.beginPath();ctx.arc(X,Y,9.5,0,TAU)
+  ctx.fillStyle='#12212a';ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke()
+  ctx.font='bold 12px '+fonts;ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,X,Y+.36)
+ }
+ if(!level){
+  if(d<82.1)mark(0,-1,'东','#d5efeb',d<48)
+  if(d>=69.91)mark(-55.38,148,'南','#d5efeb',true)
+ }
+ if(level<2)mark(-14.78,35.55,'↑','#ffcf70',d<80.4)
+ if(level>0)mark(14.78,49.6,'↓','#91f6ec',d>22)
+ if(level===2)mark(0,81,'影','#ffebca',true)
+ arrow(ctx,cx,cy,p.h-yaw,w*.045)
+ ctx.beginPath();ctx.arc(cx,h/2,r-1,0,TAU);ctx.lineWidth=4;ctx.strokeStyle='#b1c0bf42';ctx.stroke()
+ ctx.fillStyle='#132229de';ctx.beginPath();ctx.roundRect(cx-14,h-26,28,18,6);ctx.fill()
+ ctx.font='bold 12px '+fonts;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffdc90';ctx.fillText((level+1)+'F',cx,h-16)
+ ctx.restore()
+}
 export class Atlas{
  constructor(game){
   this.game=game;this.g=game.geo
@@ -239,6 +292,7 @@ export class Atlas{
   const canvas=mini?this.mini:this.map,area=this.canvas(canvas)
   if(!area)return
   const {ct,w,h}=area,g=this.g,game=this.game,p=game.motion.p,n=game.navigation
+  if(mini&&inMall(p))return plazaPlan(ct,w,h,game)
   if(mini&&inRetail(p))return retailPlan(ct,w,h,game)
   const flying=p.mode==='fly'
   const x=mini?p.x:this.full.x=clamp(this.full.x,-9300,24300),z=mini?p.z:this.full.z=clamp(this.full.z,-23800,game.ui.overview?54500:34700)

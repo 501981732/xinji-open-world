@@ -1,3 +1,4 @@
+import {inMall,plaza,mallLevel,mallLanding} from './mallWalk.js'
 import {streetCode} from './streetlights.js'
 import {nearbyBasin} from './basins.js'
 import {BAY,waterY} from './pondSite.js'
@@ -139,10 +140,10 @@ export class PlanarReflection{
   const basin=nearbyBasin(geo,cam.position.x,cam.position.z,aerial?210:78)
   const nearLake=lake||marsh||garden||pool||lotus||creek||basin
   if(aerial&&!nearLake){info.y=0;return}
-  const store=!aerial&&inRetail(p)
+  const plazaView=!aerial&&inMall(p),store=plazaView||!aerial&&inRetail(p)
   if(!nearLake&&!store&&wet<.16){info.y=0;return}
   const floor=store?geo.height(p.x,p.z):0
-  const base=store?floor+atLevel(retailFloor(p.y-floor-(p.zJump||0))):pool?geo.height(BAY.x,BAY.z)+waterY:basin?basin.y:
+  const base=plazaView?plaza.ground+mallLevel(mallLanding(p).level):store?floor+atLevel(retailFloor(p.y-floor-(p.zJump||0))):pool?geo.height(BAY.x,BAY.z)+waterY:basin?basin.y:
    lotus?geo.height(3678.6,-1086.2)+.083:creek?geo.height(p.x,p.z)+.037:nearLake?lake?geo.height(-1006,-1104)+.086:marsh?geo.height(4670,-1563)+.083:geo.height(2192,1610)+.082:p.y-.006
   const above=cam.position.y-base
   if(above<.127||above>(nearLake?166:31)){info.y=0;return}
@@ -176,7 +177,7 @@ export class PlanarReflection{
   m[2]=v.x;m[6]=v.y;m[10]=v.z+1-(aerial?.000017:.00041);m[14]=v.w
   const old=r.getRenderTarget(),auto=r.shadowMap.autoUpdate
   r.shadowMap.autoUpdate=false
-  const blocked=[mats.sport,mats.terrazzo,mats.water,mats.road,mats.paving,mats.park,mats.shadow,mats.pool,mats.ground,mats.paint,mats.grass,mats.path,env.rain,env.snow]
+  const blocked=[mats.sport,mats.plazaFloor,mats.terrazzo,mats.water,mats.road,mats.paving,mats.park,mats.shadow,mats.pool,mats.ground,mats.paint,mats.grass,mats.path,env.rain,env.snow]
   if(env.guide)blocked.push(env.guide)
   if(env.cabin)blocked.push(env.cabin)
   const states=blocked.map(m=>m.visible)

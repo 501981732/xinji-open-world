@@ -1,3 +1,4 @@
+import {inMall} from './mallWalk.js'
 import {inFoyer} from './pictureHouse.js'
 import {abs,clamp,max,ceil,Heap,mix,hypot,ahead,sin,cos,dist,dist2} from './math.js'
 import {inRetail} from './concourse.js'
@@ -5,7 +6,7 @@ import {inGallery} from './gallery.js'
 import {inRinkHall} from './ice.js'
 
 import {inXY} from './xinyuSite.js'
-export const indoor=p=>inXY(p)||inFoyer(p)||inRetail(p)||inGallery(p)||inRinkHall(p)
+export const indoor=p=>inMall(p)||inXY(p)||inFoyer(p)||inRetail(p)||inGallery(p)||inRinkHall(p)
 const step=.44
 const besideCar=(q,car,margin)=>{
  if(!car||dist2(q,car)>11)return false

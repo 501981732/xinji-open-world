@@ -1,3 +1,4 @@
+import {mallEntry,nearScreen} from './mallWalk.js'
 import {xyPoint} from './xinyuSite.js'
 import {entrance} from './pictureHouse.js'
 import {book,letter,rideAction} from './ridebook.js'
@@ -165,7 +166,13 @@ export class Panel{
     t.survey.choose(2)
     break
    }
-   case 'screenFilm':if(!g.restricted)g.sky.begin(byId.beiguo,'film');break
+   case 'screenFilm':if(!g.restricted)g.sky.begin(nearScreen(g)?byId.mall:byId.beiguo,'film');break
+   case 'mallDoor':{
+    if(g.restricted)break
+    g.travel({name:'辛集万达广场 · 东门',...mallEntry},'walk',true)
+    g.motion.camera.mode=0;g.motion.camera.extraPitch=-.112;g.dirty=true
+    break
+   }
    case 'xyDoor':{
     if(g.restricted)break
     g.travel({name:'信誉楼商厦 · 门厅',...xyPoint(0,8.98)},'walk',true)
@@ -432,7 +439,8 @@ export class Panel{
    else actions+=btn('route','导航','route','secondary')
    if(car&&!(n.needWalk&&q===n.dest))actions+=btn('takeMe','自动领航','car','secondary')
    if(ride)actions+=btn('rideRoute','骑行 '+asDist(ride.len),'bike','secondary')
-   actions+=btn('travel','快速抵达','bolt',q.id==='shangchang'||q.id==='road-商场街'||q.id==='beiguo'?'secondary':'primary')
+   actions+=btn('travel','快速抵达','bolt',q.id==='shangchang'||q.id==='road-商场街'||q.id==='mall'||q.id==='beiguo'?'secondary':'primary')
+   if(q.id==='mall')actions=btn('mallDoor','逛万达','walk','primary')+actions
    if(q.id==='xinyulou')actions+=btn('xyDoor','走到门前','walk','secondary')
    if(q.id==='beiguo')actions=btn('screenFilm','看电影','play','primary')+btn('cinemaDoor','进大厅','walk','secondary')+actions
    if(q.id==='area-172')actions+=btn('jingzhou','走进门楼','walk','secondary')
@@ -640,6 +648,7 @@ export class Panel{
    <h3>地标是怎么还原的</h3>
    <p>北国商城参照${url('https://www.yuexiangsport.com/tyypls','兴华路西侧门店地址')}和${url('https://www.sohu.com/a/284453787_265495','2018 年五楼影城开业报道')}。入口、立面、售票大厅和银幕均为模拟，未核实当前营业状况。电影《归途》由本机实时生成，取景时间、配乐、车流和行人为游戏创作。</p>
    <p>教育路西的辛集万达广场采用营业名称，保留了“天润广场”搜索别名。位置参考${url('https://m.winshang.com/news690408.html','项目报道')}，东侧的国际皮革城参考${url('https://www.hebtv.com/2/2gfwz/xw/yw/10871105.shtml','河北广播电视台照片')}。澳森体育馆、足球场和停车场的相对方位参照${url('https://m.thepaper.cn/newsDetail_forward_34688129','赛事交通图')}。入口通道、广告和路边店铺为游戏化布置。</p>
+   <p>万达地上三层，三楼有影城。参考${url('https://m.winshang.com/news706083.html','开业报道')}、${url('https://www.amap.com/place/B0I22S8RNS','影院地址')}、${url('https://www.thepaper.cn/newsDetail_forward_26492622','辛集发布的春节实拍')}和${url('https://m.winshang.com/news703331.html','商场设计图')}。按 M 搜「万达广场」，点「逛万达」从东门步行进入。转弯后沿小地图的黄色箭头上楼，青色箭头下楼。商场内部、南门和放映厅为模拟布局。</p>
    <p>润泽湖南岸参照${url('https://www.thepaper.cn/newsDetail_forward_2485670','辛集发布的湖面全景')}。时代华府西美、格林印象、达沃斯小镇等小区，结合${url('https://www.thepaper.cn/newsDetail_forward_5057385','登记地址')}、屋顶轮廓和多季日照阴影调整。层数参考${url('https://www.xinjifangchan.com/house/view?id=803416','西美')}、${url('https://sjz.anjuke.com/sale/xinji/o4-p5/','格林印象')}等房源，仅表示楼群高低。门楼、绿化和部分商业外观为游戏设计。</p>
    <p>利用 2024 年 7 月、2025 年 6 月、2026 年 9 月及 11 月的 Sentinel-2 影像，根据${url('https://custom-scripts.sentinel-hub.com/custom-scripts/sentinel-2/ndwi/','绿光与近红外的差异')}，在底图之外估计了 ${g.basins.length} 处水面。局部季节变化、阴影、混合像元都可能带来偏差。岸坡、水位和植被为模拟。徐家庄村南侧${url('https://www.openstreetmap.org/way/785432660','村道')}末端与水色重合，游戏保留至北岸前。较大的干渠沿开放地图水域轮廓绘制。</p>
    <p>润泽湖和锦绣湿地水面依据 2025 和 2026 年 Sentinel-2 绿光与近红外波段估算。细小水系、园路、桥和亭廊按公开影像近似建模。浣溪园参考${url('https://www.thepaper.cn/newsDetail_forward_9125979','辛集发布的开园航拍')}。</p>

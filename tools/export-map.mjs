@@ -3,6 +3,9 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
+import {marketOutline} from '../src/groundTruth.js'
+import {mallPoint,mallPlans,towerSites} from '../src/mallSite.js'
+import {hallPoint} from '../src/concourse.js'
 import {bayPool,bayCrossing} from '../src/pondSite.js'
 import {stationsOf,busRoute,transfer} from '../src/service503.js'
 import {parkMarkers} from '../src/parkSport.js'
@@ -35,7 +38,7 @@ const ll=p=>{
  assert.ok(Math.hypot(test.x-p.x,test.z-p.z)<.01)
  return pair
 }
-const layers=Object.fromEntries(['教育路两侧与府北街','附近道路 · 开放底图','附近道路 · 游戏补绘','其他探索地标','城区公共设施和小区','十五个乡镇','居民点 · 含旧垒头共用点','街村目录 · 无独立坐标','辛中公园 · 设施估位','503 路北行 · 模拟线路与站牌','503 路南行 · 模拟线路与站牌','工业路以东 · 游戏补绘','游戏识别范围 · 非用地红线','全域有名道路 · 开放底图','全域补绘路段 · 位置推定','站前广场及支路','教育路与 307 国道 · 分层','路口 · 游戏导航点','教育路附近楼群 · 游戏体块','清河湾楼群 · 游戏体块','城东楼群 · 游戏体块','润泽湖南侧 · 游戏体块','教育路中段 · 游戏体块','推定水面 · 四期影像','徐家庄村南 · 底图差异','农贸街两侧 · 游戏体块','2 路北行 · 模拟线路与站牌','2 路南行 · 模拟线路与站牌'].map(key=>[key,[]]))
+const layers=Object.fromEntries(['教育路两侧与府北街','附近道路 · 开放底图','附近道路 · 游戏补绘','其他探索地标','城区公共设施和小区','十五个乡镇','居民点 · 含旧垒头共用点','街村目录 · 无独立坐标','辛中公园 · 设施估位','503 路北行 · 模拟线路与站牌','503 路南行 · 模拟线路与站牌','工业路以东 · 游戏补绘','游戏识别范围 · 非用地红线','全域有名道路 · 开放底图','全域补绘路段 · 位置推定','站前广场及支路','教育路与 307 国道 · 分层','路口 · 游戏导航点','教育路附近楼群 · 游戏体块','清河湾楼群 · 游戏体块','城东楼群 · 游戏体块','润泽湖南侧 · 游戏体块','教育路中段 · 游戏体块','推定水面 · 四期影像','徐家庄村南 · 底图差异','农贸街两侧 · 游戏体块','2 路北行 · 模拟线路与站牌','2 路南行 · 模拟线路与站牌','万达与皮革城 · 游戏体块和入口估位'].map(key=>[key,[]]))
 const add=(index,geometry,name,source,description,more={})=>{
  const layer=Object.keys(layers)[index]
  layers[layer].push({type:'Feature',geometry,properties:{layer,name,source,description,...more}})
@@ -71,6 +74,33 @@ for(const p of [...POIS,...g.districts]){
  }
 }
 const pairsToWorld=a=>Array.from({length:a.length/2},(_,i)=>ll({x:a[2*i],z:a[2*i+1]}))
+// Allow the supplied Google Earth view to be compared with the game at
+// street level. No satellite images or map service assets are included.
+const pairSource=location(byId.mall)
+const modelNote='图层用于对比游戏位置。轮廓、厚度、高度和入口均为估计值，未使用实测图纸。'
+function pairShape(name,coords,h){
+ const ring=pairsToWorld(coords)
+ let a=0
+ for(let i=0;i<ring.length;i++){
+  const p=ring[i],q=ring[(i+1)%ring.length]
+  a+=(p[0]-115)*(q[1]-37)-(q[0]-115)*(p[1]-37)
+ }
+ assert(Math.abs(a)>1e-10)
+ if(a<0)ring.reverse()
+ add(28,{type:'Polygon',coordinates:[[...ring,ring[0]]]},name,pairSource,modelNote,{game_height_m:h,inferred:true,vertical_reference:'above_ground'})
+}
+pairShape('辛集国际皮革城 · 主体估位',marketOutline,20.7)
+mallPlans.forEach((ring,i)=>pairShape(i?'万达北侧 · 楼体估位 '+i:'辛集万达广场 · 主体估位',ring,i?14.78:20.72))
+for(const [u,v,w,d,h] of towerSites){
+ const coords=[[-1,-1],[-1,1],[1,1],[1,-1]].flatMap(([a,b])=>{
+  const {x,z}=mallPoint(u+w*a/2,v+d*b/2)
+  return [x,z]
+ })
+ pairShape('万达'+(u>0?'北':'南')+'塔 · 游戏估位',coords,h)
+}
+for(const [name,p] of [['万达东门',mallPoint(0,1.124)],['万达南门',mallPoint(-55.293,-148)],['国际皮革城西侧中庭入口',hallPoint(0,.996)]]){
+ point(28,p,name+' · 游戏入口估位',pairSource,modelNote,{inferred:true})
+}
 const pB=pairsToWorld(bayPool).reverse()
 add(12,{type:'Polygon',coordinates:[[...pB,pB[0]]]},'东巴营村小游园 · 池岸估位',bayRef,'游戏场景的上岸线。范围、尺度与实景可能有差异。')
 add(12,{type:'LineString',coordinates:pairsToWorld(bayCrossing)},'东巴营村小游园 · 石桥估位',bayRef,'位置、水位及桥亭尺寸未实测。')
@@ -171,7 +201,8 @@ const markers=Object.entries(layers).map(([key,list],i)=>{
   const coords=geo.coordinates
   const geometry=p.game_height_m?'<styleUrl>#model</styleUrl><Polygon><extrude>1</extrude><altitudeMode>relativeToGround</altitudeMode><outerBoundaryIs><LinearRing><coordinates>'+coords[0].map(x=>x.join(',')+','+p.game_height_m).join(' ')+'</coordinates></LinearRing></outerBoundaryIs></Polygon>':geo.type==='Polygon'?'<styleUrl>#'+(i===23?'water':'area')+'</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>'+coords[0].map(x=>x.join(',')).join(' ')+'</coordinates></LinearRing></outerBoundaryIs></Polygon>':
    geo.type==='Point'?'<Point><coordinates>'+coords.join(',')+'</coordinates></Point>':'<styleUrl>#line'+i+'</styleUrl><LineString><tessellate>1</tessellate><coordinates>'+coords.map(x=>x.join(',')).join(' ')+'</coordinates></LineString>'
-  return '<Placemark><name>'+xml(p.name)+'</name><visibility>'+visible+'</visibility><description>'+xml([p.town,p.code,p.source,p.description,credit].filter(Boolean).join(' · '))+'</description>'+geometry+'</Placemark>'
+  const view=p.name==='府北街 · 分享视角中心'?'<LookAt><longitude>115.22068637</longitude><latitude>37.94542483</latitude><range>716.40216666</range><tilt>0</tilt><heading>0</heading><altitudeMode>clampToGround</altitudeMode></LookAt>':''
+  return '<Placemark><name>'+xml(p.name)+'</name><visibility>'+visible+'</visibility>'+view+'<description>'+xml([p.town,p.code,p.source,p.description,credit].filter(Boolean).join(' · '))+'</description>'+geometry+'</Placemark>'
  }).join('\n')
  return !body?'':'<Folder><name>'+xml(key)+'</name><visibility>'+visible+'</visibility>\n'+body+'\n</Folder>'
 })

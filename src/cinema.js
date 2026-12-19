@@ -126,7 +126,7 @@ export class Cinema{
    else if(this.elapsed>this.showUntil&&!this.root.classList.contains('still')&&!this.root.contains(document.activeElement))this.rest()
    if(this.playing)this.music.update(this.clock)
   }else if(dt>0&&!g.dirty&&!this.warm&&!g.world.queue.length)return
-  const {i,s,u,eye,target,fade,hour,fov}=frame(this.clock,g.geo,c.aspect)
+  const {i,s,u,eye,target,fade,hour,fov}=frame(this.clock,g.geo,c.aspect,this.place?.id==='mall')
   const fresh=i!==this.i||this.warm
   this.i=i;this.v=s;this.at=eye
   const [mask,caption,when,where,end,timer,place]=this.nodes

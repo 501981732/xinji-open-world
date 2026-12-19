@@ -1,3 +1,4 @@
+import {roomView} from './occlusion.js'
 import * as T from 'three'
 import {PI,TAU,abs,sin,cos,min,max,hypot,mix,clamp,mod,ease,random} from './math.js'
 import {Kit,tint,lineShape} from './mesh.js'
@@ -39,7 +40,7 @@ function buildDoors(k){
   }
  }
 }
-function rail(k,x1,z1,x2,z2,y,rise=0,belt=false){
+export function rail(k,x1,z1,x2,z2,y,rise=0,belt=false){
  const steelwork=k.get('metal'),glass=k.get('railing'),b=k.get('counter')
  const len=hypot(x1-x2,z1-z2),n=Math.ceil(len/1.65)
  const q=(i,h)=>[mix(x1,x2,i),y+i*rise+h,mix(z1,z2,i)]
@@ -65,11 +66,12 @@ function stretch(k,x,z,x2,z2,y,base,flights){
  }
  if(u<x2)rail(k,u,z,x2,z2,y)
 }
-function staircases(k){
- const b=k.get('limestone'),m=k.get('metal'),d=k.get('counter'),l=k.get('light')
- for(let i=0;i<3;i++){
-  const h=atLevel(i)
-  for(const r of stairs){
+export function staircases(k,stairsSpec=stairs,at=atLevel,H=RETAIL.rise,runs=3,rate=.937,material='counter'){
+ const moving=stairsSpec.filter(r=>r.ride)
+ const b=k.get('limestone'),m=k.get('metal'),d=k.get(material),l=k.get('light')
+ for(let i=0;i<runs;i++){
+  const h=at(i)
+  for(const r of stairsSpec){
    const {x,a,b:end,w,steps,ride}=r
    const length=end-a,depth=length/steps,rise=H/steps,t=(v,y)=>[x+w*v,y,-a]
    // Stair stringers and sloping soffit.
@@ -107,13 +109,13 @@ function staircases(k){
    }
   }
  }
- // One small shared mesh, with continuous step positions on all six belts.
+ // A single instanced tread mesh for every moving belt and floor.
  const stepKit=new Kit(k.mats),m0=stepKit.get('counter')
- const r=stairs[0],step=(r.b-r.a)/r.steps,dh=H/r.steps
+ const r=moving[0],step=(r.b-r.a)/r.steps,dh=H/r.steps
  m0.box(0,-dh*.58,0,r.w*1.987,dh*1.14,step+.007,0x343538,0,0x646869)
  m0.box(0,.004,step*.378,r.w*1.97,.013,.034,0xeac439)
  for(let j=0;j<24;j++)m0.box(-r.w+.046+j*2*r.w/24,.003,0,.011,.008,step*.963,0x333639)
- const shape=stepKit.get('counter').build(),mover=new T.InstancedMesh(shape,k.mats.counter,6*r.steps)
+ const shape=stepKit.get('counter').build(),mover=new T.InstancedMesh(shape,k.mats[material],runs*moving.length*r.steps)
  mover.instanceMatrix.setUsage(T.DynamicDrawUsage)
  mover.userData.ownsInstanceGeometry=true;mover.frustumCulled=false
  const M=new T.Matrix4()
@@ -121,11 +123,11 @@ function staircases(k){
   root.add(mover)
   return time=>{
    let index=0
-   for(let i=0;i<3;i++)for(const f of stairs.slice(0,2)){
-    const shift=mod(time*.937/step*f.ride,1)
+   for(let i=0;i<runs;i++)for(const f of moving){
+    const shift=mod(time*rate/step*f.ride,1)
     for(let j=0;j<f.steps;j++){
      const t=j+shift
-     mover.setMatrixAt(index++,M.makeTranslation(f.x,atLevel(i)+dh*(t+.19),-f.a-step*t))
+     mover.setMatrixAt(index++,M.makeTranslation(f.x,at(i)+dh*(t+.19),-f.a-step*t))
     }
    }
    mover.instanceMatrix.needsUpdate=true
@@ -318,13 +320,14 @@ export function atrium(p){
  m.box(0,base-.077,.411,30.48,.144,3.425,cream)
  const doors=buildDoors(k),mats=k.mats,camera=p.owner.world.env?.camera
  p.effects.push(root=>{
-  const animate=doors(root)
+  const animate=doors(root),view=roomView(root,[[{x:1591.94,z:-2126},.96,15.62]])
   let shop=null
   return (t,hr,player)=>{
    const near=player.mode!=='fly'&&player.x>1543&&player.x<1665&&abs(player.z+2126)<39
    animate(t,hr,player)
    if(!near){if(shop)shop.inside.visible=false;return}
    if(!shop)shop=detailed(root,mats,camera)
+   if(inRetail(player)&&p.owner.world?.env)p.owner.world.env.room=view
    shop.inside.visible=true
    shop.update(t,player)
   }

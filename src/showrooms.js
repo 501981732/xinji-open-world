@@ -275,7 +275,7 @@ export function showrooms(k){
  }
 }
 
-export function shoppers(root,mats,camera){
+export function shoppers(root,mats,camera,layout=null){
  const cast=[],rng=random(67243)
  const add=(u,d,level,len,dx,rate,look,seed)=>{
   const person=new Human(mats.fiber,seed,false,false)
@@ -284,6 +284,8 @@ export function shoppers(root,mats,camera){
   root.add(mesh)
   cast.push({person,mesh,u,d,level,len,dx,rate,look,phase:rng()*100,yaw:look})
  }
+ if(layout)layout.fill(add,rng)
+ else{
  for(let i=0;i<4;i++){
   for(const side of [-1,1]){
    const v=side>0?1:0
@@ -296,6 +298,8 @@ export function shoppers(root,mats,camera){
  add(-1.739,4.2,0,25.98,0,1.141,-PI/2,521)
  add(2.547,5.7,0,20.52,0,1.289,PI/2,522)
  add(-15.714,5.13,0,0,0,0,PI/2,787)
+ }
+ const local=layout?.local||((x,z)=>[z-RETAIL.z,x-RETAIL.x]),elevation=layout?.level||atLevel
  const b=new Batch()
  b.flat(0,.013,0,1.163,.95,0,0x2c1f18)
  const shadows=new T.InstancedMesh(b.build(),mats.shadow,cast.length)
@@ -307,6 +311,7 @@ export function shoppers(root,mats,camera){
   const dt=clamp(t-old,.00001,.16)
   old=t
   let idx=0
+  const [px,pz]=local(p.x,p.z),eye=camera?.position,[ex,ez]=eye?local(eye.x,eye.z):[0,0]
   for(const c of cast){
    const {u,d,level,len,rate,look,dx,mesh,person}=c
    const part=rate?len/rate:0,duration=part+4.273
@@ -315,7 +320,7 @@ export function shoppers(root,mats,camera){
    const f=rate?clamp(h/part):0
    const walk=len*(direction>0?f:1-f)
    let x=u+dx*walk,z=d+(1-dx)*walk
-   const H=atLevel(level),px=p.z-RETAIL.z,pz=p.x-RETAIL.x
+   const H=elevation(level)
    const margin=hypot(x-px,z-pz)
    const active=abs(H+3.44-p.y)<1.7&&margin<1.62
    const side=dx?1:u>11.15?-1:u< -11.15?1:u>0?1:-1
@@ -323,10 +328,9 @@ export function shoppers(root,mats,camera){
    c.offset=(c.offset||0)+(drift-(c.offset||0))*(1-Math.exp(-dt*9.34))
    if(dx)z+=c.offset
    else x+=c.offset
-   const dist=hypot(x-p.z+RETAIL.z,z-p.x+RETAIL.x,(H-(p.y-3.44))*1.86)
+   const dist=hypot(x-px,z-pz,(H-(p.y-3.44))*1.86)
    // Keep hair and bags clear of the player's first-person camera.
-   const eye=camera?.position
-   const overlap=eye&&eye.y-H-3.44<2.08&&eye.y-H-3.44>-.39&&hypot(x-eye.z+RETAIL.z,z-eye.x+RETAIL.x)<.828
+   const overlap=eye&&eye.y-H-3.44<2.08&&eye.y-H-3.44>-.39&&hypot(x-ex,z-ez)<.828
    mesh.visible=dist<46&&!overlap&&dist>.41
    if(!mesh.visible)continue
    const close=dist<8.7

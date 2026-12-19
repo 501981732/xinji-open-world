@@ -1,3 +1,4 @@
+import {nearScreen,inMall} from './mallWalk.js'
 import {inXY} from './xinyuSite.js'
 import {nearBoxOffice} from './pictureHouse.js'
 import {rideHUD} from './ridebook.js'
@@ -20,6 +21,7 @@ function shortcuts(m,g){
  const shift=['car','bike'].includes(m)?['Shift',m==='car'?'加速':'助力']:['Shift',m==='fly'?'疾飞':'跑步']
  const base=[['WASD',({car:'驾驶',walk:'移动',bike:'骑行',fly:'飞行'})[m]],shift,['E',m==='car'?'下车':'上车','car'],[m==='fly'?'Q':'B',m==='fly'?'下降':m==='bike'?'下车':'骑行',m==='fly'?null:'bike'],['F',m==='fly'?'降落':'飞行','fly'],['V','视角','camera']]
  if(inXY(g.p))return [['WASD','移动'],['Shift','跑步'],['V','视角','camera'],['P','拍照','photo'],['R','回门口','reset'],['E','上车','car']]
+ if(inMall(g.p))return [['WASD','移动'],['Shift','跑步'],['V','视角','camera'],['P','拍照','photo'],['R','回东门','reset'],['E','回车内','car']]
  if(inRetail(g.p))return [['WASD','移动'],['Shift','跑步'],['V','视角','camera'],['P','拍照','photo'],['R','回西门','reset'],['E','回车内','car']]
  if(m==='walk'&&g.buddy.outside&&!g.buddy.enabled)base.splice(4,1,['5','遛狗','buddy'])
  if(m==='fly')base[1]=['空格','上升']
@@ -106,7 +108,8 @@ export class UI extends Panel{
    const invitation=g.craft.hint()
    set('tipCraft',!!invitation)
    if(invitation)value('craftInvite',invitation)
-   const movie=nearBoxOffice(g)
+   const cinema=nearScreen(g),movie=cinema||nearBoxOffice(g)
+   if(movie)value('filmInvite',cinema?'在万达看《归途》':'上五楼看《归途》')
    set('tipFilm',movie)
    const station=!movie&&!invitation&&g.bus?.nearby()
    set('tipBus',!!station)
@@ -132,7 +135,7 @@ export class UI extends Panel{
    const choices=shortcuts(p.mode,g)
    html('hints',choices.map(([a,b,act])=>act?btn(act,key(a)+b,'',a==='G'||a==='P'?'call':'','',b):'<span>'+key(a)+b+'</span>').join(''))
    $('hints').classList.toggle('dim',this.hintLife>(m?7:12)&&!n.auto)
-   html('touchModes',m?.type==='ride'?btn('tasks','','tasks','','','行程')+btn('camera','','eye','','','视角'):inRetail(p)||inXY(p)?btn('car','','car','','','回车内')+btn('reset','','refresh','','',inXY(p)?'回门口':'回西门')+btn('camera','','eye','','','视角'):btn('car','',p.mode==='car'?'walk':'car','','','上下车')+btn('bike','','bike','','','骑行')+btn('fly','','fly','','','动力伞')+btn('camera','','eye','','','视角')+(dog.outside&&!dog.enabled?btn('buddy','','paw','','','带小麦散步'):'')+(n.dest&&!g.restricted&&!n.needWalk&&p.mode==='car'?btn('auto','','route',n.auto?'on':'','','领航'):''))
+   html('touchModes',m?.type==='ride'?btn('tasks','','tasks','','','行程')+btn('camera','','eye','','','视角'):inRetail(p)||inXY(p)||inMall(p)?btn('car','','car','','','回车内')+btn('reset','','refresh','','',inXY(p)?'回门口':inMall(p)?'回东门':'回西门')+btn('camera','','eye','','','视角'):btn('car','',p.mode==='car'?'walk':'car','','','上下车')+btn('bike','','bike','','','骑行')+btn('fly','','fly','','','动力伞')+btn('camera','','eye','','','视角')+(dog.outside&&!dog.enabled?btn('buddy','','paw','','','带小麦散步'):'')+(n.dest&&!g.restricted&&!n.needWalk&&p.mode==='car'?btn('auto','','route',n.auto?'on':'','','领航'):''))
    const target=n.dest
    set('instruction',!!target);set('navdist',!!target)
    if(target){

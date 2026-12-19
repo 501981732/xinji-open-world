@@ -210,7 +210,7 @@ function foyer(p){
  }
  for(const x of [-6,0,6])k.get('pool').flat(x,.244,-9,11.2,20,0,0xffd195)
 }
-function theatre(p){
+export function theatre(p){
  const {k,m,light:lit}=p,y=auditoriumFloor
  // The shell is on top of the four-storey eaves. Its spectator camera
  // is active during the opening transition only.

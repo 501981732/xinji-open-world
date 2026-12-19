@@ -1,3 +1,4 @@
+import {inMall,mallLanding,mallLocation} from './mallWalk.js'
 import {inRetail,landing,LEVELS,RETAIL} from './concourse.js'
 import {abs,min,max,clamp,hypot,dist,dist2,round,floor,PI,wrap,sin,cos,asDist,mod,bearing} from './math.js'
 import {timeSlot} from './sun.js'
@@ -75,6 +76,7 @@ export class Game{
  get target(){return this.active?.type==='tour'?byId[this.active.stops[this.active.stage]]:null}
  location(){
   const p=this.p
+  if(inMall(p))return {name:'辛集万达广场',sub:mallLocation(p),poi:byId.mall,town:'辛集镇'}
   if(inRetail(p)){
    const {level,flight,y}=landing(this.geo,p)
    const t=(y-RETAIL.base)/RETAIL.rise,between=flight&&abs(t-round(t))>.039
@@ -102,7 +104,8 @@ export class Game{
    const {x,z,h,y}=parked
    q.last.parked={x,z,h,surface:+(y-this.geo.height(x,z)).toFixed(4)}
   }
-  if(inRetail(p))q.last.hall=landing(this.geo,p).y
+  if(inMall(p))q.last.hall=mallLanding(p).y
+  else if(inRetail(p))q.last.hall=landing(this.geo,p).y
   else if(p.mode!=='fly'&&Number.isFinite(p.y))q.last.surface=+(p.y-(p.zJump||0)-this.geo.height(p.x,p.z)).toFixed(4)
   q.season=play.season;q.spring=play.season===1;q.volume=this.audio.volume;q.mute=this.audio.muted;q.quality=env.quality
   q.favorites=[...this.favorites]

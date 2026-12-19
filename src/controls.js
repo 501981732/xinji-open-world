@@ -1,3 +1,4 @@
+import {nearScreen} from './mallWalk.js'
 import {byId} from './places.js'
 import {nearBoxOffice} from './pictureHouse.js'
 import {clamp,abs,max,min} from './math.js'
@@ -181,6 +182,7 @@ export class Controls{
   if(cmd==='reset')game.motion.rescue()
   if(cmd==='craft')game.craft.open()
   if(cmd==='confirm'&&game.street.active)game.street.toggle()
+  else if(cmd==='confirm'&&nearScreen(game))game.sky.begin(byId.mall,'film')
   else if(cmd==='confirm'&&nearBoxOffice(game))game.sky.begin(byId.beiguo,'film')
   else if(cmd==='confirm'&&game.craft.hint())game.craft.interact()
   else if(cmd==='confirm'&&game.hoops.available())game.hoops.begin()

@@ -1,3 +1,4 @@
+import {mallHall} from './mallHall.js'
 import {towerSites} from './mallSite.js'
 import {tex,canvas,arc,lineShape,tint,white} from './mesh.js'
 import {PI,TAU,abs,sin,cos,min,max,round,mix,random} from './math.js'
@@ -208,7 +209,7 @@ function tower(p,x,z,w,d,h,seed){
   tag(p,'crown',X-.341,top+.357,z,d*.88,4.02,half)
   k.get('wash').face(X-.352,top+.11,z,d,4.37,half,0x721800,undefined,0x4a1a0d)
  }
- p.wall(x,z,w,d,h+1.6)
+ // The towers begin above the podium. Flight clearance is checked in mallRoof().
 }
 function star(m,x,y,z,r,c){
  for(let j=0;j<10;j++){
@@ -252,8 +253,9 @@ export function wanda(p){
  const display=k.get('displayGlass')
  // South and north ranges of the podium. Keep the outer stone directly
  // below the east elevation. The roof is drawn separately from the shops.
- m.box(-1.3,9.84,-111.03,104.4,20.47,215.14,wall)
- p.wall(-1.3,-111.03,104.4,215.14,20.72)
+ m.box(-1.3,9.84,-218.42,104.4,20.47,.36,wall)
+ m.box(50.71,9.84,-111.03,.38,20.47,215.14,wall)
+ for(const [a,b] of [[3.46,141.85],[154.15,218.6]])m.box(-53.31,9.84,-(a+b)*.5,.38,20.47,b-a,wall)
  m.box(-1.3,20.32,-111.03,104.99,.57,215.62,granite)
  for(let i=-2;i<=2;i++){
   const x=i*19.6
@@ -272,6 +274,7 @@ export function wanda(p){
   const X=s===-1?-53.54:50.94
   for(let j=0;j<18;j++){
    const z=-9.43-11.91*j,a=-s*half
+   if(s===-1&&(j===11||j===12))continue
    tag(p,'cafe',X,.12,z,11.71,4.21,a)
    m.box(X,4.49,z,.41,.42,11.91,frame)
    m.box(X,5.66,z,.22,2.19,11.85,j%4?0xb9b3a9:0xb8b4af)
@@ -290,13 +293,13 @@ export function wanda(p){
   wash.face(X+s*.53,18.18,-111,215.48,2.21,-s*half,0x452918,undefined,0xffb017)
  }
  // Projecting sign box and a second bank of doors facing Yong'an Street.
- m.box(-54.14,10.47,-148,2.19,21.32,16.41,0xb4ac9d)
- tag(p,'door',-55.26,.13,-148,12.38,4.31,half)
+ m.box(-54.14,12.76,-148,2.19,16.74,16.41,0xb4ac9d)
+ for(const sign of [-1,1])m.box(-54.14,2.17,-148+sign*7.175,2.19,4.61,2.062,0xb4ac9d)
  glass.face(-55.26,4.66,-148,12.38,14.82,half,0x22364e)
  screen(p,'lens',-55.47,8.07,-148,10.68,8.52,half)
  m.box(-56.3,6.97,-148,4.11,.4,13.44,frame)
  tag(p,'crown',-55.35,21.1,-148,16.28,3.6,half)
- p.wall(-54.34,-148,1.68,16.44,21.13)
+
  for(let j=-1;j<=1;j++)m.box(-54.98,22.91,-148+j*6.53,.138,4,.16,frame)
  for(let i=0;i<4;i++)light.box(-56.3,6.69,-152.7+i*3.12,3.9,.108,.145,0xffeeb6)
  // Smaller buildings across the pedestrian service lane. Individual
@@ -441,12 +444,11 @@ export function wanda(p){
  m.box(0,24.96,.06,18.67,.27,9.07,cream)
  m.box(0,22.686,.55,10.8,.18,7.7,0xf7edde)
  for(let j=-6;j<=6;j++)m.box(j*.817,22.589,.55,.033,.042,7.57,line)
- p.wall(0,-1.08,10.7,3.88,24)
- glass.face(0,.21,.87,10.78,22.46,0,0x1d364d,undefined,0x7094a9)
- for(let j=-3;j<=3;j++)m.box(j*1.78,11.49,.962,.079,22.38,.19,frame)
+ glass.face(0,3.97,.87,10.78,18.7,0,0x1d364d,undefined,0x7094a9)
+ for(let j=-3;j<=3;j++)m.box(j*1.78,13.32,.962,.079,18.7,.19,frame)
  for(let j=0;j<=8;j++)m.box(0,4.85+j*2.196,1,10.8,.097,.12,frame)
  screen(p,'spring',0,13.2,1.13,10.47,6.07)
- tag(p,'door',0,.139,1.124,10.45,4.54)
+ mallHall(p)
  screen(p,'line',0,3.94,1.35,10.45,1.39)
  // Steel canopy and the metal diamond railing above the doors.
  m.box(0,7.33,3.5,12.33,.64,5.51,0x29282b)

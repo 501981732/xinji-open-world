@@ -12,7 +12,7 @@ const publicMap=q=>['地图对照','https://map.baidu.com/search/'+encodeURIComp
 const baseMap=['万达地址','https://www.amap.com/place/B0H3M7A6YG']
 const road=['永安街还是文安街？','万达南侧的百度底图用“文安街”，同页商户地址、高德和经营许可公示用“永安街”。游戏采用永安街，文安街只检索文昌路至教育路这段。',permit,baseMap,publicMap('万达广场')]
 const street=['商场街的东西两头','西接兴华路，向东走到东华路，再向东是复康街。路名结合公开报道、地图检索和开放路网推定。巷口与七处老景为游戏重构。',['辛集信用网','https://xy.xinji.gov.cn/article-details/qhddt/a08b4467-f1e8-4fec-abd2-201697915a60'],['皮店街走访','https://www.hbswwkg.com/2021-11/15/content_8667013.html'],publicMap('商场街')]
-const mall=['隔教育路相望','教育路西是辛集万达广场，路东是辛集国际皮革城。公交图将二者列为同一站。万达北临民安街、南临永安街。万达双塔和北侧楼体分开估建。灯带参考 2022 年开业照，楼高、入口、灯光时段均为模拟。',['公交站序','https://xinji.hebccw.cn/system/2026/08/28/102217391.shtml'],['万达开业照',mallPhoto],['万达项目','https://m.winshang.com/news690408.html'],['皮革城实景','https://www.hebtv.com/2/2gfwz/xw/yw/10871105.shtml'],permit]
+const mall=['隔教育路相望','教育路西是辛集万达广场，路东是辛集国际皮革城。公交图将二者列为同一站。万达北临民安街、南临永安街。万达双塔和北侧楼体分开估建。灯带参考 2022 年开业照，楼高和亮灯时间为估计。商场地上三层，影院在三楼。中庭和取票区参考辛集发布实拍，门位、通道、铺位、扶梯及影厅布局为游戏设计。',['公交站序','https://xinji.hebccw.cn/system/2026/08/28/102217391.shtml'],['万达开业照',mallPhoto],['中庭、影城实拍','https://www.thepaper.cn/newsDetail_forward_26492622'],['开业与楼层','https://m.winshang.com/news706083.html'],['影城地址','https://www.amap.com/place/B0I22S8RNS'],['设计参考','https://m.winshang.com/news703331.html'],['万达项目','https://m.winshang.com/news690408.html'],['皮革城实景','https://www.hebtv.com/2/2gfwz/xw/yw/10871105.shtml'],permit]
 const homes=['府北街南侧','辛集发布的名单将柳芳居列在文昌路西，阳光琥珀园列在路东。道路两侧能看到成排屋顶。建筑轮廓、层数和小区门楼按游戏比例估算。',register,publicMap('柳芳居')]
 const west=['文昌路西侧','鑫瑞花园有名单与地图双重参照。另有一条金碧花园评估记录，也写文昌路西、原平安街北。无法判定两者关系，金碧花园仅给出文昌路参照点。',register,jinbi,publicMap('鑫瑞花园')]
 const addressXf=['小区地址','https://m.fang.com/xiaoqu/xinji/1328811019.html']

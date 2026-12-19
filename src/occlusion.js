@@ -70,3 +70,29 @@ export const contactDefs=`
   return 1.-min(.696,(edge*.663+inner*.396+district*.297))*fade;
  }
 `
+
+// A conservative portal test. Keep a high and low bound around each doorway
+// so the polished-floor pass can still see the street. The mask is scoped to
+// this draw, never applied to the map, movie, navigation or world simulation.
+export function roomView(root,windows,visible=null){
+ const portals=windows.map(([point,w,d=w])=>new T.Box3(
+  new T.Vector3(point.x-w,-28,point.z-d),new T.Vector3(point.x+w,32,point.z+d)))
+ const projection=new T.Matrix4(),view=new T.Frustum(),hidden=[]
+ return {
+  enter(env){
+   const cam=env.camera
+   if(!root.parent||!env.inHall||env.survey)return false
+   view.setFromProjectionMatrix(projection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+   if(portals.some((box,i)=>view.intersectsBox(box)&&(!visible||visible(cam.position,i))))return false
+   for(const object of root.parent.children){
+    if(object===root||!object.visible)continue
+    hidden.push(object);object.visible=false
+   }
+   return true
+  },
+  leave(){
+   for(const obj of hidden)obj.visible=true
+   hidden.length=0
+  }
+ }
+}
