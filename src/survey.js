@@ -3,8 +3,39 @@ import {$} from './icons.js'
 
 // These are pixel edges, in local metres. Both TCI scenes have already
 // been reprojected from WGS 84 / UTM zone 50N, with a ten-metre cell.
-const county=[-10240,-24576,35840,60420]
+export const county=[-10240,-24576,35840,60420]
 
+
+export function bindSwipe(bar,holder,shift,ratio){
+ let dragId
+ bar.onpointerdown=e=>{
+  if(dragId!=null||e.button!==0)return
+  e.preventDefault();dragId=e.pointerId
+  bar.setPointerCapture(dragId)
+  bar.focus({preventScroll:true})
+ }
+ bar.onpointermove=e=>{
+  if(e.pointerId!==dragId)return
+  const r=holder.getBoundingClientRect()
+  shift((e.clientX-r.left)/r.width)
+ }
+ bar.onlostpointercapture=bar.onpointerup=bar.onpointercancel=e=>{
+  if(e.pointerId===dragId)dragId=null
+ }
+ bar.onkeydown=e=>{
+  const drive={ArrowLeft:-.025,ArrowRight:.025,ArrowUp:.025,ArrowDown:-.025,Home:-1,End:1}
+  if(!Object.hasOwn(drive,e.key))return
+  e.stopPropagation();e.preventDefault()
+  shift(ratio()+drive[e.key]*(e.shiftKey?4:1))
+ }
+}
+export function swipeValue(bar,holder,value){
+ const ratio=clamp(value,.03,.97)
+ holder.style.setProperty('--split',ratio*100+'%')
+ bar.setAttribute('aria-valuenow',Math.round(ratio*100))
+ bar.setAttribute('aria-valuetext','卫星影像占 '+Math.round(ratio*100)+'%')
+ return ratio
+}
 
 export class Survey{
  constructor(atlas){
@@ -17,36 +48,9 @@ export class Survey{
   this.labels=Array.from($('surveyDates').querySelectorAll('b'))
   this.ratio=.48
   this.buttons=Array.from($('surveyDates').querySelectorAll('button'))
-  const bar=this.bar
-  let dragId
-  bar.onpointerdown=e=>{
-   e.preventDefault()
-   if(dragId!=null)return
-   dragId=e.pointerId
-   bar.setPointerCapture(dragId)
-   bar.focus({preventScroll:true})
-  }
-  bar.onpointermove=e=>{
-   if(e.pointerId!==dragId)return
-   const r=this.holder.getBoundingClientRect()
-   this.shift((e.clientX-r.left)/r.width)
-  }
-  bar.onlostpointercapture=bar.onpointerup=bar.onpointercancel=e=>{
-   if(e.pointerId===dragId)dragId=null
-  }
-  bar.onkeydown=e=>{
-   const drive={ArrowLeft:-.025,ArrowRight:.025,ArrowUp:.025,ArrowDown:-.025,Home:-1,End:1}
-   if(!Object.hasOwn(drive,e.key))return
-   e.stopPropagation();e.preventDefault()
-   this.shift(this.ratio+drive[e.key]*(e.shiftKey?4:1))
-  }
+  bindSwipe(this.bar,this.holder,v=>this.shift(v),()=>this.ratio)
  }
- shift(value){
-  this.ratio=clamp(value,.03,.97)
-  this.holder.style.setProperty('--split',this.ratio*100+'%')
-  this.bar.setAttribute('aria-valuenow',Math.round(this.ratio*100))
-  this.bar.setAttribute('aria-valuetext','卫星影像占 '+Math.round(this.ratio*100)+'%')
- }
+ shift(value){this.ratio=swipeValue(this.bar,this.holder,value)}
  set(active){
   this.active=active
   this.raw.hidden=this.bar.hidden=$('surveyDates').hidden=!active

@@ -553,10 +553,10 @@ input[type=range]{min-width:0;accent-color:var(--gold);cursor:pointer;background
 #mapReview #surveyDates [aria-pressed=true]{color:var(--leaf);background:#13423e;border-color:#6ce6c480}
 #mapReview #surveyDates button[disabled]{opacity:.45}
 #rawScene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
-#swipe{width:27px;position:absolute;top:0;bottom:0;left:var(--split);transform:translateX(-50%);cursor:ew-resize;outline:none;touch-action:none}
-#swipe:before{content:"";position:absolute;left:calc(50% - 1px);background:#e7fffa;box-shadow:1px 0 4px #061b28aa,-1px 0 4px #061b2888;top:0;bottom:0;width:2px}
-#swipe .thumb{position:absolute;border-radius:50%;border:2px solid #dcfff6;color:#9af3d6;background:#112e30;top:64%;left:50%;transform:translate(-50%,-50%);height:43px;width:43px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px #05132477}
-#swipe:active .thumb,#swipe:hover .thumb,#swipe:focus-visible .thumb{color:#162826;border-color:white;background:#9af3d6}
+:is(#swipe,#airSwipe){width:27px;position:absolute;top:0;bottom:0;left:var(--split);transform:translateX(-50%);cursor:ew-resize;outline:none;touch-action:none}
+:is(#swipe,#airSwipe):before{content:"";position:absolute;left:calc(50% - 1px);background:#e7fffa;box-shadow:1px 0 4px #061b28aa,-1px 0 4px #061b2888;top:0;bottom:0;width:2px}
+:is(#swipe,#airSwipe) .thumb{position:absolute;border-radius:50%;border:2px solid #dcfff6;color:#9af3d6;background:#112e30;top:64%;left:50%;transform:translate(-50%,-50%);height:43px;width:43px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px #05132477}
+:is(#swipe,#airSwipe):active .thumb,:is(#swipe,#airSwipe):hover .thumb,:is(#swipe,#airSwipe):focus-visible .thumb{color:#162826;border-color:white;background:#9af3d6}
 #mapSpace.compare #selection p{display:none}
 #mapSpace.compare #selection{padding:11px 13px}
 #mapSpace.compare .selectInfo h2{font-size:17px}
@@ -567,7 +567,7 @@ input[type=range]{min-width:0;accent-color:var(--gold);cursor:pointer;background
  #mapReview .reviewLegend{gap:0}
  #surveyDates{padding-top:5px;margin-top:5px}
  #mapReview #surveyDates button{font-size:12px;padding:4px 7px;margin-top:4px}
- #swipe .thumb{width:37px;height:37px;top:60%}
+ :is(#swipe,#airSwipe) .thumb{width:37px;height:37px;top:60%}
  #mapSpace.compare #selection{padding:8px 9px}
  #mapSpace.compare #selection .actionRow{margin-top:6px}
  #mapSpace.compare #selection .actionRow button{min-height:31px;padding:6px 5px}
@@ -1117,5 +1117,63 @@ body:has(#hud:not([hidden]) #tipCraft:not([hidden])) #notification.show{bottom:a
  .paper .fromTo{font-size:14px}.ink{font-size:15px;line-height:1.6;background:none;margin:7px 0}
  .signature{font-size:13px;margin:0}.fareRecord{padding-top:0;font-size:11px}.fareRecord span{font-size:16px}
  .rideStats{font-size:11px;margin:12px 0 0}#menuContent .fareReceipt p{font-size:11px}.fareReceipt .actionRow{margin-top:9px}
+}
+
+
+/* Aerial view uses one perspective for the ground photo and the city. */
+#airSwipe{pointer-events:auto}
+.airUI button.airToggle[aria-pressed=true],.airSelector button[aria-pressed=true]{border-color:#65e2c4a3;color:var(--leaf);background:#123e38ed}
+.airData{inset:0;pointer-events:none}
+.airComparing .airBottom>small{display:none}
+.airComparing .airCross{width:15px;height:15px;border:1px solid #fff9}
+.airCredit a{pointer-events:auto;color:var(--leaf);font-weight:600;padding:6px 2px 6px 9px;margin-left:9px;border-left:1px solid #ffffff25;text-decoration:none}
+.airCredit a:hover{text-decoration:underline}
+.airSelector,.airGame,.airCredit{position:absolute;top:max(94px,calc(env(safe-area-inset-top) + 73px));background:#0c1b23e6;backdrop-filter:blur(12px);border:var(--line);border-radius:7px;font-size:12px;line-height:1.35;font-weight:520}
+.airGame{right:var(--pad);padding:7px 13px}
+.airSelector{left:var(--pad);padding:10px;display:flex;flex-direction:column;gap:7px}
+.airSelector>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.airSelector b{font-size:13px;color:var(--leaf)}
+.airSelector span{color:#b4cacd}
+.airSelector button:not(.primary){font-size:12px;min-height:31px;padding:5px 8px;color:#dce9e8;gap:0;font-weight:520}
+.airSelector>div button:not(.primary){font:600 13px Display,sans-serif;letter-spacing:.35px;min-width:78px}
+.airSelector button:not(.primary)[aria-pressed=true]{border-color:#72e8bf82;color:#8ef0d6;background:#154641}
+.airSelector>button:not(.primary)[aria-pressed=true]{color:white;background:#19272b}
+.airSelector button>i{display:inline-block;width:11px;height:2px;background:#56fff1;margin-right:5px}
+.airSelector button>i+i{background:#ffd357}
+.airCredit{left:var(--pad);top:auto;bottom:calc(78px + var(--safe));font:500 11px/1.4 system-ui;letter-spacing:.18px;padding:4px 8px;color:#e7efef;border:0}
+@media(max-width:920px),(max-height:510px){
+ .airData{inset:0}
+ .airSelector,.airGame{top:max(73px,calc(env(safe-area-inset-top) + 61px))}
+ .airSelector,.airCredit{left:13px}
+ .airSelector{gap:5px;padding:7px}
+ .airGame{right:13px}
+ .airCredit{bottom:calc(66px + var(--safe));font-size:10px;padding:3px 5px}
+}
+@media(max-width:640px){
+ .airPlace{position:absolute;left:0;top:45px;max-width:81%;white-space:nowrap;overflow:hidden}
+ .airPlace strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .airTop{justify-content:space-between}
+ .airGame{font-size:11px;padding:6px 8px}
+ .airSelector{top:max(115px,calc(env(safe-area-inset-top) + 105px));gap:5px}
+ .airSelector>div{gap:4px}
+ .airSelector>div button:not(.primary){min-width:65px;font-size:12px;padding:4px}
+ .airSelector button:not(.primary){min-height:30px;font-size:11px}
+ .airSelector b,.airSelector span{font-size:11px}
+}
+@media(max-width:355px){
+ .airTop button{padding:6px 7px}
+ .airTop .airToggle svg{display:none}
+ .airGame{top:73px;padding:6px}
+ .airPlace{max-width:73%}
+}
+@media(max-height:510px){
+ .airSelector{top:max(72px,calc(env(safe-area-inset-top) + 57px));left:13px}
+ .airSelector .icon,.airGame{display:none}
+ .airSelector>div button:not(.primary){min-width:68px;padding:4px}
+ .airSelector button:not(.primary){min-height:27px}
+ .airCredit{bottom:calc(60px + var(--safe))}
+}
+@media(max-height:510px) and (max-width:640px){
+ .airSelector{top:max(106px,calc(env(safe-area-inset-top) + 97px))}
 }
 

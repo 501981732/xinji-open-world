@@ -1,3 +1,4 @@
+import {AirCompare} from './aircompare.js'
 import {Viewfinder} from './vistas.js'
 import * as T from 'three'
 import {rad,PI,min,max,clamp,cos,sin,abs,dist,dist2,round,turn,damp,wrap} from './math.js'
@@ -35,6 +36,7 @@ export class Aerial{
   k.innerHTML=`<div class="airUI airTop">
    ${btn('skyAction','返回地图','chevronL','','back')}
    <div class="airPlace"><strong id="airName"></strong><small id="airCoords"></small></div>
+   ${btn('skyAction','影像对照','layers','airToggle','compare','左右对照卫星影像与游戏画面')}
    ${btn('skyAction','地名','pin','labels visible','labels','显示或隐藏地名')}
   </div><div id="airLabels"></div>
   <div class="airUI airAdjust">
@@ -50,6 +52,7 @@ export class Aerial{
    <small>${key('WASD')} 平移　${key('Q E')} 旋转　滚轮缩放　右键拖动调角度</small>
    <div>${btn('skyAction','起飞','fly','secondary','fly')}${btn('skyAction','到附近','bolt','primary','travel','快速抵达附近道路')}</div>
   </div>`
+  this.compare=new AirCompare(this,k)
   this.north=k.querySelector('[data-val="north"] svg')
   this.tiltToggle=k.querySelector('.tilt')
   this.tiltToggle.textContent=this.tilt>.28?'俯视':'斜视'
@@ -73,6 +76,7 @@ export class Aerial{
   if(!this.active)return
   const g=this.game,cam=g.env.camera
   this.active=false
+  this.compare?.dispose();this.compare=null
   this.finder?.restore();this.finder=null
   cam.near=this.saved.near;cam.far=this.saved.far
   cam.quaternion.copy(this.saved.yaw);cam.position.copy(this.saved.position)
@@ -96,6 +100,7 @@ export class Aerial{
   const g=this.game
   if(!this.active)return
   if(this.finder)return this.finder.act(cmd)
+  if(this.compare?.act(cmd))return
   if(cmd==='back'){
    const t=this.target,old=this.saved
    g.open('map');$('search').value=old.search;g.ui.tab=old.tab;g.ui.places(false);g.ui.choose(t)
@@ -173,12 +178,13 @@ export class Aerial{
    this.updateLabels=.21
   }
   if(this.warm||g.dirty||this.rebuild||changing||g.world.queue.length||performance.now()-this.prevTime>51){
-   env.draw();this.prevTime=performance.now()
+   env.draw();this.compare?.draw();this.prevTime=performance.now()
   }
   this.warm=false;this.rebuild=false
  }
  hud(alt){
   const g=this.game,q=this.focus,[lon,lat]=g.geo.toLonLat(q.x,q.z)
+  this.compare?.updateLink(lon,lat)
   const road=this.nearby()
   const exact=dist(pinOf(this.source),q)<3&&this.source.viewpoint
   label('airName',exact&&this.source.basin?this.source.name:exact?'链接位置 · '+road+(road.endsWith('街')||road.endsWith('路')?'附近':''):road)
@@ -199,9 +205,13 @@ export class Aerial{
    testPoint.set(point.x,y,point.z).project(g.env.camera)
    if(abs(testPoint.z)>=1)continue
    const x=round((testPoint.x+1)*width*.5),z=round((1-testPoint.y)*height*.5)
+   const w=16+(n.mapLabel||n.name).length*6
+   if(this.compare?.active&&(x<width*this.compare.ratio+20+w||x>width-85-w))continue
+   if(z>height/2-138&&z<height/2+165&&x>width-77-w)continue
+   if(width<641&&z<135&&x<width*.77+w)continue
    if(x<62||z<104||x>width-58||z>height-86)continue
    if(abs(width*.5-x)<53&&abs(height*.5-z)<20)continue
-   options.push({n,x,z,i,d,w:16+(n.mapLabel||n.name).length*6})
+   options.push({n,x,z,i,d,w})
   }
   options.sort((a,b)=>(b.n.kind===4)-(a.n.kind===4)||a.d-b.d)
   for(const option of options){

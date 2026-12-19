@@ -36,7 +36,7 @@ export class Controls{
    }
    const cmd=COMMAND[e.code]
    if(!cmd&&!MOTION.includes(e.code))return
-   if(e.code==='Enter'&&e.target.tagName==='BUTTON')return
+   if(e.code==='Enter'&&(e.target.tagName==='BUTTON'||e.target.getAttribute('role')==='slider'))return
    e.preventDefault()
    if(e.repeat||this.keys.has(e.code)||e.isComposing)return
    this.keys.add(e.code)
@@ -146,7 +146,7 @@ export class Controls{
     if(a)game.sky.act(a)
     return
    }
-   const op=({map:'back',confirm:'travel',fly:'fly',reset:'reset',camera:'tilt',light:'labels'})[cmd]
+   const op=({map:'back',confirm:'travel',fly:'fly',reset:'reset',camera:'tilt',light:'labels',auto:'compare'})[cmd]
    if(op)game.sky.act(op)
    return
   }
