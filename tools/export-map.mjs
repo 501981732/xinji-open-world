@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 import {bayPool,bayCrossing} from '../src/pondSite.js'
-import {stations503,route503} from '../src/service503.js'
+import {stationsOf,busRoute,transfer} from '../src/service503.js'
 import {parkMarkers} from '../src/parkSport.js'
 import {readWorld} from '../src/geo.js'
 import {placesFor,POIS,byId,pinOf} from '../src/places.js'
@@ -35,7 +35,7 @@ const ll=p=>{
  assert.ok(Math.hypot(test.x-p.x,test.z-p.z)<.01)
  return pair
 }
-const layers=Object.fromEntries(['教育路两侧与府北街','附近道路 · 开放底图','附近道路 · 游戏补绘','其他探索地标','城区公共设施和小区','十五个乡镇','居民点 · 含旧垒头共用点','街村目录 · 无独立坐标','辛中公园 · 设施估位','503 路北行 · 模拟线路与站牌','503 路南行 · 模拟线路与站牌','工业路以东 · 游戏补绘','游戏识别范围 · 非用地红线','全域有名道路 · 开放底图','全域补绘路段 · 位置推定','站前广场及支路','教育路与 307 国道 · 分层','路口 · 游戏导航点','教育路附近楼群 · 游戏体块','清河湾楼群 · 游戏体块','城东楼群 · 游戏体块','润泽湖南侧 · 游戏体块','教育路中段 · 游戏体块','推定水面 · 四期影像','徐家庄村南 · 底图差异','农贸街两侧 · 游戏体块'].map(key=>[key,[]]))
+const layers=Object.fromEntries(['教育路两侧与府北街','附近道路 · 开放底图','附近道路 · 游戏补绘','其他探索地标','城区公共设施和小区','十五个乡镇','居民点 · 含旧垒头共用点','街村目录 · 无独立坐标','辛中公园 · 设施估位','503 路北行 · 模拟线路与站牌','503 路南行 · 模拟线路与站牌','工业路以东 · 游戏补绘','游戏识别范围 · 非用地红线','全域有名道路 · 开放底图','全域补绘路段 · 位置推定','站前广场及支路','教育路与 307 国道 · 分层','路口 · 游戏导航点','教育路附近楼群 · 游戏体块','清河湾楼群 · 游戏体块','城东楼群 · 游戏体块','润泽湖南侧 · 游戏体块','教育路中段 · 游戏体块','推定水面 · 四期影像','徐家庄村南 · 底图差异','农贸街两侧 · 游戏体块','2 路北行 · 模拟线路与站牌','2 路南行 · 模拟线路与站牌'].map(key=>[key,[]]))
 const add=(index,geometry,name,source,description,more={})=>{
  const layer=Object.keys(layers)[index]
  layers[layer].push({type:'Feature',geometry,properties:{layer,name,source,description,...more}})
@@ -129,20 +129,20 @@ for(const p of g.villages){
  point(6,p,p.name,'OpenStreetMap，区划表校名',share?'旧垒头一至四村共用一个居民点，无法细分。':p.note||'居民点附近，不代表村委会或门牌。',{code:codes,town:p.parent})
 }
 for(const p of places.filter(a=>a.ref))add(7,null,p.name,'市政府区划表及 2023 年统计目录',p.note,{code:'130181'+p.code,town:p.parent})
-for(const dir of [1,-1]){
- const i=dir===1?9:10
- const line=route503(g,dir)
- const stations=stations503(g,dir)
- const source='辛集公交 2026-08 试运行线路图 · https://xinji.hebccw.cn/system/2026/08/28/102217391.shtml'
- const note='按公交站序匹配游戏道路，实际站位不详。只模拟辛集段，不能用于现实出行。'
+for(const code of [503,2])for(const dir of [1,-1]){
+ const i=(code===2?26:9)+(dir===1?0:1)
+ const line=busRoute(g,dir,code)
+ const stations=stationsOf(g,dir,code)
+ const source=code===2?'2 路公开站表与本站路网 · https://www.modiauto.com.cn/cx/bus_81506.html · https://www.icauto.com.cn/chuxing/bl_71511.html':'辛集公交 2026-08 试运行线路图 · https://xinji.hebccw.cn/system/2026/08/28/102217391.shtml'
+ const note='按公开站序匹配游戏道路，实际站位不详。'+(code===2?'范家庄终点暂放在工业路北端。':'只模拟辛集段。')+'不能用于现实出行。'
  const points=[]
  for(let u=0;u<line.len;u+=7)points.push(ll(line.at(u)))
  points.push(ll(line.at(line.len)))
- add(i,{type:'LineString',coordinates:points},'503 路 · '+line.heading,source,note,{direction:dir,stops:stations.length})
+ add(i,{type:'LineString',coordinates:points},code+' 路 · '+line.heading,source,note,{line:code,direction:dir,stops:stations.length})
  for(const q of stations){
   assert(q.marker)
   const order=String(q.index+1).padStart(2,'0')
-  point(i,q.marker,order+'  '+q.name,source,line.heading+'。'+note,{game_id:q.id,order:q.index+1,direction:dir,stop_name:q.name})
+  point(i,q.marker,order+'  '+q.name,source,line.heading+'。'+note,{game_id:q.id,line:code,order:q.index+1,direction:dir,stop_name:q.name,interchange:transfer(q)?.code||null})
  }
 }
 // Model elevations are metres above the local ground in the game.
@@ -180,7 +180,7 @@ const kml='<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengi
  '<Style id="model"><LineStyle><color>d6acdcfd</color><width>1</width></LineStyle><PolyStyle><color>9d78ace3</color></PolyStyle></Style>'+
  '<Style id="area"><LineStyle><color>f2b7effc</color><width>2</width></LineStyle><PolyStyle><color>30b7effc</color></PolyStyle></Style>'+
  '<Style id="water"><LineStyle><color>ffe8d164</color><width>2</width></LineStyle><PolyStyle><color>68c79d24</color></PolyStyle></Style>'+
- style('line24','ea4274ff')+style('line16','f567b9ee')+style('line13','e1ddf366')+style('line14','ea4274ff')+style('line15','efc4ecfb')+
+ style('line26','ff71adff')+style('line27','ffecc75f')+style('line24','ea4274ff')+style('line16','f567b9ee')+style('line13','e1ddf366')+style('line14','ea4274ff')+style('line15','efc4ecfb')+
  style('line1','edddf366')+style('line2','ed4274ff')+style('line9','ff96d93f')+style('line10','ff5197e3')+style('line11','ed4274ff')+'\n'+markers.join('\n')+'\n</Document></kml>'
 assert.ok(layers['附近道路 · 游戏补绘'].length>3)
 assert.equal(layers['工业路以东 · 游戏补绘'].length,7)

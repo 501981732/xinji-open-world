@@ -1,7 +1,7 @@
 import {entrance} from './pictureHouse.js'
 import {book,letter,rideAction} from './ridebook.js'
 import {RIDES} from './rideStops.js'
-import {STOPS,matchingStop} from './service503.js'
+import {allStops,matchingStop,stopList,transfer,canBoard} from './service503.js'
 import {portico} from './concourse.js'
 import {doorway} from './gallery.js'
 import {basinMark,walkToShore} from './basins.js'
@@ -36,7 +36,7 @@ const choice=(label,content)=>`<div class="choice"><span>${label}</span>${conten
 const url=(link,t)=>`<a href="${link}" target="_blank" rel="noopener">${t}</a>`
 export class Panel{
  constructor(game){
-  this.game=game;this.tab=0;this.selection=null;this.previewRoute=null;this.viewer=null;this.entries=null;this.trip=TRIPS[0]
+  this.game=game;this.busCode=503;this.tab=0;this.selection=null;this.previewRoute=null;this.viewer=null;this.entries=null;this.trip=TRIPS[0]
   $('search').addEventListener('input',()=>{
    this.places()
    if(this.selection?.viewpoint){
@@ -61,7 +61,7 @@ export class Panel{
     if(this.tab===6||before===6||u?.kind===8)this.choose(null)
     this.places()
     if(this.tab===6){
-     const near=STOPS.reduce((a,b)=>dist2(g.p,a)<dist2(g.p,b)?a:b)
+     const near=stopList(this.busCode).reduce((a,b)=>dist2(g.p,a)<dist2(g.p,b)?a:b)
      this.atlas.focus({x:near.x,z:near.z},Math.max(.041,Math.min(.118,this.atlas.map.clientHeight/4570)))
      const list=$('results'),row=list.querySelector('[data-val="'+near.i+'"]')
      if(row&&list.scrollWidth>list.clientWidth+5)list.scrollLeft=max(0,row.offsetLeft-list.offsetLeft-14)
@@ -69,6 +69,16 @@ export class Panel{
     }
     break
    }
+   case 'busLine':{
+    const line=+v
+    if(line===this.busCode&&this.tab===6&&u?.kind===8)break
+    const other=transfer(u),p=u||g.p
+    const nearest=stopList(line).reduce((a,b)=>dist2(p,a)<dist2(p,b)?a:b)
+    g.bus.select(other?.code===line?other:nearest)
+    break
+   }
+   case 'busLink':g.bus.select(transfer(u));break
+   case 'switchAtStop':g.bus.transfer();break
    case 'nearbyBus':g.bus.select(g.bus.nearby());break
    case 'station':g.bus.select(matchingStop(u));break
    case 'board':g.bus.board(u,+v);break
@@ -289,12 +299,15 @@ export class Panel{
   const g=this.game,search=clean($('search').value).replace(/^(?:河北省)?(?:石家庄市)?辛集市(?=.+)/,'')
   const labels=['地标','乡镇','村街','道路','收藏','街区','公交']
   $('tabs').innerHTML=labels.map((n,i)=>btn('tab',n,'',i===this.tab&&!search?'active':'',i)).join('')
+  const lines=$('lines')
+  lines.hidden=!!search||this.tab!==6
+  if(!lines.hidden)lines.innerHTML=[2,503].map(code=>btn('busLine','<b>'+code+' 路</b> '+(code===2?'范家庄':'小章村'),'',this.busCode===code?'active':'',code,code+' 路 · 高铁站至'+(code===2?'范家庄':'小章村'))).join('')
   const p=g.p,nearest=(a,b)=>dist2(a,p)-dist2(b,p)
   let arr=g.places,exact=null
   if(search){
    const water=/水面|池塘|水塘|水池|徐家庄村南/.test(search)?g.geo.basins.map(q=>basinMark(q)):[]
-   arr=[...g.places,...(g.motion.parking?[g.motion.parking]:[]),...water,...STOPS,...(g.profile.home?[g.profile.home]:[])].filter(a=>clean(a.name).includes(search)||a.aliases?.some(s=>clean(s).includes(search)))
-   const quality=a=>(search==='x002'&&a.id==='road-X002'?1.5:0)+(clean(a.name)===search?0:a.aliases?.some(s=>clean(s)===search)?1:clean(a.name).startsWith(search)?2:3)+(a.kind===8&&!/公交|503/.test(search)?1.28:0)
+   arr=[...g.places,...(g.motion.parking?[g.motion.parking]:[]),...water,...allStops,...(g.profile.home?[g.profile.home]:[])].filter(a=>clean(a.name).includes(search)||a.aliases?.some(s=>clean(s).includes(search)))
+   const quality=a=>(search==='x002'&&a.id==='road-X002'?1.5:0)+(clean(a.name)===search?0:a.aliases?.some(s=>clean(s)===search)?1:clean(a.name).startsWith(search)?2:3)+(a.kind===8&&!/公交|503|2路/.test(search)?1.28:0)
    const importance=a=>a.kind===4?10:a.kind===8?-.1:a.kind
    arr.sort((a,b)=>quality(a)-quality(b)||importance(b)-importance(a)||nearest(a,b))
    exact=coordinateSearch($('search').value,g.geo)
@@ -305,8 +318,8 @@ export class Panel{
     arr=[...nodes,...arr.filter(q=>!nodes.includes(q))]
    }
   }else{
-   if(this.tab===4)arr=[...(g.profile.home?[g.profile.home]:[]),...[...arr,...STOPS].filter(q=>g.favorites.has(q.id))]
-   else if(this.tab===6)arr=STOPS
+   if(this.tab===4)arr=[...(g.profile.home?[g.profile.home]:[]),...[...arr,...allStops].filter(q=>g.favorites.has(q.id))]
+   else if(this.tab===6)arr=stopList(this.busCode)
    else{
     arr=arr.filter(q=>!q.searchOnly&&(q.kind===[4,1,0,5,null,7][this.tab]||this.tab===1&&q.kind===3))
     if(this.tab>0)arr.sort(nearest)
@@ -315,11 +328,11 @@ export class Panel{
   if(!search&&(this.tab===0||this.tab===4)&&g.motion.parking)arr=[g.motion.parking,...arr]
   this.entries=arr
   const results=$('results')
-  const cap=search?'找到 '+arr.length+' 项':this.tab===2?arr.length+' 个村街 · 331 个地图点':this.tab===0?'已点亮 '+Object.keys(g.profile.visited).length+' / '+POIS.length:this.tab===4?'常去的地方':this.tab===6?'503 路 · 高铁站到小章村 · 站位估算':arr.length+' 处 · 按距离排序'
+  const cap=search?'找到 '+arr.length+' 项':this.tab===2?arr.length+' 个村街 · 331 个地图点':this.tab===0?'已点亮 '+Object.keys(g.profile.visited).length+' / '+POIS.length:this.tab===4?'常去的地方':this.tab===6?'高铁站至'+arr.at(-1).name+' · 站位估算':arr.length+' 处 · 按距离排序'
   results.innerHTML=`<div class="miniTitle">${cap}</div>`+arr.map((q,i)=>{
    const seen=q.kind===4?g.profile.visited[q.id]:q.kind===1?g.profile.towns[q.code]:false
    const flag=g.favorites.has(q.id)
-   const name=`<span>${esc(q.name)}${flag?icon('star','fave'):''}<small>${q.subtitle?esc(q.subtitle):q.id==='mine'?esc(q.area):catName[q.kind]}</small></span><b>${q.ref?'仅有参照':q.shared?'共用点':asDist(dist(p,q))}</b>`
+   const name=`<span>${search&&q.kind===8?'<em class="lineCode">'+q.code+' 路</em>':''}${esc(q.name)}${flag?icon('star','fave'):''}<small>${q.subtitle?esc(q.subtitle):q.id==='mine'?esc(q.area):catName[q.kind]}</small></span><b>${q.ref?'仅有参照':q.shared?'共用点':asDist(dist(p,q))}</b>`
    return btn('choose',name,seen?'check':placeIcon(q),'placeRow'+(seen?' seen':'')+(this.selection===q?' selected':''),i,q.name)
   }).join('')+(arr.length?'':`<p class="empty">${search?exact?.error||'没找到。也可以输入路口、WGS84 坐标或 Google Earth 长链接。':'选中地点后点星标，常去的地方就会出现在这里。'}</p>`)
   if(reset){results.scrollTop=0;results.scrollLeft=0}
@@ -364,8 +377,10 @@ export class Panel{
    const star=btn('favorite','','star',g.favorites.has(q.id)?'marked':'','',g.favorites.has(q.id)?'取消收藏':'收藏车站')
    let actions=''
    if(!g.restricted){
-    if(q.dir!==-1&&q.i<STOPS.length-1)actions+=btn('board','乘车往小章村','bus','primary',1)
-    if(q.dir!==1&&q.i>0)actions+=btn('board','乘车往高铁站','bus','primary',-1)
+    const link=transfer(q)
+    if(canBoard(q,1))actions+=btn('board','乘车往'+stopList(q.code).at(-1).name,'bus','primary',1)
+    if(canBoard(q,-1))actions+=btn('board','乘车往高铁站','bus','primary',-1)
+    if(link)actions+=btn('busLink','换乘 '+link.code+' 路','bus','secondary')
     actions+=btn('route','导航到站','route','secondary')
    }
    el.innerHTML=`<div class="selectInfo"><div><span>${q.subtitle}　·　距你 ${asDist(dist(p,q))}</span><h2>${q.name}</h2></div>
@@ -574,8 +589,8 @@ export class Panel{
   const layouts=[
    ['在路上',[['W A S D','油门、刹车和转向'],['Shift','加速、跑步或骑行助力'],['空格','手刹漂移，步行或骑行时跳跃'],['E','开门上下车，行驶中会先停车。再按一次取消停车，离车较远可召回。地图上搜「我的车」可找回停车位。'],['B','骑车或步行'],['F','起飞或在附近降落'],['空格 / Q','飞行中升高或下降'],['R','回到道路，飞行中拉高'],['H / L','鸣笛 / 开关车灯'],['滑冰馆','步行上冰，W 蹬冰，A / D 压弯，空格刹停']]],
    ['皮都手作',[['3','看手作册和图案，已收集的皮料可以反复使用。'],['回车','在原辅材料市场挑选边角料，到皮革城一楼的皮艺手作店拼贴。'],['拖放','把每片皮料拖到对应轮廓，压印后缀在背包上。手作册里可以更换或导出作品。']]],
-   ['看世界',[['电影','在北国商城按回车，或在暂停菜单看《归途》。空格暂停，左右换镜，P 照相。'],['5','带小狗一起散步，再按一次送它回家。X 朝空地扔球，H 唤回或摸头。上车或进馆后它会暂时离开。'],['取景','地图选「取景」后用左右键切换机位，拖动调整，T 改时段，Y 换天气，空格拍照。'],['地图','粘贴 Google Earth 长链接，点「俯瞰」查看同一位置。按 G 或点「影像对照」左右比较。'],['公交','地图选「公交」或搜 503。V 换座，空格暂停，M 选站，X 倍速，E 下车。'],['投篮','地图搜辛中公园，选择「投篮」。按住空格或力度条，在绿区松开。'],['拖动','环绕观察，步行时控制朝向'],['滚轮','拉近或拉远镜头'],['V','切换视角，含第一人称'],['C','向后看'],['T / Y','切换时间 / 天气'],['画质','均衡、精细会按显卡能力启用近景阴影和柔光。画面卡顿时用流畅。'],['N','切换电台'],['U','显示或隐藏界面'],['P','取景或退出，空格拍照'],['O','打开相册与足迹']]],
-   ['找回家乡',[['M','地图选点、搜索村街或核对坐标'],['G','跟随导航自动驾驶，再按接管'],['X','切换领航速度'],['J','路书与挑战'],['2','车库换车与换色'],['4','捎你一程 · 驶入黄框停稳，接送乘客，收集留言。'],['Esc / K','暂停、返回和设置'],['地图','拖动平移，滚轮或双指缩放'],['小房子','把选中的地方标为我家'],['星标','把地点放进收藏']]]
+   ['看世界',[['电影','在北国商城按回车，或在暂停菜单看《归途》。空格暂停，左右换镜，P 照相。'],['5','带小狗一起散步，再按一次送它回家。X 朝空地扔球，H 唤回或摸头。上车或进馆后它会暂时离开。'],['取景','地图选「取景」后用左右键切换机位，拖动调整，T 改时段，Y 换天气，空格拍照。'],['地图','粘贴 Google Earth 长链接，点「俯瞰」查看同一位置。按 G 或点「影像对照」左右比较。'],['公交','地图选 2 路或 503 路。V 换座，空格暂停，M 选站或换乘，X 倍速，E 下车。'],['投篮','地图搜辛中公园，选择「投篮」。按住空格或力度条，在绿区松开。'],['拖动','环绕观察，步行时控制朝向'],['滚轮','拉近或拉远镜头'],['V','切换视角，含第一人称'],['C','向后看'],['T / Y','切换时间 / 天气'],['画质','均衡、精细会按显卡能力启用近景阴影和柔光。画面卡顿时用流畅。'],['N','切换电台'],['U','显示或隐藏界面'],['P','取景或退出，空格拍照'],['O','打开相册与足迹']]],
+   ['找回家乡',[['M','地图选点、搜索村街或核对坐标'],['G','跟随导航自动驾驶，再按接管'],['X','切换领航速度'],['J','路书与挑战'],['2','车库换车与换色'],['4','捎你一程 · 驶入黄框停稳，接送乘客，收集留言。'],['Esc / K','暂停、返回和设置'],['公交','2 路进老城，503 路往位伯。车上按 M 可选站，停在共同站点时可以换乘。'],['地图','拖动平移，滚轮或双指缩放'],['小房子','把选中的地方标为我家'],['星标','把地点放进收藏']]]
   ]
   $('menuContent').innerHTML=`<div class="manual">${headline('XINJI　/　指南','操作说明')}
   <div class="manualGrid">${layouts.map(([name,rows])=>`<div>${section(name)}${rows.map(([a,b])=>`<p>${key(a)}${b}</p>`).join('')}</div>`).join('')}</div>
@@ -609,7 +624,8 @@ export class Panel{
    <p>「三月花期」取材于${url('https://www.hebtv.com/0/0rmhlm/qy/zhb/jzzcgq/11829630.shtml','河北广播电视台拍摄的府北街')}。樱花路在和谐路与教育路之间。岩色围墙、花池、路树、花量及行人均为场景创作。</p>
    <p>乡村灰砖院墙与沿街房屋参考${url('https://www.thepaper.cn/newsDetail_forward_19897105','孟章村等地照片')}、${url('https://www.thepaper.cn/newsDetail_forward_24295534','农村公路实景')}。工业用地、屋顶颜色、住区密度用于区分长排院落和厂房。院门、店铺、太阳能热水器与电杆均为游戏模拟，不对应具体住户。</p>
    <p>田野以 2025 年 6 月麦收前后为参考，绿地另以 2026 年 7 月的红光和近红外数据辅助区分。地垄方向根据卫星真彩影像估算。树种、麦穗、行道树和果园位置为场景模拟。</p>
-   <p>公交站序参照 ${url('https://xinji.hebccw.cn/system/2026/08/28/102217391.shtml','长城网报道')} 及 ${url('https://jiyun.hebyun.com.cn/upload/news/image/2026/08/27/1787818962964047362.png?h=3431&w=2480','辛集公交 503 路试运行线路图')}。游戏只模拟高铁站到小章村段，两个方向的单向停靠按原图区分。站牌、车道、行车时长和车辆细节为游戏估算。实际线路延伸到深泽汽车站，现实出行请以公交公司最新公告为准。</p>
+   <p>2 路站序对照${url('https://www.modiauto.com.cn/cx/bus_81506.html','去程')}、${url('https://www.icauto.com.cn/chuxing/bl_71511.html','回程')}、${url('https://map.baidu.com/search/辛集市2路公交车','公开地图')}与${url('https://xinji.hebccw.cn/system/2026/04/21/102174777.shtml','辛集 2 路车队报道')}。不同资料有出入，游戏里往范家庄 42 站，往高铁站 44 站。北端落在工业路与 307 国道交会处附近。站位和换乘距离由路网与地标估算，未实测站杆。候车亭参考${url('https://www.fhgg.com.cn/county.html?city=%E8%BE%9B%E9%9B%86%E5%B8%82&county=%E8%BE%9B%E9%9B%86%E5%B8%82','辛集站牌及候车亭照片')}。有亭和无亭的具体位置是模拟的。</p>
+   <p>503 路站序参照 ${url('https://xinji.hebccw.cn/system/2026/08/28/102217391.shtml','长城网报道')} 及 ${url('https://jiyun.hebyun.com.cn/upload/news/image/2026/08/27/1787818962964047362.png?h=3431&w=2480','辛集公交 503 路试运行线路图')}。游戏只模拟高铁站到小章村段，两个方向的单向停靠按原图区分。站牌、车道、行车时长和车辆细节为游戏估算。实际线路延伸到深泽汽车站，现实出行请以公交公司最新公告为准。</p>
    <p>皮革城只开放西侧中庭。1 楼箱包、2 楼皮衣、3 楼皮草参照长城网 2026 年 11 月 25 日报道。中庭参考北京旅游网历史照片，4 楼小吃参考《北京皮革》2020 年第 12 期。店铺、陈列、扶梯和楼层尺寸均为游戏设计，不能据此在现实中找店。</p>
    <p>「取景」提供 ${VISTAS.length} 个游戏机位。西广场机位根据${url('https://xinji.hebccw.cn/system/2026/11/25/102247127.shtml','长城网 2026 年 11 月航拍')}估计。其他机位用于看地标和街区相对方位，各处光线和镜头均为创作。点 Google Earth 可核对地标中心，点资料链接可看原报道。</p>
    <p>可把带 @纬度,经度 的 Google Earth 长链接粘贴到地图搜索框。打开「地理核对」，珊瑚色虚线表示游戏补绘路段，其他路段也可能有偏差。搜索「水面」可核对青绿色虚线圈出的推定水域。选点后点 Earth 可自行打开同一地理位置，未选点时显示地图中心。点「卫星对照」后左右拖动白线或用方向键调整影像范围。两个日期都能与游戏地图对照。点「两期」可拖动分界线，比较同一位置在两个日期的影像。季节、光照、作物和云影也会改变颜色。俯瞰中打开「影像对照」，左侧是贴合游戏地形的卫星图，右侧是同一相机下的游戏。可以把模拟道路中心线和楼体底边投在影像上。阴影、屋顶侧移、10 米像元和各底图采集年份差异会影响判断。游戏只在本地读取链接中的中心坐标、距离和角度。放大、倾斜和画幅可能与原视图不同。</p>

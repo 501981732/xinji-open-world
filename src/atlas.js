@@ -6,7 +6,7 @@ import {planPark} from './parkSport.js'
 import {Survey} from './survey.js'
 import {abs,round,PI,TAU,min,max,cos,sin,floor,ceil,dist,dist2,clamp,wrap,bearing,asDist,mod} from './math.js'
 import {footprints} from './groundTruth.js'
-import {route503,STOPS} from './service503.js'
+import {busRoute as routeForBus,stopList,transfer} from './service503.js'
 import {POIS,closestPlace,pinOf} from './places.js'
 const tint=['#344647','#536365','#89908c','#b3b4a8','#c2ad80']
 const bright=['#717c79','#9da39b','#c2c4b3','#ebe5d2','#ebc780']
@@ -372,15 +372,16 @@ export class Atlas{
   const route=mini?n.route:game.ui.overview?null:game.ui.previewRoute||n.route
   const goal=mini?n.dest:game.ui.selection?.ref||game.ui.selection||n.dest
   const busRoute=!mini&&(game.ui.tab===6&&!document.getElementById('search').value||goal?.kind===8)
+  const code=goal?.kind===8?goal.code:game.ui.busCode
   if(busRoute){
    ct.save()
    ct.lineJoin='round';ct.lineCap='round'
    for(const dir of [1,-1]){
-    const line=route503(g,dir)
+    const line=routeForBus(g,dir,code)
     ct.beginPath()
     for(const [i,q] of line.raw.pts.entries())if(i===0)ct.moveTo(q.x,q.z);else ct.lineTo(q.x,q.z)
     ct.lineWidth=6.41/k;ct.strokeStyle='#132422';ct.stroke()
-    ct.lineWidth=3.42/k;ct.strokeStyle='#67e2ad';ct.stroke()
+    ct.lineWidth=3.42/k;ct.strokeStyle=code===2?'#ffb779':'#67e2ad';ct.stroke()
    }
    ct.restore()
   }
@@ -495,10 +496,12 @@ export class Atlas{
   if(game.profile.home&&goal!==game.profile.home)stamp(game.profile.home,1)
   const show=q=>!q.directory&&(!goal||q.id!==goal.id&&!(goal.shared&&q.shared))
   if(busRoute){
-   for(const q of STOPS)if(show(q)){
+   for(const q of stopList(code))if(show(q)){
     const [a,b]=pos(q)
     if(a<-8||b<-8||a>w+8||b>h+8)continue
-    pin(ct,a,b,'#79e8bb',3.18)
+    const shared=transfer(q)
+    if(shared&&k>.05)pin(ct,a,b,'#e6f5ee',5.03)
+    pin(ct,a,b,code===2?'#ffbd84':'#79e8bb',3.18)
     stamp(q)
    }
   }

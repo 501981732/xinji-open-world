@@ -65,6 +65,7 @@
   <aside id="places">
    <div class="find"><i data-icon="find"></i><input id="search" type="search" placeholder="地点、坐标或地球链接" autocomplete="off" spellcheck="false" maxlength="8192" title="搜地名、路口、WGS84 坐标，或粘贴带坐标的 Google Earth 长链接" aria-label="搜索地点"></div>
    <div id="tabs"></div>
+   <div id="lines" aria-label="切换公交线路" hidden></div>
    <div id="results"></div>
   </aside>
   <div id="mapSpace">
@@ -119,7 +120,7 @@
  </div>
  <div id="routePaper" hidden>
   <section>
-   <header><div><small>辛集段　/　按试运行站序模拟</small><h2 id="paperLabel"></h2></div><button data-act="onBus" data-val="map" title="返回车厢 (Esc)"><i data-icon="close"></i></button></header>
+   <header><div><small id="paperNote">按试运行站序模拟</small><h2 id="paperLabel"></h2></div><button data-act="onBus" data-val="map" title="返回车厢 (Esc)"><i data-icon="close"></i></button></header>
    <div id="paperList"></div>
    <footer><small>站位为估算。跳站不计入行程。</small>
     <div><button data-act="onBus" data-val="end" class="secondary">结束乘车</button><button data-act="onBus" data-val="map" class="primary">回到车厢</button></div>

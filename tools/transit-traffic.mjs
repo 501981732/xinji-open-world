@@ -5,14 +5,14 @@ import {placesFor} from '../src/places.js'
 import {Traffic} from '../src/traffic.js'
 import {civilianPaint} from '../src/fleet.js'
 import {random,ahead,wrap,dist,abs,sin,cos} from '../src/math.js'
-import {route503,BusProgress} from '../src/service503.js'
+import {busRoute,BusProgress} from '../src/service503.js'
 import assert from 'node:assert/strict'
 globalThis.XJ_FILES=Object.fromEntries(['osm','cover','gba','dem','green','furrows','shape','fill','roof'].map(k=>['map/'+k+'.gz',readFileSync('map/'+k+'.gz').toString('base64')]))
 const g=await readWorld()
 placesFor(g)
 const dt=+(process.argv[2]||.09),n=Math.ceil(dt/.034),seed=+(process.argv[3]||7832)
-for(const dir of [1,-1]){
- const line=route503(g,dir),run=new BusProgress(line,0),p={...run.pose,speed:0,transit:true,mode:'car'}
+for(const dir of (process.env.XJ_DIR?[+process.env.XJ_DIR]:[1,-1])){
+ const line=busRoute(g,dir,Number(process.env.XJ_BUS)||503),run=new BusProgress(line,0),p={...run.pose,speed:0,transit:true,mode:'car'}
  const world={g,signalPhase:()=>Math.floor((run.elapsed+seed%23)/13)%2}
  const env={quality:'auto',hour:17,time:0}
  const t=Object.assign(Object.create(Traffic.prototype),{g,world,env,r:random(seed),cars:[],walkers:[],trains:[],group:{},hub:{x:1e9,z:1e9},check:0,
@@ -25,7 +25,7 @@ for(const dir of [1,-1]){
  const traces=[],seen=new Set()
  let worst=0,maxHold=0,delayAt=0,red=0
  while(run.next&&run.elapsed<4900){
-  t.update(p,dt,0)
+  t.update(p,dt,0,run)
   for(let j=0;j<n;j++)run.advance(dt/n,world.signalPhase(),t.cars)
   Object.assign(p,run.pose,{speed:run.v,standing:!!run.wait||run.waitLight})
   env.time+=dt

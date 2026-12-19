@@ -89,6 +89,7 @@ export class World{
    waterways(k,g,cell,a.level)
    if(rich&&cell.inlets)for(const q of cell.inlets)bankside(k,g,q)
    if(a.level){
+    if(cell.stops)this.stops.draw(k,cell,rich)
     if(rich&&cell.life)for(const q of cell.life)streetLife(k,g,q)
     for(const s of cell.roads){buildRoad(k,g,s,rich);roadDecor(k,g,s,rich)}
     for(const s of cell.rails)rail(k,g,s,rich)

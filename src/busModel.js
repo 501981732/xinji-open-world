@@ -9,7 +9,7 @@ const jade=0xb3e373,mint=0x98d975,ink=0x171e22,soft=0x30363b,rubber=0x1b1f24,tri
 const floor=.434,doorCenters=[-3.426,.51]
 const font=' "PingFang SC","Microsoft Yahei",sans-serif'
 const signage=(m,lit=false)=>new (lit?T.MeshBasicMaterial:T.MeshLambertMaterial)({map:m,vertexColors:true,side:T.FrontSide,toneMapped:!lit,alphaTest:.45})
-function livery(){
+function livery(city=false){
  const map=tex(canvas(1024,1024,c=>{
   const text=(s,x,y,color,size,w)=>{
    c.textAlign='center';c.fillStyle=color;c.textBaseline='middle'
@@ -17,24 +17,24 @@ function livery(){
   }
   c.fillStyle='#e2efe9';c.fillRect(0,0,1024,256)
   c.fillStyle='#fdf6d1';c.fillRect(0,0,1024,125)
-  text('503 路',122,64,'#b8272a',72,216)
-  text('辛集高铁站   ⇌   深泽汽车站',629,65,'#b42e28',58,750)
+  text(city?'2 路':'503 路',122,64,'#b8272a',72,216)
+  text(city?'辛集高铁站   ⇌   范家庄':'辛集高铁站   ⇌   深泽汽车站',629,65,'#b42e28',58,750)
   c.fillStyle='#287965';c.fillRect(16,152,993,6)
-  ;['高铁站','辛集中学','辛中公园','皮革城 · 万达','新垒头','马兰','位伯','小章村','深泽'].forEach((s,i)=>{
-   const x=[60,174,296,449,586,678,764,857,959][i]
+  ;(city?['高铁站','辛集中学','火车站','信誉楼','润泽湖','市政府','皮革城','澳森','范家庄']:['高铁站','辛集中学','辛中公园','皮革城 · 万达','新垒头','马兰','位伯','小章村','深泽']).forEach((s,i)=>{
+   const x=(city?[60,184,311,421,533,642,757,859,958]:[60,174,296,449,586,678,764,857,959])[i]
    c.fillStyle='#fefefe';c.beginPath();c.arc(x,156,10,0,TAU);c.fill()
    c.strokeStyle='#287965';c.lineWidth=4;c.stroke()
    text(s,x,207,'#18483e',24,169)
   })
   c.fillStyle='#11472e';c.fillRect(0,256,512,192);c.fillStyle='#4aa352';c.fillRect(6,262,500,180)
-  text('冀 A·XJ503',256,353,'#0e271d',86,458)
+  text(city?'冀 A·XJ002':'冀 A·XJ503',256,353,'#0e271d',86,458)
   text('辛 集 公 交',768,321,'#244a33',84,470)
   text('X I N J I   T R A N S I T',768,400,'#244a33',39,469)
   text('辛 集 公 交',250,532,'#ffcf6e',75,474)
   text('请 拉 好 扶 手',769,532,'#9e2a27',70,464)
   c.fillStyle='#131a1a';c.fillRect(0,630,1024,196)
-  text('503',138,737,'#ffac42',145,244)
-  text('高铁站   ⇌   深泽',636,734,'#f1a84f',96,706)
+  text(city?'2':'503',138,737,'#ffac42',145,244)
+  text(city?'高铁站   ⇌   范家庄':'高铁站   ⇌   深泽',636,734,'#f1a84f',96,706)
   text('上  车',128,924,'#de3f34',81,213)
   text('下  车',384,924,'#bd211a',81,213)
   text('安 全 出 口',768,925,'#b42d21',68,444)
@@ -324,6 +324,7 @@ export class Coach{
   root.visible=false;env.scene.add(root)
   const display=tex(canvas(1024,176))
   const badge=livery()
+  this.plates={503:badge.map}
   const mats=this.mats={...env.mats,badge,led:signage(badge.map,true),display:signage(display,true),
    window:new T.MeshStandardMaterial({transparent:true,opacity:.42,vertexColors:true,roughness:.132,metalness:.51,depthWrite:false,envMapIntensity:1.21}),
    interior:new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:0x2d2924}),
@@ -352,6 +353,10 @@ export class Coach{
    root.add(person.mesh);this.riders.push(person)
   }
   this.roll=0;this.sway=0;this.lastH=0
+ }
+ service(code){
+  const map=this.plates[code]??(this.plates[code]=livery(true).map)
+  this.mats.led.map=this.mats.badge.map=map
  }
  sign(text){
   if(this.text===text)return

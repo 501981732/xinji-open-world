@@ -154,15 +154,44 @@ export class Traffic{
    // overtake through its blind spot. Cross traffic yields until the rear
    // clears, except when the coach is waiting behind the stop line.
    const dx=c.x-p.x,dz=c.z-p.z,side=dx*cos(p.h)+dz*sin(p.h),along=dx*sin(p.h)-dz*cos(p.h)
-   const turn=c.h-p.h,parallel=cos(turn),drift=sin(turn)
+   const tangent=inJunction?s.h+(dir===-1?PI:0):c.h
+   const turn=tangent-p.h,parallel=cos(turn),drift=sin(turn)
    const gap=6.45+c.gap*.5
+   // Use the future curve, not just the coach's instantaneous heading.
+   // Oncoming drivers need to see a left turn before the two noses meet.
+   const arrive=abs(drift)>.24?-side/drift:-1
+   const before=along+parallel*arrive
+   const canClear=!waitingForCoach&&arrive>0&&c.speed>3.2&&before>9&&
+    (arrive+4.4)/c.speed+.21<(before-6.55)/max(3.6,p.speed)
+   if(!canClear&&this.turnArc&&!inJunction&&along>0){
+    let crossingAt=1000
+    for(const a of this.turnArc){
+     const cx=a.x-c.x,cz=a.z-c.z
+     const side=cx*forwardZ-cz*forwardX
+     if(abs(side)>2.55)continue
+     const t=cx*forwardX+cz*forwardZ
+     if(t<4.25||t>52)continue
+     const rel=a.sin*forwardX-a.cos*forwardZ
+     if(abs(rel)>.945)continue
+     if(!waitingForCoach&&(a.ahead-5.1)/max(2.4,p.speed)>t/max(2,c.speed)+.54)continue
+     crossingAt=min(crossingAt,t)
+    }
+    if(crossingAt<53){
+     const left=crossingAt-5.12-c.gap*.5
+     target=min(target,max(0,left*1.03),Math.sqrt(max(0,left)*7.1));c.coachWait=true
+    }
+   }
    if(parallel>.726&&along<0&&abs(side)<5.12){
     target=min(target,max(0,p.speed*parallel+(-along-gap-c.speed*.593)*.735))
-   }else if(abs(drift)>.53){
+   }else if(!canClear&&(abs(drift)>.53||parallel<-.72&&abs(drift)>.29)){
     const cross=-side/drift,d=along+parallel*cross
     if(cross>1.2&&cross<53&&d>-6.847&&d<max(13,p.speed*2.94)&&(!(p.standing||p.speed<.37)||d<6.87)){
-     const leave=cross-(4.85+c.gap*.5)
-     if(waitingForCoach||cross>6.27||c.speed<3.2&&abs(side)>3.27){
+     const leave=cross-(max(4.85,2.63/abs(drift)+2.52)+c.gap*.5)
+     // A vehicle already turning across a divided junction has left
+     // the stop bar. Let it clear instead of freezing both vehicles
+     // diagonally across the lanes.
+     const committed=inJunction&&cross<11.4&&c.speed>1.7&&!waitingForCoach
+     if(!committed&&(waitingForCoach||cross>6.27||c.speed<3.2&&abs(side)>3.27)){
       c.coachWait=true
       target=min(target,max(0,leave*1.18))
      }
@@ -317,7 +346,8 @@ export class Traffic{
   n.look=damp(n.look,look||(n.pause>0?.33*n.dir:0),3.21,dt)
   n.person.animate(dt,stop?0:speed,'walk',time,n.look)
  }
- update(p,dt,alt){
+ update(p,dt,alt,coach=null){
+  this.turnArc=coach?.approachingTurn()||null
   this.group.visible=alt<275
   for(const q of this.trains)q.update(p,dt)
   if(!this.group.visible)return

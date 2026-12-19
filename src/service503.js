@@ -1,4 +1,5 @@
 import {makeRoute} from './geo.js'
+import {cityStops,cityWaypoints} from './cityBus.js'
 import {abs,min,max,cos,sin,clamp,dist,ease,mix,wrap,bearing} from './math.js'
 
 // Stop names, order and directional arrows from the municipal operator's
@@ -57,37 +58,41 @@ const stops=[
  ['小章村口',138,-20880],
  ['小章村',101,-21218,0,'p206204']
 ]
-export const STOPS=stops.map(([name,x,z,dir=0,link],i)=>({id:'s503-'+i,i,name,x,z,dir,link,kind:8,
+export const STOPS=stops.map(([name,x,z,dir=0,link],i)=>({id:'s503-'+i,code:503,i,name,x,z,dir,link,kind:8,
  aliases:['503','503路','公交','公交站',...name.split(/[（、）]/).filter(Boolean),...(i===0?['辛集南站']:i===21?['皮革城','万达','万达广场']:[])],
  subtitle:'503 路 · '+(dir===1?'仅往小章村':dir===-1?'仅往高铁站':'双向停靠'),
  note:'辛集公交试运行站序，站位为游戏估算。仅模拟高铁站至小章村段。'
 }))
+export const stopList=code=>code===2?cityStops:STOPS
+export const allStops=[...STOPS,...cityStops]
+export const transfer=q=>q?.kind!==8?null:q.code===2?STOPS[q.interchange]:cityStops.find(s=>s.interchange===q.i)
+export const canBoard=(q,dir)=>q&&q.dir!==-dir&&(dir===1?q.i<stopList(q.code).length-1:q.i>0)
 export const nearStop=(p,r=175)=>{
  let best
- for(const q of STOPS){
+ for(const q of allStops){
   const d=dist(q,p)
   if(d<r){best=q;r=d}
  }
  return best
 }
-function layout(g,dir){
+function layout(g,dir,code){
  const north=dir===1
  const via=(id,x,z)=>{
   const h=g.nearest(x,z,66,s=>s.r.id===id)
   if(!h)throw Error('线路缺少道路 '+id)
   return {x:h.x,z:h.z}
  }
- const anchors=[
+ const anchors=code===2?cityWaypoints(north,via):[
   via(785432709,-434,5247),via(north?1424121196:1424121192,1438,4096),
   via(north?785433114:785433115,1467,-2058),via(north?785433103:785433104,868,-3329),
   via(north?785453334:785453335,504,-6802),via(785453347,101,-21218)
  ]
  if(!north)anchors.reverse()
  const sections=anchors.slice(1).map((pt,j)=>g.plan(anchors[j],pt))
- if(sections.some(r=>!r||r.reverseFallback))throw Error('503 路分段缺少顺向连接')
+ if(sections.some(r=>!r||r.reverseFallback))throw Error(code+' 路分段缺少顺向连接 '+sections.map((q,i)=>!q||q.reverseFallback?i:'').join('/'))
  const path=sections.flatMap(r=>r.segs.map(s=>({node:s.b,s:s.s})))
  const raw=makeRoute(sections[0].from,sections.at(-1).to,path,anchors.at(-1))
- const stops=STOPS.filter(q=>!q.dir||q.dir===dir).map(q=>{
+ const stops=stopList(code).filter(q=>!q.dir||q.dir===dir).map(q=>{
   const point=raw.project(q,0,true)
   return {...q,x:point.x,z:point.z,offset:point.along,h:point.s.h,width:point.s.s.r.w,error:point.d}
  })
@@ -107,6 +112,15 @@ function layout(g,dir){
    if(abs(turn)>.197)bends.push({offset:next.start,turn,speed:clamp(3.24/abs(turn)+2.72,4.74,12.3)})
   }
  }
+ // A divided road can carry its only signal node on the second
+ // carriageway. If we have already made a turn at that node, the
+ // approaching driver must still stop on the inbound road.
+ for(const L of lights){
+  const bend=bends.find(b=>b.offset<L.offset-1&&b.offset>L.offset-14&&abs(b.turn)>.9)
+  if(!bend)continue
+  const approach=raw.at(bend.offset-12).s
+  L.offset=bend.offset;L.axis=abs(approach.dz)>abs(approach.dx)?0:1
+ }
  for(const station of stops.slice(1,-1)){
   for(const signal of lights)if(abs(signal.offset-station.offset)<41){
    station.offset=signal.offset+(station.offset<signal.offset?-45:45)
@@ -118,15 +132,15 @@ function layout(g,dir){
 }
 // A passenger's view follows the sprung chassis, not the nose. Sample an
 // offset road centre and soften junctions over a bus wheelbase.
-export class Service503{
- constructor(g,dir){
-  this.g=g;this.dir=dir
-  Object.assign(this,layout(g,dir))
+export class BusLine{
+ constructor(g,dir,code=503){
+  this.g=g;this.dir=dir;this.code=code
+  Object.assign(this,layout(g,dir,code))
   this.len=this.raw.len
   this.target=this.stops.at(-1)
   this.smoothPath()
   this.north=this.dir===1
-  this.heading=this.north?'小章村方向':'高铁站方向'
+  this.heading=this.target.name+'方向'
  }
  lane(u,station){
   const a=this.raw.at(u),r=a.s.s.r,w=r.w
@@ -188,17 +202,18 @@ export class Service503{
  }
 }
 const cache=new WeakMap()
-export function route503(g,dir=1){
+export function busRoute(g,dir=1,code=503){
  if(!cache.has(g))cache.set(g,{})
- const table=cache.get(g)
- return table[dir]??(table[dir]=new Service503(g,dir))
+ const table=cache.get(g),key=code*dir
+ return table[key]??(table[key]=new BusLine(g,dir,code))
 }
-
+export const route503=(g,dir=1)=>busRoute(g,dir,503)
 export const stationFor=(line,index)=>line.stops.find(q=>q.i===index)
 export const matchingStop=(p)=>{
  if(p.kind===8)return p
  if(['mall','leather'].includes(p.id))return STOPS[21]
- return STOPS.find(q=>q.link===p.id)||nearStop(p,128)
+ if(['jinlu','area-220','area-coach','yizhong'].includes(p.id))return cityStops.find(q=>q.name===({jinlu:'河北一集','area-220':'市政府','area-coach':'火车站',yizhong:'翡翠园'})[p.id])
+ return allStops.find(q=>q.link===p.id)||nearStop(p,128)
 }
 export function curbside(g,pose,roadWidth){
  // Start by the front door. At a bridge or junction prefer the adjoining
@@ -217,8 +232,9 @@ export function curbside(g,pose,roadWidth){
  }
  return best||{...pose}
 }
-export function stations503(g,dir){
- const line=route503(g,dir)
+export const stations503=(g,dir)=>stationsOf(g,dir,503)
+export function stationsOf(g,dir,code=503){
+ const line=busRoute(g,dir,code)
  return line.stops.map((s,index)=>{
   const p=line.at(s.offset),foot=curbside(g,p,s.width)
   const c=cos(p.h),v=sin(p.h)
@@ -250,6 +266,27 @@ export class BusProgress{
   this.bend=this.line.bends.findIndex(q=>q.offset>this.u-22)
   this.waitLight=false;this.holdBehind=null
   if(!manual)this.visited++
+ }
+ // Signal the part of the coach's swept path across opposing lanes.
+ // Only build it near an actual turn, once per traffic frame.
+ approachingTurn(){
+  if(this.wait>0||this.waitLight||!this.next||this.bend<0||this.v<.24)return null
+  const {line,u}=this
+  let turn=null
+  for(let j=this.bend;j<line.bends.length;j++){
+   const b=line.bends[j],dist=b.offset-u
+   if(dist>39)break
+   if(dist>=-17&&abs(b.turn)>.71){turn=b;break}
+  }
+  if(!turn)return null
+  const reach=min(this.remaining,34,this.v*3.8+6.4)
+  if(reach<turn.offset-u-4)return null
+  const arc=[]
+  for(let s=1.4;s<=reach;s+=2){
+   const q=line.at(u+s)
+   arc.push({x:q.x,z:q.z,sin:sin(q.h),cos:cos(q.h),ahead:s})
+  }
+  return arc
  }
  // Only a temporary speed cap. This state does not rewrite the stop list
  // when the current signal phase changes or the driver's lane is occupied.
@@ -283,7 +320,10 @@ export class BusProgress{
    for(const c of traffic){
     if(!c.live||abs(c.y-p.y)>2.08)continue
     const x=c.x-p.x,z=c.z-p.z,along=x*si-z*co,side=x*co+z*si
-    const rel=c.h-p.h,shared=cos(rel)
+    // Steering interpolates for display. At a short turn, use the
+    // new lane tangent to see crossing traffic as the turn starts.
+    const tangent=c.cross&&c.s?c.s.h+(c.dir===-1?Math.PI:0):c.h
+    const rel=tangent-p.h,shared=cos(rel)
     if(along<0||along>nearest||shared<-.64)continue
     // Wait for vehicles already committed to the crossing. A car still
     // approaching the stop line otherwise yields to the longer coach.

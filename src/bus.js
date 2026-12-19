@@ -2,7 +2,7 @@ import * as T from 'three'
 import {cos,sin,max,round,mod,clamp,wrap,asDist} from './math.js'
 import {clockText} from './album.js'
 import {Coach} from './busModel.js'
-import {BusProgress,curbside,route503,nearStop} from './service503.js'
+import {BusProgress,curbside,busRoute,nearStop,transfer} from './service503.js'
 import {$,btn,icon,key,esc} from './icons.js'
 
 const set=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t}
@@ -46,7 +46,7 @@ export class BusJourney{
   if(!q||g.restricted)return
   if(g.page!=='map')g.open('map')
   const ui=g.ui
-  ui.tab=6;$('search').value='';ui.places(false);ui.choose(q)
+  ui.tab=6;ui.busCode=q.code;$('search').value='';ui.places(false);ui.choose(q)
   const row=$('results').querySelector('.selected')
   if(row){
    const list=$('results'),h=row.getBoundingClientRect(),a=list.getBoundingClientRect()
@@ -57,9 +57,13 @@ export class BusJourney{
  board(station,dir){
   const g=this.g
   if(!station||g.restricted)return
-  const line=route503(g.geo,dir),index=line.stops.findIndex(q=>q.i===station.i)
+  const line=busRoute(g.geo,dir,station.code),index=line.stops.findIndex(q=>q.id===station.id)
   if(index<0||!line.stops[index+1]){g.ui.toast('这趟车不从该站发车');return}
   this.coach??=new Coach(g.env)
+  this.coach.service(line.code)
+  this.parked=g.motion.parked
+  $('riding').style.setProperty('--transit',line.code===2?'#ffc592':'#a2edbc')
+  g.ui.busCode=line.code
   g.navigation.clear()
   g.remember(station)
   this.run=new BusProgress(line,index)
@@ -83,19 +87,30 @@ export class BusJourney{
   this.g.traffic.update(g.p,0,0)
   this.stop=null;this.g.visit()
  }
+ transfer(){
+  const r=this.run
+  if(!this.menu||!r||!r.wait&&r.next)return
+  const link=transfer(r.current)
+  if(!link)return
+  this.alight()
+  this.select(link)
+ }
  alight(){
   if(!this.run)return
   const g=this.g,r=this.run,name=r.wait>0||!r.next?r.current.name:g.location().name
-  const q=this.safeFoot()
+  const q=this.safeFoot(),parked=this.parked
   g.open(null)
   g.travel({...q,name},'walk',true)
+  if(parked){
+   g.motion.parked=parked;g.warm();g.save()
+  }
  }
  safeFoot(){
   const r=this.run
   return {...curbside(this.g.geo,r.pose,r.wait?r.current.width:undefined),mode:'walk'}
  }
  end(){
-  this.coach.root.visible=false
+  this.coach.root.visible=false;this.parked=null
   delete this.g.p.transit;delete this.g.p.standing
   this.run=null;this.menu=false;this.stop=null;this.g.audio.quiet(true)
   $('routePaper').hidden=true;this.g.motion.camera.mode=0
@@ -105,11 +120,11 @@ export class BusJourney{
   this.yaw=seats[id][4];this.pitch=seats[id][5];this.zoom=1
   // At the paired stop frame the two opposite facades, even on portrait displays.
   const r=this.run
-  if(r?.current.i===21&&r.u-r.current.offset<46){
+  if(r?.current.link==='leather'&&r.u-r.current.offset<46){
    const north=r.line.north,portrait=forward()
    if(id===1&&!north){this.yaw=1.346;this.pitch=.185}
    if(id===2&&!north){this.yaw=portrait?-2.005:-1.679;this.pitch=.056}
-   if(id===1&&north&&portrait){this.yaw=1.077;this.pitch=.048}
+   if(id===1&&north){this.yaw=portrait?1.077:1.134;this.pitch=.048}
    if(id===2&&north&&portrait){this.yaw=-1.723;this.pitch=.182}
   }
   this.labels[1].textContent=seats[id][0]
@@ -175,14 +190,17 @@ export class BusJourney{
   $('notification').classList.remove('show')
   const r=this.run,line=r.line,has=r.wait>0||!r.next
   this.g.controls.clear()
-  $('paperLabel').textContent='503 路  ·  '+line.heading
+  $('paperNote').textContent=line.code===2?'市区线　/　沿途可换乘 503 路':'辛集段　/　按试运行站序模拟'
+  $('paperLabel').textContent=line.code+' 路  ·  '+line.heading
   const list=$('paperList')
   list.innerHTML=line.stops.map((s,i)=>{
    const past=i<r.index||i===r.index&&!has,here=i===r.index&&has
    const distance=past?'已过站':here?'本站':asDist(s.offset-r.u)
    const cls=here?'onStop':past?'pastStop':this.stop===i?'pickedStop':''
-   const sub=past?'':here?btn('onBus','下车','walk','leaveRoute','car'):btn('changeStop',this.stop===i?'取消':'到站下','',this.stop===i?'reserved':'',i)+btn('jumpStop','跳到此站','fast','',i)
-   return `<div class="lineStop ${cls}"><i></i><div><b>${esc(s.name)}</b><small>${distance}</small></div>${sub}</div>`
+   const link=transfer(s)
+   const jump=here&&link?btn('switchAtStop','换 '+link.code+' 路','','','', '下车换乘 '+link.code+' 路'):''
+   const sub=past?'':here?jump+btn('onBus','下车','walk','leaveRoute','car'):btn('changeStop',this.stop===i?'取消':'到站下','',this.stop===i?'reserved':'',i)+btn('jumpStop','跳到此站','fast','',i)
+   return `<div class="lineStop ${cls}"><i></i><div><b>${esc(s.name)}</b><small>${distance}${link&&!here&&!past?'　换乘 '+link.code+' 路':''}</small></div>${sub}</div>`
   }).join('')
   const first=list.children[r.index]
   list.scrollTop=max(0,first.offsetTop-list.offsetTop-23)
@@ -246,7 +264,7 @@ export class BusJourney{
   const r=this.run,at=!!r.wait||!r.next,line=r.line,focus=at?r.current:r.next
   const state=this.paused?'暂停':!r.next?'本段终点':at?'本站':r.waitLight?'等灯 · 下一站':'下一站'
   const extra=!r.next?'请选择下车':at?'开门停靠 · '+Math.ceil(r.wait/this.rate)+' 秒':asDist(r.remaining)
-  set('busNumber','503')
+  set('busNumber',String(line.code))
   set('busHeading',line.heading)
   set('busStation',focus.name)
   set('busState',state)
@@ -263,7 +281,8 @@ export class BusJourney{
   this.labels[2].textContent=this.rate+'×'
   this.labels[4].textContent=this.stop!=null?'取消下车':at?'下车':'下站下车'
   $('busTools').lastElementChild.classList.toggle('selected',this.stop!=null)
-  const notice=this.stop!=null?'将在「'+line.stops[this.stop].name+'」下车':this.paused?forward()?'已暂停 · 拖动看景':'已暂停 · 拖动看景，按 P 拍照':r.elapsed<9?forward()?'拖动看景，点下方视角换座':'拖动看景 · V 换座 · M 选站':''
+  const change=at&&transfer(focus)
+  const notice=this.stop!=null?'将在「'+line.stops[this.stop].name+'」下车':change?(forward()?'点选站':'按 M')+' 换乘 '+change.code+' 路':this.paused?forward()?'已暂停 · 拖动看景':'已暂停 · 拖动看景，按 P 拍照':r.elapsed<9?forward()?'拖动看景，点下方视角换座':'拖动看景 · V 换座 · M 选站':''
   $('rideNotice').hidden=!notice
   set('rideNotice',notice)
  }
@@ -285,7 +304,7 @@ export class BusJourney{
    g.time+=span
    if(g.profile.autoTime&&r.v>.2)env.hour=mod(env.hour+span/246,24)
    world.update(p,0)
-   traffic.update(p,span,0)
+   traffic.update(p,span,0,r)
    if((g.townTime-=span)<=0){g.visit();g.townTime=.34}
    g.audio.update(g,{},span)
    if((g.autoSave-=dt)<0)g.save()

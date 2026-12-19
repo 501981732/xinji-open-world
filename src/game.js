@@ -97,8 +97,9 @@ export class Game{
   const p=this.page==='bus'&&this.bus.run?this.bus.safeFoot():this.p,q=this.profile,env=this.env
   const play=this.sky?.finder?.original||env
   q.last={x:p.x,z:p.z,h:p.h,mode:p.mode,hour:play.hour,weather:play.weather,alt:p.alt}
-  if(this.motion.parked&&p.mode!=='car'&&this.page!=='bus'){
-   const {x,z,h,y}=this.motion.parked
+  const parked=this.page==='bus'?this.bus?.parked:this.motion.parked
+  if(parked&&p.mode!=='car'){
+   const {x,z,h,y}=parked
    q.last.parked={x,z,h,surface:+(y-this.geo.height(x,z)).toFixed(4)}
   }
   if(inRetail(p))q.last.hall=landing(this.geo,p).y

@@ -1316,3 +1316,17 @@ body:has(#hud:not([hidden]) :is(#tipCraft,#tipFilm):not([hidden])) #notification
  .filmCaption strong{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){.filmTools{transition:none}}
+
+#lines{display:flex;gap:7px;margin:0 17px 5px}
+#lines button{flex:1;min-height:34px;border-radius:6px;border:var(--line);font-size:12px;gap:6px;color:#bcd0cf;letter-spacing:.3px}
+#lines button b{font-size:14px;font-weight:720}
+#lines [data-val="2"].active{background:#ffae731a;border-color:#eaa978a1;color:#ffc08c}
+#lines [data-val="503"].active{background:#66dfad1a;border-color:#75eda68f;color:#82e4be}
+#lines button:hover{border-color:#c8cfc9}
+.lineCode{font-size:11px;font-weight:750;background:#a7edbe;color:#172d24;padding:1px 4px;border-radius:3px;margin-right:6px}
+@media(max-width:690px) and (min-height:491px),(max-width:590px){
+ #places:has(#lines:not([hidden])){height:198px}
+ #lines{margin:2px 13px 1px}
+ #lines button{min-height:29px}
+}
+@media(max-height:540px){#lines{margin:3px 9px 2px}#lines button{min-height:28px}}

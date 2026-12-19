@@ -108,7 +108,7 @@ export class UI extends Panel{
    set('tipFilm',movie)
    const station=!movie&&!invitation&&g.bus?.nearby()
    set('tipBus',!!station)
-   if(station)value('closeStop','503 路 · '+station.name)
+   if(station)value('closeStop',station.code+' 路 · '+station.name)
    const dog=g.buddy
    set('dogPanel',dog.available)
    if(dog.available){
