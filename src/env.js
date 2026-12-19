@@ -5,6 +5,8 @@ import {position,daylight} from './sun.js'
 import {glazedTiles,beams} from './enamel.js'
 import {blossomMaterials} from './spring.js'
 import {ground,grainMaterial} from './fields.js'
+import {streetCode,StreetLights} from './streetlights.js'
+import {headlampCode,LampOcclusion} from './headlamp.js'
 import {fleetMaterial} from './fleet.js'
 import {inRetail} from './concourse.js'
 import {retailMaterials} from './retailArt.js'
@@ -62,13 +64,7 @@ float xjHash(vec2 p){
  return fract((p3.x+p3.y)*p3.z);
 }
 `
-const headlight=`
- vec2 diff=xjWorld.xz-xjCar.xy;
- float fwd=dot(diff,xjCar.zw),lat=dot(diff,vec2(-xjCar.w,xjCar.z));
- float side=abs(abs(lat)-.8);
- float lamp=smoothstep(1.35,3.,fwd)*(1.-smoothstep(10.,42.,fwd))*(1.-smoothstep(.18,.8,side/(.5+fwd*.55)));
- outgoingLight+=vec3(1.,.954,.786)*xjLight*lamp*(diffuseColor.rgb*1.65+vec3(.033));
-`
+const headlight='\n outgoingLight+=xjLamp(xjWorld,diffuseColor.rgb)+xjStreetLight(xjWorld,diffuseColor.rgb);\n'
 // Fade a tree as a unit when the chase camera is caught in its branches.
 // Mirrors and shadow maps continue to show the complete tree.
 const crownVisibility=`
@@ -117,7 +113,7 @@ function paint(mat,key,U,opts={}){
     xjWorld=(modelMatrix*vec4(transformed,1.)).xyz;
    #endif
    #include <project_vertex>`)
-  s.fragmentShader=common+(opts.varying||'')+(opts.defs||'')+'\n'+s.fragmentShader
+  s.fragmentShader=common+(opts.head?headlampCode+streetCode:'')+(opts.varying||'')+(opts.defs||'')+'\n'+s.fragmentShader
   if(key==='grove'||key==='sakura'){
    s.vertexShader='varying float xjTreeFade;uniform vec4 xjLens;uniform vec3 xjEye;\n'+s.vertexShader.replace('#include <project_vertex>',crownVisibility+'\n#include <project_vertex>')
    s.fragmentShader='varying float xjTreeFade;\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`
@@ -346,6 +342,8 @@ export function buildMats(env,geo){
     vec2 disto=vec2(small.g-small.r,(small.g-.15)*.41+(mid.g-.16)*.28)*vec2(.088,.66);
     vec4 skyImage=reflectedAt(xjWorld,disto);
     float gg=pow(max(.0,1.-E.y),3.);
+    vec3 lampGlint=xjLightField(xjWorld-E*(3.91+small.g*4.71));
+    skyImage.rgb+=lampGlint*(.053+.231*wetSpot*pow(gg,2.));
     float pool=.21+smoothstep(.053,.181,mid.g*.2+large.g*.8)*.55;
     skyImage.rgb*=mix(vec3(.76,.85,.97),vec3(1.57,1.39,1.24),xjNight);
     outgoingLight=mix(outgoingLight*.72,skyImage.rgb,(.18+.82*gg)*pool*skyImage.a*xjWet);
@@ -551,9 +549,11 @@ export class Environment{
   const s=this.sun.shadow;s.mapSize.set(2048,2048)
   s.bias=-.00015;s.normalBias=.056;s.radius=2
   Object.assign(s.camera,{left:-82,right:82,top:82,bottom:-82,near:7,far:420});s.camera.updateProjectionMatrix()
+  this.headlamps=new LampOcclusion(this)
   this.reflections=new PlanarReflection(this,geo)
   this.contacts=new ContactMap(this.U)
   this.mats=buildMats(this,geo)
+  this.streetlights=new StreetLights(this)
   const count=3700,rr=random(2399),a=[]
   for(let j=0;j<count;j++){
    let x=rr()*54-27,z=rr()*54-27,y=rr()*20
@@ -649,11 +649,10 @@ export class Environment{
   this.sky.position.copy(cam.position)
   const m=this.mats
   m.light.color.setScalar(.77+this.night*1.67)
-  m.pool.opacity=(this.night+.24*wet)*.56
+  m.pool.opacity=this.night*(this.quality==='low'||this.survey||camHeight>88?.123:.019)
   m.glow.opacity=.035+this.night*.96
   m.shadow.opacity=.65-this.night*.16
-  U.xjCar.value.set(p.x,p.z,sin(p.h),-cos(p.h))
-  U.xjLight.value=p.beam?max(this.night,.15+wet*.45):0
+  this.headlamps.align(p,wet)
   const viewing=inGallery(p)||inRetail(p)
   this.inHall=inRinkHall(p)||viewing
   if(this.inHall){
@@ -677,7 +676,7 @@ export class Environment{
    pos.needsUpdate=true
   }
  }
- draw(){this.paintPass?.();this.reflections.draw();this.monitor?.();this.finish.render()}
+ draw(){this.streetlights.draw();this.headlamps.draw();this.paintPass?.();this.reflections.draw();this.monitor?.();this.finish.render()}
 }
 const tmpMoon=new T.Vector3()
 const C={warm:new T.Color(0xffbf83),moon:new T.Color(0xabcafa),dark:new T.Color(0x819bc7),black:new T.Color(0x404258),blue:new T.Color(0xc7d8ff),orange:new T.Color(0xe5bc97),horizon:new T.Color(0xffd6ae),overcast:new T.Color(0x99aab8),dusk:new T.Color(0x394561)}

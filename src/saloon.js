@@ -1,7 +1,8 @@
+import {bead,cabinGlass,finish,panel,sit} from './coachwork.js'
 import * as T from 'three'
 import {PI,TAU,cos,sin,sqrt,abs,mix,min,max,clamp,ease} from './math.js'
-import {Kit,col,canvas,tex,white} from './mesh.js'
-import {Human,reach} from './human.js'
+import {Kit,canvas,tex,white} from './mesh.js'
+import {Human} from './human.js'
 
 // Original four-door car for the shared-ride stories. All parts live in the
 // vehicle frame, +x is the passenger side, -z is the nose. Metres.
@@ -12,21 +13,6 @@ const shoulder=z=>.921+.093*z/3+.058*ease(-1.78,-.04,z)+.012*sin(z*1.56)-.166*ea
 const arch=z=>{
  const d=min(abs(z-axle[0]),abs(z-axle[1]))
  return d<.388?.322+sqrt(max(0,.388**2-d*d)):.322-.149*ease(.388,.447,d)
-}
-function panel(m,func,n,h,c=white){
- const start=m.p.length/3,color=col(c),width=n+1
- for(let j=0;j<=h;j++)for(let i=0;i<=n;i++){
-  const u=i/n,v=j/h,a=func(u,v),k=start+j*width+i
-  m.vertex(a,[0,0,0],color,u,v)
-  if(i&&j)m.index.push(k-width-1,k-1,k,k-width-1,k,k-width)
- }
-}
-function bead(m,start,end,n,fn,r,c,N=6){
- let a=fn(start)
- for(let i=1;i<=n;i++){
-  const b=fn(mix(start,end,i/n));m.tube(...a,...b,r,c,r,N)
-  a=b
- }
 }
 function sideX(z,y){
  const q=clamp(y/shoulder(z))
@@ -329,47 +315,11 @@ function cabSign(mats){
  }
  return k.make()
 }
-function finish(k){
- const g=k.make()
- g.traverse(o=>{
-  if(!o.geometry)return
-  if(['body','trim','clearCab'].includes(o.name))o.geometry.computeVertexNormals()
-  if(o.name==='clearCab')o.castShadow=false
- })
- return g
-}
-export function sit(human,time,k,driver=false,steer=0,side=1){
- // Blend the pelvis and both kinetic chains so the feet still touch down on exit.
- const lean=4*k*(1-k)
- const {hips,spine,head}=human
- hips.position.y=mix(hips.position.y,.534,ease(.013,.731,k))
- hips.position.x*=1-k
- spine.rotation.x=mix(spine.rotation.x,.066,k)-.697*lean
- head.rotation.x=mix(head.rotation.x,-.047+.039*sin(time*1.25),k)-.037*lean
- head.rotation.y=mix(head.rotation.y,(driver?-.41*steer:-.174)+.091*sin(time+human.seed),k)
- for(let s of sides){
-  const l=s>0?'R':'L',thigh=human['thigh'+l],shin=human['shin'+l],foot=human['foot'+l]
-  const advance=s===side?ease(.312,.913,k):ease(.023,.612,k)
-  const toe=.099+.263*advance+.103*sin(advance*PI)
-  const [angle,knee]=reach(.028+.579*advance,hips.position.y-toe)
-  const planted=ease(0,.211,k)
-  thigh.rotation.set(mix(thigh.rotation.x,angle,planted),0,mix(thigh.rotation.z,s*.103,planted))
-  shin.rotation.x=mix(shin.rotation.x,knee,planted)
-  foot.rotation.x=mix(foot.rotation.x,-angle-knee+.052*advance,planted)
-  const upper=human['arm'+l],fore=human['fore'+l],hand=human['hand'+l]
-  upper.rotation.set(mix(upper.rotation.x,driver?1.157-s*steer:.217,k),0,mix(upper.rotation.z,-s*.108,k))
-  fore.rotation.x=mix(fore.rotation.x,driver?.815+s*.42*steer:1.118,k)
-  hand.rotation.x=mix(hand.rotation.x,-.284,k)
-  if(!driver&&s===side){upper.rotation.z+=.417*lean;upper.rotation.x+=.364*lean;fore.rotation.x+=.35*lean}
- }
-}
 export class Saloon{
  constructor(mats,env){
   this.root=new T.Group()
   this.env=env
-  const glass=mats.autoGlass
-  const clearCab=glass.clone()
-  Object.assign(clearCab,{transparent:true,opacity:.424,depthWrite:false,onBeforeCompile:glass.onBeforeCompile,customProgramCacheKey:glass.customProgramCacheKey})
+  const clearCab=cabinGlass(mats.autoGlass,.424)
   this.signal=mats.running.clone()
   const kit={...mats,clearCab,signal:this.signal}
   const k=new Kit(kit)

@@ -1,3 +1,5 @@
+import {streetCode} from './streetlights.js'
+import {headlampCode} from './headlamp.js'
 import * as T from 'three'
 import {random,choice,PI,TAU,hypot,clamp,sin,cos,dist2,min,max,abs,mix,round,floor,sqrt} from './math.js'
 import {Batch,col,tex,canvas,faceUV,tint,white} from './mesh.js'
@@ -116,7 +118,7 @@ export function fleetMaterial(env){
    varying float xjObstruction;
    uniform float xjNight,xjTime,xjWet,xjLight,xjStreetShine;
    uniform vec4 xjCar;
-   `+s.fragmentShader
+   `+headlampCode+streetCode+s.fragmentShader
   s.fragmentShader=s.fragmentShader
    .replace('#include <map_fragment>',`
     float opacityXJ=xjObstruction;
@@ -154,10 +156,7 @@ export function fleetMaterial(env){
      float turn=step(1.22,xjPanel.z)*step(abs(xjPanel.z+6.-kind),.42);
      outgoingLight+=vec3(1.,.241,.004)*signal*turn*2.1;
     }else if(kind>5.5)outgoingLight+=diffuseColor.rgb*(.12+.7*activeLamp);
-    vec2 ray=xjPosition.xz-xjCar.xy;
-    float d=dot(ray,xjCar.zw),offset=abs(dot(ray,vec2(-xjCar.w,xjCar.z)));
-    float beam=smoothstep(1.4,3.,d)*(1.-smoothstep(9.,38.,d))*(1.-smoothstep(.14,.71,offset/(1.6+d*.56)));
-    outgoingLight+=vec3(1.,.97,.84)*xjLight*beam*(diffuseColor.rgb*1.5+vec3(.048));
+    outgoingLight+=xjLamp(xjPosition,diffuseColor.rgb)+xjStreetLight(xjPosition,diffuseColor.rgb);
     #include <opaque_fragment>`)
  }
  return mat

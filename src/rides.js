@@ -3,7 +3,7 @@ import {PI,abs,max,min,wrap,ease,mix,clamp,dist,bearing,ahead,cos,sin,sqrt} from
 import {Kit} from './mesh.js'
 import {clearance,crossing} from './junction.js'
 import {Human} from './human.js'
-import {sit} from './saloon.js'
+import {sit} from './coachwork.js'
 import {RIDES,planRide,recordRide,nextRide} from './rideStops.js'
 
 function makeBay(env){

@@ -1,8 +1,9 @@
+import {streetCode} from './streetlights.js'
 import {nearbyBasin} from './basins.js'
 import {BAY,waterY} from './pondSite.js'
 import {inRetail,atLevel,retailFloor} from './concourse.js'
 import * as T from 'three'
-import {min,max,abs,sin,cos,clamp,round,dist2,PI,TAU} from './math.js'
+import {min,abs,clamp,round} from './math.js'
 
 // Local reflections for the player's vehicle. Distribute the six faces over several
 // frames while moving. No sky baking, network tiles or GPU readback is involved.
@@ -21,7 +22,11 @@ export class VehicleProbe{
     s.uniforms.xjLiveReflections=this.mode
     s.uniforms.xjBodyEnv=this.texture
     s.uniforms.xjNight=env.U.xjNight
-    s.fragmentShader=`
+    s.uniforms.xjIllumination=env.U.xjIllumination
+    s.uniforms.xjDistrict=env.U.xjDistrict
+    s.vertexShader='varying vec3 xjSkin;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nxjSkin=(modelMatrix*vec4(transformed,1.)).xyz;')
+    s.fragmentShader=streetCode+`
+     varying vec3 xjSkin;
      uniform samplerCube xjBodyEnv;
      uniform float xjLiveReflections;
      uniform float xjNight;
@@ -45,6 +50,12 @@ export class VehicleProbe{
        coat+=diffuseColor.rgb*.017*(1.-xjNight);
        outgoingLight=mix(outgoingLight,coat,xjLiveReflections);
       `}
+      vec3 overhead=xjLightField(xjSkin);
+      outgoingLight+=overhead*(diffuseColor.rgb*.49+vec3(.012));
+      if(worldRef.y>.28){
+       vec3 bulb=xjLightField(xjSkin+worldRef*(6.3/max(.31,worldRef.y))-vec3(0.,6.3,0.));
+       outgoingLight+=bulb*pow(max(.0,worldRef.y),2.)*(.043+edge*.53);
+      }
       #include <opaque_fragment>
     `)
    }
@@ -71,7 +82,7 @@ export class VehicleProbe{
   root.visible=false;r.shadowMap.autoUpdate=false
   if(env.guide)env.guide.visible=false
   env.streetCube.value=null;env.streetShine.value=0
-  const start=reset?0:this.face,count=reset?6:1
+  const count=reset?6:1
   for(let i=0;i<count;i++){
    const index=reset?i:[0,1,4,5,0,1,4,5,2,3][this.face++%10]
    r.setRenderTarget(target,index)
