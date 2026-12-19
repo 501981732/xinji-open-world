@@ -40,11 +40,13 @@ export const POIS=[
  ['express','辛集中心智选假日酒店',1446.1,-1897.5,3.146,'永安街西南角','教育路和永安街交口西南角。向北隔永安街就是万达广场，往东隔教育路可见皮都国际酒店。门前有金色的镂空球和两片绿篱。位置及立面按资料估计。',62,-1.843],
  ['area-first','辛集市第一医院（束鹿西大街）',-114.6,447.55,1.6378,'市一院 · 双弧门楼','束鹿西大街 2 号，在兴华路西侧。门楼造型参考辛集发布的 2020 年路口照片。这里只作城市地标展示。',74,3.174],
  ['area-newhospital','辛集市第一医院（新院区）',3242.08,457,-1.557,'工业路以东 · 迁建项目','束鹿大街以北、方碑大街以南。根据项目选址与卫星屋顶位置估建。外观、出入口为模拟，未核实启用状态。',121,.004],
- ['area-coach','辛集客运站',-15.262,2679.07,-3.12282,'车站街北 · 兴华路西','位于农贸街与车站街之间，往南可到辛集站。站场范围取自开放地图，站房、进出口和车辆为模拟，未核实现行班次。',67,-1.38],
+ ['area-coach','辛集客运站',-15.262,2679.07,-3.12282,'车站街北 · 兴华路西','位于农贸街与车站街之间，往南可到辛集站。站场范围取自开放地图，站房、进出口和车辆为模拟，未核实现行班次。',67,-1.38], 
+ ['shangchang','商场街 · 老城',176.69,2213.96,1.654,'商古巷 · 旧址估位','兴华路以东，东华路以西。沿街找找老图书馆、红顶平房和商古巷。旧址按走访记录和建筑轮廓重构，位置、外观和店铺为推测。',62,3.223],
 ].map(([id,name,x,z,h,subtitle,note,r,view],i)=>({id,name,x,z,h,subtitle,note,r,view,index:i,kind:4}))
 // A destination is a safe place to arrive, its label marks the actual site.
 // Keep the two apart especially on wide, divided roads.
 const anchors={
+ shangchang:[176.5,2219.57],
  'area-coach':[-69.4,2666.2],
  'area-first':[-117.5,508],'area-newhospital':[3245,289],
  'area-qingli':[3676.4,-1159.9],bridge:[1437.9,4076],
@@ -69,6 +71,7 @@ function bindSites(g){
  const land=(i,name)=>g.data.land[i]?.[0]===name?[area(g.data.land[i][2])]:[]
  const park=name=>g.data.parks.filter(p=>p[0]===name).map(p=>area(p[2]))
  const assigned={
+  shangchang:[area([14,2189,170,2200,235,2204,316,2214,397,2227,394,2248,311,2239,235,2230,197,2227,180,2226,176,2260,166,2259,171,2224,15,2215])],
   'area-first':[area(hospitalOld)],'area-newhospital':[area(hospitalEast)],
   leather:land(145,'辛集国际皮革城'),mall:land(58,'辛集万达广场'),hotel:land(77,'皮都国际酒店'),magnolia:[area([1342,-2414,1380,-2414,1380,-2453,1428,-2453,1428,-2373,1342,-2373])],express:[box(1386.8,-1916,1443.2,-1865.2)],
   school:land(178,'河北辛集中学'),yizhong:land(219,'辛集市第一中学'),
@@ -131,6 +134,7 @@ export function siteAt(g,p){
  return {}
 }
 const keys={
+ shangchang:['商场街','商古巷','老街','老城','逛老街','雍殿巷','老图书馆','老日杂','老百货','解放书店','华北新华书店','老戏园子','商场街51号'],
  'area-coach':['辛集汽车站','辛集市汽车站','石运集团辛集客运站','客运站','汽车站','长途汽车站','长途站','辛集长途汽车站'],
  'area-first':['辛集市第一医院','市一院','市医院','一院','县医院','第一医院','辛集市一院','老一院','辛集第一医院','束鹿西大街2号','市一院老院区'],
  'area-newhospital':['新一院','市一院新院区','辛集新院区','市第一医院新址','新医院','第一医院新院区','辛集市第一医院新院区'],
@@ -150,7 +154,7 @@ POIS.find(p=>p.id==='area-first').radius=6.5
 POIS.find(p=>p.id==='area-newhospital').radius=9
 POIS.find(p=>p.id==='leather').radius=14
 POIS.find(p=>p.id==='mall').radius=5.5
-for(const key of ['jinlu','yiji','yizhong','art','area-park6','area-qingli'])POIS.find(p=>p.id===key).radius=5.8
+for(const key of ['shangchang','jinlu','yiji','yizhong','art','area-park6','area-qingli'])POIS.find(p=>p.id===key).radius=5.8
 POIS.find(p=>p.id==='aosen').aliases=['体育馆','澳森体育馆','澳森全民健身中心体育馆']
 POIS.find(p=>p.id==='mall').aliases=['天润广场','万达广场','万达','wanda','wandaplaza']
 export const byId=Object.fromEntries(POIS.map(x=>[x.id,x]))

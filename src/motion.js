@@ -381,6 +381,7 @@ export class FollowCamera{
   let radius=(rr[preset]+this.pan*((walk?4.8:3.9)+this.wide))*(1+adjust)*clamp(.68/cam.aspect,1,1.72)*(1+(car?.081:0)*speed)*this.zoom
   // Portrait screens normally pull the lens much further back. Here that
   // would put it under the canvas awning opposite the arch.
+  if(walk&&game.street?.active&&game.street.current===3)radius=min(radius,10.1)
   let focus=fly?2.38:walk?1.13:bike?1.04:game.motion.car?.touring?1.38:1.09
   const pet=game.buddy
   this.greeting=damp(this.greeting||0,walk&&pet?.pat&&preset<2&&!this.open&&!this.dragging?1:0,6.02,dt)

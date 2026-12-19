@@ -1,3 +1,4 @@
+import {oldReplacement} from './oldTownSite.js'
 import {prepareBasins,basinAt} from './basins.js'
 import {channel,openStream} from './channels.js'
 import {daningClearance,fitDaning} from './countryRoads.js'
@@ -85,7 +86,7 @@ export class Geography{
    const a=(b[k+5]&4095)*.001-PI/2,w=(b[k+2]&4095)*.1,d=(b[k+3]&4095)*.1,h=b[k+4]*.1
    const item=rect(x,z,w,d,a,h)
    details?.attach(item,k/6)
-   if(daningClearance(x,z)||isOldStationBox(x,z)||hospitalReplace(x,z)||revisedBuilding(item,this)||templeReplacement(item))continue
+   if(oldReplacement(x,z)||daningClearance(x,z)||isOldStationBox(x,z)||hospitalReplace(x,z)||revisedBuilding(item,this)||templeReplacement(item))continue
    if(item.rings){this.refined++;this.courtyards+=item.rings.length-1}
    if(roof?.[k/6]){item.roof=roof[k/6];this.tinted++}
    item.type=b[k+5]>>12;item.seed=hash(x*10,z*10);item.w=w;item.d=d
@@ -405,7 +406,7 @@ export class Geography{
     if(c<total){solution=n;total=c}
    }
    const expand=(to,s,rev)=>{
-    if(to.closed===id||slow&&(s.r.grade===4||s.r.flags&4))return
+    if(to.closed===id||!slow&&s.r.review==='arcade'||slow&&(s.r.grade===4||s.r.flags&4))return
     let rate=[5,1.27,1,.87,.79][s.r.grade]
     if(s.r.flags&8)rate=1.69
     if(slow)rate=[.96,.97,1,1.13,Infinity][s.r.grade]

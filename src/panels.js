@@ -11,6 +11,7 @@ import {findCrossings} from './districts.js'
 import {routeSearch as clean,rightLevel,selectedWays} from './roadNames.js'
 import {clamp,min,max,round,PI,dist,dist2,asTime,asDist} from './math.js'
 import {icon,esc,key,btn,logo,$} from './icons.js'
+import {memoryStops} from './oldTownSite.js'
 import {byId,POIS,TRIPS,HOME,catName,pinOf} from './places.js'
 import {FINISHES} from './vehicles.js'
 import {PERIODS} from './env.js'
@@ -171,6 +172,9 @@ export class Panel{
     g.env.setSeason(true)
     g.travel({...byId.sakura,...walkStart},'walk',true);break
    case 'season':g.env.setSeason(+v);g.dirty=true;g.save();this.pause();break
+   case 'oldWalk':g.street.begin(v===''?-1:+v);break
+   case 'streetPause':g.street.toggle();break
+   case 'streetClose':g.street.close();break
    case 'leatherVisit':g.travel({name:'辛集国际皮革城 · 西侧入口',...portico},'walk',true);break
    case 'iceFree':g.travel({id:'ice',name:'辛集滑冰馆',x:1926.83,z:-424.35,h:3.143},'walk',true);break
    case 'travel':g.travel(u);break
@@ -367,12 +371,13 @@ export class Panel{
    else actions+=btn('route','导航','route','secondary')
    if(car&&!(n.needWalk&&q===n.dest))actions+=btn('takeMe','自动领航','car','secondary')
    if(ride)actions+=btn('rideRoute','骑行 '+asDist(ride.len),'bike','secondary')
-   actions+=btn('travel','快速抵达','bolt','primary')
+   actions+=btn('travel','快速抵达','bolt',q.id==='shangchang'||q.id==='road-商场街'?'secondary':'primary')
    if(q.id==='area-baying'||q.id==='p104206')actions+=btn('walkPond','走小桥','walk','secondary')
    if(q.id==='area-qingli')actions+=btn('courtyard','游园','walk','secondary')
    if(q.id==='area-park6')actions+=btn('hoops','投篮','flag','secondary')
    if(q.id==='art')actions+=btn('exhibition','看展','walk','secondary')
    if(q.id==='sakura')actions+=btn('bloom','赏樱','walk','secondary')
+   if(q.id==='shangchang'||q.id==='road-商场街')actions=btn('oldWalk','逛老街','walk','primary')+actions
    if(q.id==='leather')actions+=btn('leatherVisit','逛皮革城','walk','secondary')
    if(q.id==='leather'||q.id==='area-furs')actions+=btn('craft','皮贴画','leather','secondary')
    const share=RIDES.find(t=>t.anchors[0][0]===q.id&&!g.profile.rides[t.id])||RIDES.find(t=>t.anchors[0][0]===q.id)
@@ -391,7 +396,7 @@ export class Panel{
    this.atlas.showWays(this.highlight,el)
   }else if(focus){
    const pair=q.id==='mall'||q.id==='leather',w=this.atlas.map.clientWidth
-   const oldTown=['jinlu','yiji','peace','tower','football','aosen'].includes(q.id)
+   const oldTown=['shangchang','jinlu','yiji','peace','tower','football','aosen'].includes(q.id)
    const center=pair?{x:1491,z:-2073}:pinOf(q)
    const native=q.layerKey?clamp(w/1020,.51,1.32):pair?Math.max(.138,Math.min(.98,(w-266)/415)):oldTown?Math.max(.41,Math.min(.91,w/810)):q.kind===4||q.kind===7||q.names||q.id==='ll'?Math.max(.26,Math.min(.725,w/1170)):Math.max(.078,Math.min(this.atlas.full.k,.33))
    const split=this.atlas.survey.active,k=split?clamp(native,.246,.43):native
@@ -462,6 +467,7 @@ export class Panel{
    <div class="film">${p.album.map((e,i)=>btn('viewPhoto',`<img src="${esc(e.thumb)}" alt="${esc(e.name)}"><div>${esc(e.name)}<b>${esc(e.time)}</b></div>`,'','filmItem',i,e.name)).join('')}</div>
    ${section('地标足迹',Object.keys(p.visited).length+' / '+POIS.length)}
    <div class="stamps">${POIS.map(q=>btn('attraction',q.name,p.visited[q.id]?'check':'pin',p.visited[q.id]?'collected':'',q.id)).join('')}</div>
+   ${p.journal?section('老街记忆',memoryStops.filter((q,i)=>p.journal&(1<<i)).length+' / 7')+'<div class="stamps">'+memoryStops.map((q,i)=>p.journal&(1<<i)?btn('oldWalk',q.name,'check','collected',i,'重访'+q.name):btn('attraction',q.name,'pin','','shangchang')).join('')+'</div>':''}
    ${section('乡镇足迹',Object.keys(p.towns).length+' / '+g.geo.towns.length)}
    <div class="stamps">${g.places.filter(a=>a.kind===1).map(q=>btn('town',q.name,p.towns[q.code]?'check':'pin',p.towns[q.code]?'collected':'',q.id)).join('')}</div>
   </div>`
@@ -547,6 +553,7 @@ export class Panel{
    <p>孔雀城按${url('https://zjj.sjz.gov.cn/attachments/1/202502/19/%E9%99%84%E4%BB%B62%EF%BC%9A2024%E5%B9%B4%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E6%83%85%E5%86%B520250219135004209.pdf#page=16','地宝评估台账')}与${url('https://zjj.sjz.gov.cn/attachments/1/202411/21/%E9%99%84%E4%BB%B62.2024%E5%B9%B4%E6%88%BF%E5%9C%B0%E4%BA%A7%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E6%83%85%E5%86%B520241121114555716.pdf#page=16','城宇评估台账')}放在文昌路东、原平安街北。${url('https://www.thepaper.cn/newsDetail_forward_5057385','2019 年辛集发布名单')}写作路西，${url('https://zjj.sjz.gov.cn/attachments/1/202411/21/%E9%99%84%E4%BB%B62.2024%E5%B9%B4%E6%88%BF%E5%9C%B0%E4%BA%A7%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E6%83%85%E5%86%B520241121114555716.pdf#page=63','另一条评估记录')}把金碧花园记在路西。游戏标出推定位置。天润家园参考和谐路以西、永安街以北的登记地址。</p>
    <p>路网与地名来自 ${url('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')}，采用 ODbL 1.0。${url('https://www.openstreetmap.org/relation/3290463','辛集边界')}测算约 ${g.stats.osmKm2.toFixed(2)} km²，轮廓外扩约 ${g.stats.extra} 米，使可探索范围达到 960 km²。图中双幅道路分别计长。</p>
    <p>乡间路名结合道路连接关系与公开资料推定。参考市交通运输局的${url('https://oldszbz.hbfzb.com/images/2018-08/31/04/hbfzb2018083104.pdf#page=1','天王线施工公告')}、${url('https://xinji.hebccw.cn/system/2026/10/29/102238081.shtml','故前线工程')}、${url('https://xinji.hebccw.cn/system/2026/07/10/102202515.shtml','大宁线通车报道')}和${url('https://ggzyfw.beijing.gov.cn/xtgghbzbhxr/20250708/5180237.html','小辛庄线改造记录')}。西小线、贾大线、六前公路结合沿途村庄位置推定。地图核对文件附路段来源。大宁线路幅参考${url('https://xinji.hebccw.cn/system/2026/03/30/102166934.shtml','施工设计')}，故前线北段和贾大线南段参考工程资料。局部建筑按游戏路肩裁切。其余路宽、标线和电杆位置为模拟。沿途的蓝绿地名牌根据乡镇、村名与附近可行驶路段放置，方便认路，位置不代表村界。</p>
+   <p>商场街以东华路为界，往东接复康街。路名结合${url('https://map.baidu.com/search/辛集市商场街','百度地图的街道名称')}、${url('https://xinji.hebccw.cn/system/2024/07/30/101357741.shtml','公交站序')}和${url('https://www.hbswwkg.com/2021-11/15/content_8667013.html','皮店街实地走访')}与开放路网对应。旧址和商古巷参考${url('https://xy.xinji.gov.cn/article-details/qhddt/a08b4467-f1e8-4fec-abd2-201697915a60','辛集市公开报道')}、${url('https://www.fanshouji.com/zou-jin-xin-ji-shang-chang-jie-xun-bai-nian-shi-jing-bian/','《大河之北看辛集》走访记录')}与公开建筑轮廓重构。店面、楼层、巷道和屋顶有推测，不能据此判断现状或营业情况。</p>
    <p>酒厂路按${url('https://m.thepaper.cn/newsDetail_forward_32563054','施工路段公告')}与${url('https://www.thepaper.cn/newsDetail_forward_5057385','安泰丽园地址')}补名。教育路、市府大街等辅路依照平行车道推定，实际路名和通行方向待核。${url('https://www.openstreetmap.org/way/785433100','教育路北段桥梁')}上跨${url('https://www.openstreetmap.org/way/785445335','G307 / G230')}，共线关系参考${url('https://m.thepaper.cn/baijiahao_4226649','本地交通资料')}。坡度、净空和桥墩均按游戏表现估算。</p>
    <p>${url('https://github.com/zhu-xlab/GlobalBuildingAtlas','GlobalBuildingAtlas · Yang et al.')}，经 ${url('https://source.coop/tge-labs/globalbuildingatlas-lod1','TGE Labs')} 分发。按轮廓重建了 ${g.refined.toLocaleString('zh-CN')} 栋不规则建筑，并保留 ${g.courtyards.toLocaleString('zh-CN')} 处内院空洞。其中 ${g.fillCount.toLocaleString('zh-CN')} 处按沿街轮廓补回。其余建筑主要用有朝向的矩形近似。沿路建筑做过退让，高度经过估算，遵循 ${url('https://creativecommons.org/licenses/by-nc/4.0/','CC BY-NC 4.0')}，涉及 OSM 的部分适用 ODbL。限个人非商业使用。</p>
    <p>${g.tinted.toLocaleString('zh-CN')} 处屋面按 Sentinel-2 影像估计色系。像元宽约 10 米，小屋顶会混入周围地物颜色。缺少依据的屋面使用模拟材质。</p>

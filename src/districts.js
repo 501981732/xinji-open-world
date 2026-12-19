@@ -197,7 +197,7 @@ export function crossings(g){
    q.name+='（'+qualifier+'）'
    q.subtitle='交叉口 · '+qualifier
   }
-  if(q.names.some(k=>g.streetNames.get(k)?.some(r=>r.review==='country')))q.note+=' 部分路名按公开资料推定。'
+  if(q.names.some(k=>g.streetNames.get(k)?.some(r=>r.review==='country'||r.review==='oldTown')))q.note+=' 部分路名按公开资料推定。'
   const numbers=[...new Set(q.terms.flat().filter(a=>/^[GSXY]\d+$/.test(a)))]
   if(numbers.length)q.note+=' 途经 '+numbers.join(' / ')+'。'
  }

@@ -111,6 +111,15 @@ export class UI extends Panel{
      btn('boostMode',key('X')+' 扔球','','toss','','扔球')+
      btn('horn',key('H')+' '+dog.actionTitle,'','','',dog.actionTitle)+btn('buddy','','close','dismiss','','让小麦回家'))
    }
+   const entry=g.street.info
+   set('streetPanel',!!entry)
+   if(entry){
+    const el=$('streetPanel')
+    el.classList.toggle('pet',dog.available)
+    el.classList.toggle('behind',!!n.dest)
+    html('streetPanel','<section><small>老街记忆　'+entry.count+' / 7　·　旧址估位</small><strong>'+entry.heading+'</strong><p>'+entry.line+'</p></section>'+
+      btn('streetPause',key('回车')+entry.cue,'','streetToggle','',entry.cue)+btn('streetClose','','close','dismiss','','退出老街漫步'))
+   }
    const choices=shortcuts(p.mode,g)
    html('hints',choices.map(([a,b,act])=>act?btn(act,key(a)+b,'',a==='G'||a==='P'?'call':'','',b):'<span>'+key(a)+b+'</span>').join(''))
    $('hints').classList.toggle('dim',this.hintLife>(m?7:12)&&!n.auto)

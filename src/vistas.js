@@ -45,6 +45,8 @@ export const VISTAS=[
  {id:'art',title:'赵望云艺术馆',line:'主馆与两侧副馆围成前院',credit:'辛集发布',url:'https://www.thepaper.cn/newsDetail_forward_24252007',
   ref:[5099.9,-1967.4,-0.114],from:[18,27,143],to:[-3,6,0],hour:16.48,season:0,fov:39,size:144},
  {id:'tower',title:'电视塔暮色',line:'沿兴华路向北看',ref:[-40.31,-114.12,0],from:[25,9,181],to:[0,71,0],hour:17.42,season:3,fov:59,size:203},
+ {id:'shangchang',title:'商古巷口',line:'向南看商古巷牌坊 · 按老城走访记录估位重构',credit:'老城走访',url:'https://www.fanshouji.com/zou-jin-xin-ji-shang-chang-jie-xun-bai-nian-shi-jing-bian/',
+  ref:[176.5,2219.57,.081],from:[-.54,1.83,-13.52],to:[0,3.57,1.22],hour:15.71,season:2,fov:44,size:48},
  {id:'yiji',title:'河北一集',line:'隔建设大街看市场南门',credit:'辛集发布',url:'https://www.thepaper.cn/newsDetail_forward_2485670',
   ref:[-310.2,1371,0],from:[0,7.6,38],to:[0,15.12,-3],hour:11.8,season:1,fov:59,size:84},
  {id:'area-park6',title:'辛中公园',line:'西侧入口向东连接广场和运动场',credit:'河北省体育局',url:'https://sport.hebei.gov.cn/tuji/xinji/2024/0517/24083.html',

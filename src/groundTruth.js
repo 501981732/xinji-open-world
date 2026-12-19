@@ -1,3 +1,4 @@
+import {oldPlan} from './oldTownSite.js'
 import {reviewedNames} from './roadNames.js'
 import {forecourtPlan} from './coachSite.js'
 import {addExtensions,carePlan} from './medicalSites.js'
@@ -160,7 +161,7 @@ export function reconcile(data){
 // Drawn by the 2D map as well as the minimap. The 3D structures replace
 // corresponding old polygons in the published building data.
 export const footprints=[
- ...carePlan,...forecourtPlan,
+ ...carePlan,...forecourtPlan,...oldPlan,
  [1345.2,-2413.4,1381.6,-2412.9,1382,-2452.3,1400.5,-2452.1,1400.2,-2405.03,1389.8,-2394.91,1345,-2395.4],
  [1387,-1906.58,1414.7,-1906.33,1414.34,-1865.42,1386.63,-1865.67],
  [3653,-1175.5,3699,-1177,3700,-1144.3,3654,-1143],

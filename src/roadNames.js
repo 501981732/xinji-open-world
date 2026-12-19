@@ -16,6 +16,26 @@ export function reviewedNames(data){
  for(const r of data.roads){
   const [label,grade,flags,w,path,id]=r
   if(label)continue
+  // Treat the narrow arch as a pedestrian route in the game. The real
+  // access mode of this unnamed way (and its southern end) is unknown.
+  if(id===785432805){
+   r[1]=0;r[2]|=8;r[3]=3.4;r[6]='arcade'
+   continue
+  }
+  // The OSM centreline continues under two names. Its actual junction
+  // with 东华路 is the split, without translating a commercial basemap.
+  if(id===785433077){
+   const j=path.findIndex((v,i)=>i%2===0&&v===411.1&&path[i+1]===2240.8)
+   if(j<=0||j>=path.length-2)continue
+   data.roads.push(['复康街',grade,flags,w,path.slice(j),id,'oldTown'])
+   path.length=j+2
+   r[0]='商场街';r[6]='oldTown'
+   continue
+  }
+  if(id===785433058||id===785432845){
+   r[0]=id===785433058?'顺城街':'皮店街';r[6]='oldTown'
+   continue
+  }
   if(id===785433100||id===785433101){
    r[0]='教育路';r[6]='north'
    continue
@@ -53,6 +73,12 @@ export function roadInfo(r){
 }
 export function roadNote(r){
  if(r.review==='country')return countryNote(r)
+ if(r.review==='oldTown')return ({
+  商场街:'兴华路向东到东华路，过路口接复康街。皮店街在它北面。街道按公开路名与开放底图对应，旧址和商古巷为估位。',
+  皮店街:'老城皮店街从兴华路往东，南边隔街是商场街。名称与路段按街道位置和公开报道推定。',
+  复康街:'东华路以东接商场街，沿路往东南到华宇帝景南侧、农贸街附近。按公开地址推定，非导航资料。',
+  顺城街:'从兴华路向东，经东华路、镇第四小学北侧，到教育路。名称对应的范围按路口和学校位置推定。'
+ })[r.name]||'按公开地址推定。'
  if(r.review==='north')return '教育路北端的游戏跨线段。上下两层道路不在这里相接。'
  if(r.name.endsWith('辅路'))return '按与'+r.corridor+'并行的外侧车道标注。辅路名称、通行方向按游戏路网推定。'
  if(r.name==='酒厂路')return '按公开地址补名，范围为朝阳路至东华路。兴华路东西两段路口略有错位。'

@@ -1207,3 +1207,35 @@ body:has(#hud:not([hidden]) #tipCraft:not([hidden])) #notification.show{bottom:a
  #dogPanel.belowRoute{top:121px}
  body:not(.menu,.photo):has(#dogPanel.belowRoute:not([hidden])) #notification.show{top:169px}
 }
+
+#streetPanel{pointer-events:none;position:absolute;left:var(--pad);top:clamp(95px,13vh,145px);width:min(335px,38vw);background:linear-gradient(120deg,#14292fe8,#152125de);color:#f5f0df;border-radius:11px;box-shadow:0 6px 28px #00101624;backdrop-filter:blur(9px);padding:13px 17px 12px}
+#streetPanel.pet{margin-top:54px}
+#streetPanel.behind{margin-top:87px}
+#streetPanel.pet.behind{margin-top:137px}
+#streetPanel small{display:block;color:var(--gold);font-size:12px;font-weight:590;margin-bottom:4px}
+#streetPanel strong{font-size:19px;line-height:1.4;letter-spacing:.4px}
+#streetPanel p{font-size:13px;color:#e3e4dd;line-height:1.64;margin:4px 0 10px}
+#streetPanel button{pointer-events:auto;color:#e0efea;display:flex;align-items:center;font-size:12px;border-radius:6px}
+#streetPanel .dismiss{position:absolute;top:5px;right:6px;padding:9px}
+#streetPanel .dismiss svg{width:15px;height:15px}
+#streetPanel .streetToggle{gap:5px;background:#eff7fa18;font-weight:540;padding:5px 9px}
+#streetPanel button:hover{background:#f2f7fa2e}
+@media(max-width:720px),(pointer:coarse),(max-height:570px){
+ #streetPanel{width:min(375px,calc(100vw - 2*var(--pad)));padding:10px 14px;top:max(67px,calc(env(safe-area-inset-top) + 58px))}
+ #streetPanel strong{font-size:15px}
+ #streetPanel small{font-size:11px;margin:0 0 3px}
+ #streetPanel p{font-size:12px;margin:3px 0 0;line-height:1.5}
+ #streetPanel .streetToggle{position:absolute;top:10px;right:39px;padding:7px 11px}
+ #streetPanel .dismiss{top:8px}
+ #streetPanel .streetToggle kbd{display:none}
+ #streetPanel.pet{margin-top:44px}
+ #streetPanel.behind{margin-top:68px}
+ #streetPanel.behind.pet{margin-top:108px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #streetPanel,#streetPanel.pet,#streetPanel.behind,#streetPanel.behind.pet{top:56px;left:50%;transform:translateX(-50%);margin:0;width:min(50vw,347px);padding:9px 12px}
+ #streetPanel strong{font-size:14px}
+ #streetPanel p{font-size:11px;line-height:1.36}
+ #streetPanel .streetToggle{font-size:11px;padding:6px 9px}
+ #streetPanel small{margin-bottom:0}
+}

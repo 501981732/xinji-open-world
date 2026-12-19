@@ -20,6 +20,7 @@ import {PI,TAU,cos,sin,abs,floor,round,clamp,mix,max,min,ease,damp,random} from 
 import {hotelSigns} from './boulevard.js'
 import {commercialArt,weave} from './commerce.js'
 import {tex,canvas} from './mesh.js'
+import {oldMaterials} from './oldMaterials.js'
 import {lettering} from './lettering.js'
 import {yardMaterial} from './brickwork.js'
 import {homeMaterial} from './residences.js'
@@ -299,6 +300,7 @@ export function buildMats(env,geo){
    vec3 windowLamp=mix(vec3(1.,.61,.28),vec3(.85,.94,1.),step(.91,room));
    outgoingLight+=xjNight*windowGlass*light*windowLamp*(wall.b*3.2+.16);
    `,head:true})
+ oldMaterials(m,paint,diffuse,U)
  const type=lettering()
  m.engraved=overlay(diffuse({map:type,alphaTest:.255}),-3,4)
  m.letter=paint(diffuse({map:type,alphaTest:.44}),'localType',U,{light:'outgoingLight+=diffuseColor.rgb*(.24+xjNight*1.94);',head:true})

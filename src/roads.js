@@ -199,6 +199,7 @@ function eastVerge(k,g,s){
 }
 export function buildRoad(k,g,s,level){
  const r=s.r,w=r.w*.5,grade=r.grade,bg=r.bridge||s.canal,city=urban(s.x,s.z)
+ if(r.review==='arcade')return // The paving follows the arcade and pavilion.
  if(r.id===785433134)eastVerge(k,g,s)
  const dirt=!!(r.flags&16)
  const foot=grade===0&&!dirt

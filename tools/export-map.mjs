@@ -43,7 +43,9 @@ const point=(index,p,...other)=>add(index,{type:'Point',coordinates:ll(p)},...ot
 const origin='开放地图 + 公开地址资料校对，图钉为游戏参照点'
 const credit='© OpenStreetMap contributors · https://www.openstreetmap.org/copyright · ODbL 1.0'
 const bayRef='辛集发布 2022 年村景与 Sentinel-2 水色、村路及屋顶间隙推定。https://www.thepaper.cn/newsDetail_forward_19897105'
-const location=p=>p.id==='area-baying'?bayRef:p.id==='area-coach'?'OpenStreetMap 785439009，图钉落在站场内。https://www.openstreetmap.org/way/785439009':
+const oldStory='https://www.fanshouji.com/zou-jin-xin-ji-shang-chang-jie-xun-bai-nian-shi-jing-bian/'
+const oldRef='https://xy.xinji.gov.cn/article-details/qhddt/a08b4467-f1e8-4fec-abd2-201697915a60'
+const location=p=>p.id==='shangchang'?'老城街道与旧址推定，图钉在游戏里的商古巷口。'+oldRef+' '+oldStory:p.id==='area-baying'?bayRef:p.id==='area-coach'?'OpenStreetMap 785439009，图钉落在站场内。https://www.openstreetmap.org/way/785439009':
  p.id==='area-railhotel'?'酒店公开地址与沿街照片估位。https://m.ctrip.com/html5/hotel/hoteldetail/19586627.html':
  p.id==='area-first'?'辛集发布 2020 年图片与开放建筑数据，近似点位。https://www.thepaper.cn/newsDetail_forward_8962252':
  p.id==='area-newhospital'?'迁建位置参考项目设计资料与卫星屋顶，启用状态待核。https://www.sdjzsj5y.com/news/717.html':
@@ -91,7 +93,7 @@ for(const a of g.roads){
   const coords=[ll(a.segs[0].a),...a.segs.map(s=>ll(s.b))]
   const idx=plaza?15:manual?14:13
   const attrs={game_width_m:a.w,...(a.id?{osm_way:a.id}:{}),inferred:manual,name_inferred:!!a.review||a.name.endsWith('辅路'),route_refs:(a.numbers||[]).join(';')}
-  const extra=a.review==='country'?' '+countrySources(a).join(' '):a.review==='brewery'?' https://m.thepaper.cn/newsDetail_forward_32563054 https://www.thepaper.cn/newsDetail_forward_5057385':''
+  const extra=a.review==='oldTown'?' '+oldRef+' '+oldStory+' https://www.hbswwkg.com/2021-11/15/content_8667013.html https://xinji.hebccw.cn/system/2024/07/30/101357741.shtml https://www.sohu.com/a/1055840350_121123992 https://map.baidu.com/search/'+encodeURIComponent('辛集市'+a.name):a.review==='country'?' '+countrySources(a).join(' '):a.review==='brewery'?' https://m.thepaper.cn/newsDetail_forward_32563054 https://www.thepaper.cn/newsDetail_forward_5057385':''
   const desc=roadNote(a)+extra+' 分车道、匝道分别表示。游戏简化了曲线，路宽和方向均不可用于现实导航。'
   add(idx,{type:'LineString',coordinates:coords},a.name||(plaza?'站前路段（未命名）':'补绘通道'),manual?'按公开资料和通行需求推定':'© OpenStreetMap contributors，部分路名调整',desc,attrs)
   if(a.review==='north'||a.numbers?.length===2&&a.numbers.includes('G307')){
