@@ -10,10 +10,17 @@ process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const git=(...args)=>execFileSync('git',args,{maxBuffer:48*1024*1024})
 const hash=b=>createHash('sha256').update(b).digest('hex')
 const rows=JSON.parse(readFileSync('docs/releases.json','utf8'))
+const links=readFileSync('docs/versions.md','utf8').split('\n').filter(line=>line.startsWith('| [v')).reverse()
+assert.equal(links.length,rows.length,'Number of release links')
 let source=0
 for(const [index,r] of rows.entries()){
  const n=index+1
  assert.equal(r.version,n)
+ const link=links[index]
+ for(const part of ['[v'+n+'](', '/tree/v'+n+')','| '+r.description+' |','/blob/'+r.playable+'/index.html)',r.sha256.slice(0,12)]){
+  assert(link.includes(part),'v'+n+' index does not include '+part)
+ }
+ if(r.source)assert(link.includes('/tree/'+r.source+')'),'v'+n+' source link')
  assert.match(r.playable,/^[0-9a-f]{40}$/)
  if(r.source){
   assert.match(r.source,/^[0-9a-f]{40}$/)

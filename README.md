@@ -55,6 +55,21 @@ npm start
 
 [完整版本记录](docs/versions.md)列出每版可玩文件及源码的固定链接。第 1–42 版保留可玩文件，第 43 版起含可构建源码。第 57 版以前的 Git 记录为补录。
 
+### 记录新的可玩版本
+
+先在 `main` 提交已通过验收的游戏源码，并确认工作区干净。普通文档和开发工具的修改直接提交即可。为避免覆盖历史，脚本只接受下一个版号和有变化的游戏文件。以下用第 58 版举例。
+
+```sh
+npm run record:version -- 58 "本次更新摘要"
+npm run verify:history -- --current
+git diff -- docs/versions.md docs/releases.json
+git add docs/versions.md docs/releases.json
+git commit -m "记录第 58 版的可玩文件和校验值"
+git push --atomic origin main archive/playable refs/tags/v58
+```
+
+第一步会重新构建游戏、在本地创建源码标签、将 HTML 追加到独立的 `archive/playable` 分支，并更新两个索引文件。最后一步才会推送到私有仓库。遇到分支版本冲突时先核对历史，避免强制推送。
+
 ## 地理核对
 
 地图的「地理核对」可对照两期 Sentinel-2 影像。搜索支持 WGS84 经纬度和带 `@纬度,经度` 的 Google Earth 长链接。可试 `37.94542483,115.22068637`，再选「俯瞰」「影像对照」。外部地图只用于核对位置，游戏没有内嵌 Google Earth 的影像或三维模型。
