@@ -60,6 +60,8 @@ export class Game{
   this.motion.locate(HOME,'car',true);this.motion.camera.intro()
   this.active=null
   const old=this.profile.last
+  geo.restoreEdge(old)
+  geo.restoreEdge(old?.parked)
   if(old&&Number.isFinite(old.hour)&&old.hour>=0&&old.hour<24){
    env.hour=old.hour;env.weather=[0,1,2].includes(old.weather)?old.weather:0
   }

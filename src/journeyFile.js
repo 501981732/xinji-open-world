@@ -104,6 +104,7 @@ export async function installJourney(game,source){
  if(game.active)throw Error('请先结束正在进行的路书或接送任务。')
  if(game.album.composing)throw Error('照片还在保存，请稍后重试。')
  const before=readProfile(game.profile),after=readProfile(source.profile)
+ game.geo.restoreEdge(after.last)
  if(after.last&&!game.geo.within(after.last.x,after.last.z))throw Error('存档的起点超出探索范围。')
  // Always assign different photo keys, including when importing a backup
  // from this device. Evicting a photo in one album must not affect another.

@@ -8,7 +8,7 @@ const next={...fresh(),distance:123456,album:[aShot],last:{x:1026,z:901,h:0,mode
 const samples=new Uint8Array(345613).map((_,i)=>(i*7)%254)
 const blob=new Blob([samples],{type:'image/jpeg'})
 const source={profile:next,photos:new Map([[0,blob]])}
-const current=store=>({profile:legacy,album:{db:null},localTools:{store},geo:{within:()=>true},loaded:true,suspended:false})
+const current=store=>({profile:legacy,album:{db:null},localTools:{store},geo:{within:()=>true,restoreEdge(){}},loaded:true,suspended:false})
 function database(fault){
  const docs=new Map([['profiles/player',structuredClone(legacy)]])
  let writes=0

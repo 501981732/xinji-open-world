@@ -517,7 +517,6 @@ input[type=range]{min-width:0;accent-color:var(--gold);cursor:pointer;background
 #mapReview button{font-size:12px;color:#ffe19b;padding-left:11px;margin-left:10px;border-left:var(--line)}
 @media(max-width:785px),(max-height:530px){
  .mapTop>b{font-size:11px;padding:6px 8px}
- .mapTop>b span{font-size:11px!important}
  #reviewMap{padding:8px;font-size:11px;gap:3px}#reviewMap svg{display:none}
  #mapReview{padding:6px 9px}
  #mapReview #positionRole,#reviewEarth b,#mapReview,#mapReview button{font-size:11px}

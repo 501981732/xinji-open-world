@@ -62,7 +62,7 @@ export class Geography{
   }
   this.furrows=furrows
   this.hydroGrid=new Grid(96)
-  this.boundary=data.boundary;this.baseBoundary=data.baseBoundary
+  this.boundary=data.boundary
   this.tiles=new Map()
   this.staticGrid=new Grid(64);this.streetGrid=new Grid(96);this.railGrid=new Grid(96);this.zoneGrid=new Grid(160);this.junctions=new Grid(128)
   this.roads=[];this.segments=[];this.nodemap=new Map();this.nodes=[];this.rails=[];this.streams=[]
@@ -146,6 +146,19 @@ export class Geography{
   for(const b of this.zoneGrid.at(x,z))if((!kind||kind===b.kind)&&x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1&&inPoly(b.p,x,z))return b
  }
  within(x,z){return inPoly(this.boundary,x,z)}
+ // Only earlier builds allowed a narrow strip outside the mapped outline.
+ // Rescue a saved start there without admitting other out-of-area imports.
+ restoreEdge(p){
+  if(!p||this.within(p.x,p.z)||!inPoly(this.data.legacyBoundary,p.x,p.z))return
+  for(const r of [4,8,16,24,32,48,80,128,256]){
+   for(let i=0;i<16;i++){
+    const x=p.x+r*cos(i*TAU/16),z=p.z+r*sin(i*TAU/16)
+    if(!this.within(x,z)||this.isWater(x,z)||this.solid(x,z,1.5))continue
+    p.x=x;p.z=z
+    return
+   }
+  }
+ }
  isWater(x,z){
   if(this.deck?.(x,z)!=null)return false
   if(this.ponds?.some(a=>x>=a.x0&&x<=a.x1&&z>=a.z0&&z<=a.z1&&inPoly(a.p,x,z)))return true
