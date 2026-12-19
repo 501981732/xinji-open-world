@@ -104,6 +104,9 @@ export const blocks=[
   [2165.22,-2009,46.22,15.3,18],[2261.9,-2007.85,43.55,15.44,11],
   [2165.61,-1965.4,43.91,15.38,16],[2263.93,-1964.2,48.77,15.03,16]
  ]],
+ // Rear elevation in the company photo, next to the long shop on
+ // Shuncheng Street. The winter shadow favours a 40–53 m slab here.
+ [2,[[99.48,1795.7,55.95,13.79,15,0,.056]]],
  ...eastBlocks
 ]
 export function inRevision(x,z){

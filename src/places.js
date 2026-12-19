@@ -1,3 +1,4 @@
+import {xyArrival,xyBounds} from './xinyuSite.js'
 import {shopFootprint,shopStop} from './pictureHouse.js'
 import {roadNote,canalTargets} from './roadNames.js'
 import {onFlowerWalk} from './blossom.js'
@@ -44,11 +45,12 @@ export const POIS=[
  ['area-coach','辛集客运站',-15.262,2679.07,-3.12282,'车站街北 · 兴华路西','位于农贸街与车站街之间，往南可到辛集站。站场范围取自开放地图，站房、进出口和车辆为模拟，未核实现行班次。',67,-1.38], 
  ['shangchang','商场街 · 老城',176.69,2213.96,1.654,'商古巷 · 旧址估位','兴华路以东，东华路以西。沿街找找老图书馆、红顶平房和商古巷。旧址按走访记录和建筑轮廓重构，位置、外观和店铺为推测。',62,3.223],
  ['beiguo','北国商城',shopStop.x,shopStop.z,shopStop.h,'兴华北路 76 号','兴华路西侧，束鹿大街以北。楼体按开放建筑轮廓估位。五楼影城见 2018 年开业报道。外立面和室内为游戏创作，未核实现时营业情况。',54,-1.5726],
+ ['xinyulou','信誉楼商厦',xyArrival.x,xyArrival.z,xyArrival.h,'兴华路东 · 顺城街北','沿兴华路从老城往北过顺城街，右侧的浅绿商厦就是信誉楼。转角玻璃和主入口参考集团门店照片。门前广场、陈列和周围楼高为估建。',56,.966],
 ].map(([id,name,x,z,h,subtitle,note,r,view],i)=>({id,name,x,z,h,subtitle,note,r,view,index:i,kind:4}))
 // A destination is a safe place to arrive, its label marks the actual site.
 // Keep the two apart especially on wide, divided roads.
 const anchors={
- beiguo:[-97.6,268.2],
+ xinyulou:[54.9,1771.8],beiguo:[-97.6,268.2],
  shangchang:[176.5,2219.57],
  'area-coach':[-69.4,2666.2],
  'area-first':[-117.5,508],'area-newhospital':[3245,289],
@@ -74,7 +76,7 @@ function bindSites(g){
  const land=(i,name)=>g.data.land[i]?.[0]===name?[area(g.data.land[i][2])]:[]
  const park=name=>g.data.parks.filter(p=>p[0]===name).map(p=>area(p[2]))
  const assigned={
-  beiguo:[area(shopFootprint)],
+  xinyulou:[area(xyBounds)],beiguo:[area(shopFootprint)],
   shangchang:[area([14,2189,170,2200,235,2204,316,2214,397,2227,394,2248,311,2239,235,2230,197,2227,180,2226,176,2260,166,2259,171,2224,15,2215])],
   'area-first':[area(hospitalOld)],'area-newhospital':[area(hospitalEast)],
   leather:land(145,'辛集国际皮革城'),mall:land(58,'辛集万达广场'),hotel:land(77,'皮都国际酒店'),magnolia:[area([1342,-2414,1380,-2414,1380,-2453,1428,-2453,1428,-2373,1342,-2373])],express:[box(1386.8,-1916,1443.2,-1865.2)],
@@ -138,6 +140,7 @@ export function siteAt(g,p){
  return {}
 }
 const keys={
+ xinyulou:['信誉楼','辛集信誉楼','信誉楼百货','辛集信誉楼商厦','信誉楼商厦辛集店','辛集信誉楼百货有限公司','信誉楼百货辛集店','顺城街1号'],
  beiguo:['辛集北国','北国','北国商城辛集店','北国电器','北国超市','金棕榈国际影城','金棕榈','影城','电影院','电影','兴华北路76号','北国商城兴华路','放映厅','看电影'],
  shangchang:['商场街','商古巷','老街','老城','逛老街','雍殿巷','老图书馆','老日杂','老百货','解放书店','华北新华书店','老戏园子','商场街51号'],
  'area-coach':['辛集汽车站','辛集市汽车站','石运集团辛集客运站','客运站','汽车站','长途汽车站','长途站','辛集长途汽车站'],
@@ -159,7 +162,7 @@ POIS.find(p=>p.id==='area-first').radius=6.5
 POIS.find(p=>p.id==='area-newhospital').radius=9
 POIS.find(p=>p.id==='leather').radius=14
 POIS.find(p=>p.id==='mall').radius=5.5
-for(const key of ['shangchang','jinlu','yiji','yizhong','art','area-park6','area-qingli'])POIS.find(p=>p.id===key).radius=5.8
+for(const key of ['xinyulou','shangchang','jinlu','yiji','yizhong','art','area-park6','area-qingli'])POIS.find(p=>p.id===key).radius=5.8
 POIS.find(p=>p.id==='aosen').aliases=['体育馆','澳森体育馆','澳森全民健身中心体育馆']
 POIS.find(p=>p.id==='mall').aliases=['天润广场','万达广场','万达','wanda','wandaplaza']
 export const byId=Object.fromEntries(POIS.map(x=>[x.id,x]))

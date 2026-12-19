@@ -1,3 +1,4 @@
+import {xyReplace} from './xinyuSite.js'
 import {farmInfill} from './nongmao.js'
 import {oldReplacement} from './oldTownSite.js'
 import {daningClearance} from './countryRoads.js'
@@ -32,7 +33,7 @@ export function installInfill(g,data,roof){
    offset+=size;item.rings.push(ring)
   }
   totalHoles+=loops-1
-  if(farmInfill(x,z)||oldReplacement(x,z)||inQing(x,z)||inEast(x,z)||daningClearance(x,z))continue
+  if(xyReplace(x,z)||farmInfill(x,z)||oldReplacement(x,z)||inQing(x,z)||inEast(x,z)||daningClearance(x,z))continue
   kept++
   item.type=r>>12;item.w=w;item.d=d;item.seed=hash(X,Z);item.infill=i+1
   if(roof?.[g.originalCount+i]){item.roof=roof[g.originalCount+i];g.tinted++}

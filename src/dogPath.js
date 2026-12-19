@@ -4,7 +4,8 @@ import {inRetail} from './concourse.js'
 import {inGallery} from './gallery.js'
 import {inRinkHall} from './ice.js'
 
-export const indoor=p=>inFoyer(p)||inRetail(p)||inGallery(p)||inRinkHall(p)
+import {inXY} from './xinyuSite.js'
+export const indoor=p=>inXY(p)||inFoyer(p)||inRetail(p)||inGallery(p)||inRinkHall(p)
 const step=.44
 const besideCar=(q,car,margin)=>{
  if(!car||dist2(q,car)>11)return false

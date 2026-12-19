@@ -34,7 +34,7 @@ const symbols=[
  ['清河湾 北区','#fdedc3'],['清河湾 东区','#f1c990'],
  ['时代华府','#ffdd9a'],['时代华府·西美','#ebc89a'],['格林印象','#e9d2b8'],
  ['达沃斯小镇','#e7cfa5'],['鑫苑丽景','#f8db9b'],['尚璟公馆','#f7d186'],['天润家园','#f0d49d'],['九方文昌园','#efd49c'],['柳芳居','#efdda8'],['鑫瑞花园','#f5e1b2'],
- ['京州幸福城','#ac2425'],['澳森诚园','#ecd2a6'],['和谐家园','#e3bf7a'],['华宇帝景','#f9dcac'],['北国商城','#c32225']
+ ['京州幸福城','#ac2425'],['澳森诚园','#ecd2a6'],['和谐家园','#e3bf7a'],['华宇帝景','#f9dcac'],['北国商城','#c32225'],['信誉楼商厦','#ffdc93'],['信誉楼百货辛集店','#ce9557']
 ]
 const cols=7,rows=Math.ceil(symbols.length/cols)
 const vertical=j=>[8,37,38,45,46,47,48].includes(j)
@@ -46,7 +46,7 @@ export function lettering(){
    c.save();c.translate(j%cols*w,Math.floor(j/cols)*h);c.beginPath();c.rect(0,0,w,h);c.clip()
    c.textAlign='center';c.textBaseline='middle'
    let size=small?105:147
-   const face=j===0||j===1||j>=44&&j<=48||j>=56&&j<90?'"STKaiti","Kaiti SC","KaiTi",'+family:j>=8&&j<=19?'"Songti SC","STSong","SimSun",'+family:family
+   const face=j===0||j===1||j>=44&&j<=48||j>=56&&j<90||j===125||j===126?'"STKaiti","Kaiti SC","KaiTi",'+family:j>=8&&j<=19?'"Songti SC","STSong","SimSun",'+family:family
    c.font='bold '+size+'px '+face;c.lineJoin='round'
    const count=Array.from(name).length
    if(vertical(j)){

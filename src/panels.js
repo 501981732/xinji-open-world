@@ -1,3 +1,4 @@
+import {xyPoint} from './xinyuSite.js'
 import {entrance} from './pictureHouse.js'
 import {book,letter,rideAction} from './ridebook.js'
 import {RIDES} from './rideStops.js'
@@ -165,6 +166,12 @@ export class Panel{
     break
    }
    case 'screenFilm':if(!g.restricted)g.sky.begin(byId.beiguo,'film');break
+   case 'xyDoor':{
+    if(g.restricted)break
+    g.travel({name:'信誉楼商厦 · 门厅',...xyPoint(0,8.98)},'walk',true)
+    g.motion.camera.mode=0;g.motion.camera.extraPitch=-.153;g.dirty=true
+    break
+   }
    case 'cinemaDoor':{
     if(g.restricted)break
     g.travel({name:'北国商城 · 售票大厅',...entrance},'walk',true)
@@ -426,6 +433,7 @@ export class Panel{
    if(car&&!(n.needWalk&&q===n.dest))actions+=btn('takeMe','自动领航','car','secondary')
    if(ride)actions+=btn('rideRoute','骑行 '+asDist(ride.len),'bike','secondary')
    actions+=btn('travel','快速抵达','bolt',q.id==='shangchang'||q.id==='road-商场街'||q.id==='beiguo'?'secondary':'primary')
+   if(q.id==='xinyulou')actions+=btn('xyDoor','走到门前','walk','secondary')
    if(q.id==='beiguo')actions=btn('screenFilm','看电影','play','primary')+btn('cinemaDoor','进大厅','walk','secondary')+actions
    if(q.id==='area-172')actions+=btn('jingzhou','走进门楼','walk','secondary')
    if(q.id==='area-baying'||q.id==='p104206')actions+=btn('walkPond','走小桥','walk','secondary')

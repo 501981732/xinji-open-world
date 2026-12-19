@@ -1,3 +1,5 @@
+import {XY,xyDeck} from './xinyuSite.js'
+import {xinyulou} from './xinyu.js'
 import {STORE,shopFloor} from './pictureHouse.js'
 import {departmentStore} from './beiguo.js'
 import {oldTown} from './oldTown.js'
@@ -184,6 +186,7 @@ export class Landmarks{
   this.add('清利寺',QL.x,QL.z,QL.a,temple,1490)
   this.add('辛中公园',XZ.x,XZ.z,XZ.a,xinzhongPark,1260)
   this.add('河北辛集中学',1490.2,3651.8,half-.001,school,1000)
+  this.add('信誉楼商厦',XY.x,XY.z,XY.a,xinyulou,1210)
   this.add('北国商城',STORE.x,STORE.z,STORE.a,departmentStore,1340)
   this.add('商场街',oldStreet.x,oldStreet.z,0,oldTown,800)
   this.add('河北一集市场',-310.2,1371.04,.0191,yiji,1660)
@@ -193,6 +196,7 @@ export class Landmarks{
   const v=this.g.snap({x:17536,z:-12464},false,true)
   if(v)this.add('农民画长廊',v.x+v.s.rx*8,v.z+v.s.rz*8,v.s.h-half,village,1040)
   this.g.noDecor=(x,z)=>{
+   if(x>9.9&&x<73&&z>1733&&z<1819)return true
    if(x> -137&&x< -50&&z>221&&z<315)return true
    if(x>12&&x<400&&z>2171&&z<2275)return true
    if(x> -18&&x<18&&z>2661&&z<2688)return true
@@ -209,6 +213,7 @@ export class Landmarks{
   }
   this.g.noWater=(x,z)=>abs(x+1006)<245&&abs(z+1104)<245||abs(x-4670)<455&&abs(z+1563)<255
   this.g.deck=(x,z)=>{
+   if(x>10&&x<83&&z>1728&&z<1821)return xyDeck(x,z)
    if(x< -51&&x> -90&&z>223&&z<314)return shopFloor(x,z)
    if(arcade(x,z))return .113
    if(abs(x-BAY.x)<41&&abs(z-BAY.z)<21)return bayFloor(x,z)

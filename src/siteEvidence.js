@@ -1,5 +1,6 @@
 // Human-readable place checks. Keep URLs separate from search strings and
 // from geometry. Nothing in this module is fetched while the game runs.
+import {xyRef,xyAddr,xyPhoto} from './xinyuSite.js'
 const register=['辛集发布名单','https://www.thepaper.cn/newsDetail_forward_5057385']
 const permit=['商户许可公示转载','https://www.arrbid.com/njxmdetail/2026-94C4A18145A149D099E4C38EF766884C.html']
 const estate=['天润家园评估台账','https://zjj.sjz.gov.cn/attachments/1/202509/30/%E9%99%84%E4%BB%B6%EF%BC%9A2.2025%E5%B9%B4%E6%88%BF%E5%9C%B0%E4%BA%A7%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E5%8F%B0%E8%B4%A620250930134731968.pdf#page=50']
@@ -29,6 +30,8 @@ const refs={
  'area-tianrun':['和谐路西，永安街北','评估台账把天润家园记在和谐路西。对照附近小区的地址，靠文昌路这一片应为九方文昌园，游戏将两个院子分开表示。边界和门楼为估计位置。',estate,listing,publicMap('天润家园')],
  'area-jinbi':west,'area-xinrui':west,'area-amber':homes,'area-liufang':homes,
  'area-baying':['东巴营的小桥','辛集发布的照片提供了桥、亭与水岸的外形。村北侧两处疑似水面来自不同时期的卫星影像。水位随季节变化，桥位为估算。',['辛集发布村景','https://www.thepaper.cn/newsDetail_forward_19897105']],
+ xinyulou:['绿墙与转角玻璃','集团列出的辛集店在兴华路东侧、顺城街北侧。2011 年 9 月 24 日开业。楼体按开放建筑轮廓估建，立面参考集团历史页的辛集店照片。广告、门厅和停车区系游戏创作。2 路站牌另在路边估位。',['集团门店地址',xyAddr],['辛集店照片',xyPhoto],['开业记录',xyRef],['公交站序','https://xinji.hebccw.cn/system/2024/07/30/101357741.shtml']],
+ 'road-新开街':['新开街的两个路口','兴华路与新开街的交叉口见辛集市公布的商户地址。东华路口见政务公开转载。道路形状来自开放路网，名称对应的起讫点仍属推定。',['辛集发布','https://www.thepaper.cn/newsDetail_forward_10403275'],estate2,publicMap('新开街与兴华路交叉口')],
  beiguo:['兴华路西侧','北国商城辛集店见兴华北路 76 号。2018 年底报道五楼开了金棕榈影城。仅按当时报道设置游戏放映厅，未核实后续营业情况。入口、招牌与室内为模拟。',['商场地址','https://www.amap.com/place/B01370SZNS'],['运动品牌店址','https://www.yuexiangsport.com/tyypls'],['影城开业报道','https://www.sohu.com/a/284453787_265495'],publicMap('北国商城')],
  shangchang:street,'road-商场街':street,'road-复康街':street
 }

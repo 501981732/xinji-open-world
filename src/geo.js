@@ -1,3 +1,4 @@
+import {xyColliders,xyReplace} from './xinyuSite.js'
 import {shopColliders,storeReplacement} from './pictureHouse.js'
 import {oldReplacement} from './oldTownSite.js'
 import {prepareBasins,basinAt} from './basins.js'
@@ -88,7 +89,7 @@ export class Geography{
    const a=(b[k+5]&4095)*.001-PI/2,w=(b[k+2]&4095)*.1,d=(b[k+3]&4095)*.1,h=b[k+4]*.1
    const item=rect(x,z,w,d,a,h)
    details?.attach(item,k/6)
-   if(storeReplacement(x,z)||oldReplacement(x,z)||daningClearance(x,z)||isOldStationBox(x,z)||hospitalReplace(x,z)||revisedBuilding(item,this)||templeReplacement(item))continue
+   if(xyReplace(x,z)||storeReplacement(x,z)||oldReplacement(x,z)||daningClearance(x,z)||isOldStationBox(x,z)||hospitalReplace(x,z)||revisedBuilding(item,this)||templeReplacement(item))continue
    if(item.rings){this.refined++;this.courtyards+=item.rings.length-1}
    if(roof?.[k/6]){item.roof=roof[k/6];this.tinted++}
    item.type=b[k+5]>>12;item.seed=hash(x*10,z*10);item.w=w;item.d=d
@@ -100,7 +101,7 @@ export class Geography{
   this.fillCount=installInfill(this,fill,roof)
   if(roof&&fill&&roof.length!==this.originalCount+this.fillTotal)throw Error('屋面与建筑底图版本不一致')
   this.homeCount=addHomes(this);this.count+=this.homeCount
-  fixedGardens(this);jingColliders(this);shopColliders(this)
+  fixedGardens(this);jingColliders(this);shopColliders(this);xyColliders(this)
   installMarkers(this,urban)
   this.ruralStats=classifyHamlets(this,urban)
   planLife(this)

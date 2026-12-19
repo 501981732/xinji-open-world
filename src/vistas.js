@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {XY,xyPhoto} from './xinyuSite.js'
 import {byId,pinOf} from './places.js'
 import {clamp,rad,min,max,cos,sin,mod} from './math.js'
 import {SEASONS,timeSlot} from './sun.js'
@@ -60,6 +61,8 @@ export const VISTAS=[
   ref:[3245.5,219,.011],from:[-184,116,368],to:[-15,14,74],hour:10.41,season:2,fov:45.8,size:298},
  {id:'area-railhotel',title:'兴华路南段',line:'农贸街以南的箱包店。招牌依照片复原，店址推定',credit:'沿街照片',url:'https://m.ctrip.com/html5/hotel/hoteldetail/19586627.html',
   ref:[-33.34,2633.4,-1.4567963],from:[-11.75,1.795,20.214],to:[-2.123,3.485,6.776],hour:9.72,season:1,fov:48.7,size:62},
+ {id:'xinyulou',title:'兴华路转角',line:'从顺城街向东北看。绿墙与玻璃参考店照，细节为模拟',credit:'集团门店照片',url:xyPhoto,
+  ref:[XY.x,XY.z,XY.a],from:[49.21,1.81,18.6],to:[21.95,10.146,.36],hour:15.31,season:1,fov:52.9,size:83},
  {id:'beiguo',title:'兴华路夜场',line:'北国商城五楼影城见 2018 年开业报道，外观和内景为模拟',credit:'开业报道',url:'https://www.sohu.com/a/284453787_265495',
   ref:[-65.55,268.4,-1.5725926536],from:[-.1,2.06,22.66],to:[0,9,0],hour:20.15,season:0,fov:56,size:73},
  {id:'area-172',title:'京州幸福城',line:'穿过三开间门楼向西看，门楼位置与朝向为估算',credit:'小区实景',url:'https://mfang.58.com/sjz/xinfang/xq100514457/',
