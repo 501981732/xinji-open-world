@@ -1,3 +1,4 @@
+import {inFoyer,entrance} from './pictureHouse.js'
 import * as T from 'three'
 import {PI,TAU,sin,cos,atan2,abs,min,max,clamp,ease,wrap,damp,dist,dist2,hypot,mix,turn,bearing,ahead,orientDistance,floor,round,inPoly,random,rnd} from './math.js'
 import {inRetail,RETAIL,stepRetail,retailEye,floorHeight,portico} from './concourse.js'
@@ -66,6 +67,10 @@ export class Motion{
    game.ui.toast('商场内请步行 · 在一楼西门离场或按上车键')
    return
   }
+  if(inFoyer(p)&&mode!=='walk'&&mode!=='car'){
+   game.ui.toast('售票大厅内请步行 · 按回车看电影')
+   return
+  }
   if(inGallery(p)&&mode!=='walk'&&mode!=='car'){
    game.ui.toast('展厅内请步行 · 出门后可切换交通方式')
    return
@@ -127,6 +132,7 @@ export class Motion{
    const q=CHECKS[this.game.active.stage-1]||ICE_START
    this.locate(q,'walk',true);this.game.ui.toast('回到上一个标记');return
   }
+  if(inFoyer(p)){this.locate(entrance,'walk',true);this.game.ui.toast('已返回北国商城门口');return}
   if(inRetail(p)){this.locate(portico,'walk',true);this.game.ui.toast('已返回皮革城西侧入口');return}
   if(p.mode==='fly'){p.y+=47;p.alt+=47;p.speed=18;return}
   const q=this.g.spawn(p,p.h)
@@ -375,7 +381,7 @@ export class FollowCamera{
   const rr=p.skating?[4.96,3.31,0,8.13]:fly?[14.5,9.8,0,26]:walk?[3.52,2.01,0,6.4]:bike?[4.55,3.41,0,9.6]:[6.47,5.11,0,10.7]
   const base=p.skating?[.274,.145,.071,.681]:fly?[.23,.17,0,.56]:walk?[.186,.075,0,.61]:bike?[.165,.096,0,.5]:[.161,.112,.058,.43]
   let pitch=clamp(base[preset]+this.extraPitch-(car?p.pitch*.67:0),-.86,1.43)
-  if((preset===0||preset===1)&&inRetail(p))pitch-=preset===0?.121:.057
+  if((preset===0||preset===1)&&(inRetail(p)||inFoyer(p)))pitch-=preset===0?.121:.057
   const view=this.open&&preset===0?this.feature||0:0
   this.pan=view||damp(this.pan||0,0,4.93,dt)
   let radius=(rr[preset]+this.pan*((walk?4.8:3.9)+this.wide))*(1+adjust)*clamp(.68/cam.aspect,1,1.72)*(1+(car?.081:0)*speed)*this.zoom
@@ -418,6 +424,7 @@ export class FollowCamera{
     const candidate=this.pan>.001?mix(y,this.y+(walk?2.03:1.79)+this.lift,this.pan):y
     if(blocksLens(geo,x,z,candidate-floor)){radius=max(.49,i-.31);break}
    }
+   if(si>0&&inFoyer(p))radius=min(radius,max(.55,(geo.height(p.x,p.z)+4.041-elev)/si))
    radius=retailEye(p,geo,s,c,co,si,elev,target,radius)
    this.r=radius<this.r?radius:damp(this.r,radius,10.5,dt)
    if(abs(this.r-radius)>4.7||this.open)this.r=radius

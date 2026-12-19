@@ -1,4 +1,5 @@
 import {AirCompare} from './aircompare.js'
+import {Cinema} from './cinema.js'
 import {Viewfinder} from './vistas.js'
 import * as T from 'three'
 import {rad,PI,min,max,clamp,cos,sin,abs,dist,dist2,round,turn,damp,wrap} from './math.js'
@@ -17,9 +18,9 @@ export class Aerial{
   if(!q||this.active||this.game.restricted)return
   const g=this.game,cam=g.env.camera
   this.source=q;this.selection=q;this.active=true
-  this.saved={near:cam.near,far:cam.far,yaw:cam.quaternion.clone(),position:cam.position.clone(),fov:cam.fov,search:$('search').value,tab:g.ui.tab}
+  this.saved={page:g.page,near:cam.near,far:cam.far,yaw:cam.quaternion.clone(),position:cam.position.clone(),fov:cam.fov,search:$('search').value,tab:g.ui.tab}
   const m=g.motion
-  this.hidden=[m.car.root,m.car.cockpit.g,m.walker.root,g.traffic.group,g.env.guide,...(vista?g.traffic.trains.map(t=>t.group):[])].map(obj=>{
+  this.hidden=[m.car.root,m.car.cockpit.g,m.walker.root,g.buddy.group,g.traffic.group,g.env.guide,...(vista?g.traffic.trains.map(t=>t.group):[])].map(obj=>{
    const v=obj.visible;obj.visible=false;return [obj,v]
   })
   this.focus={...pinOf(q),y:0,h:0,beam:false,mode:'fly'}
@@ -28,7 +29,7 @@ export class Aerial{
   this.labelled=true;this.updateLabels=0;this.prevTime=0
   g.open('sky')
   if(vista){
-   this.finder=new Viewfinder(this,q)
+   this.finder=vista==='film'?new Cinema(this,q):new Viewfinder(this,q)
    this.finder.draw(.02,{})
    g.last=performance.now();return
   }

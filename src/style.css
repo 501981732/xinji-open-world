@@ -583,7 +583,7 @@ input[type=range]{min-width:0;accent-color:var(--gold);cursor:pointer;background
  #mapReview{min-width:0}
 }
 
-#tipHoops,#tipBus,#tipCraft{position:absolute;left:50%;bottom:max(95px,16%);transform:translateX(-50%);pointer-events:auto;background:#14282bf0;color:var(--gold);padding:9px 16px;border:1px solid #fff5;border-radius:9px;font-size:14px;box-shadow:0 4px 12px #0c181961}
+#tipHoops,#tipBus,#tipCraft,#tipFilm{position:absolute;left:50%;bottom:max(95px,16%);transform:translateX(-50%);pointer-events:auto;background:#14282bf0;color:var(--gold);padding:9px 16px;border:1px solid #fff5;border-radius:9px;font-size:14px;box-shadow:0 4px 12px #0c181961}
 #hoops{position:absolute;inset:0;background:linear-gradient(180deg,#06121773,transparent 21%,transparent 64%,#040f171a 73%,#04111985);touch-action:none}
 #hoops button{pointer-events:auto}
 .ballBar,.ballScore,#courtPower,#ballSummary{position:absolute;background:#0c1c21eb;border:var(--line);border-radius:10px;box-shadow:0 6px 20px #05242b3d;backdrop-filter:blur(10px);display:flex;align-items:center}
@@ -637,7 +637,7 @@ input[type=range]{min-width:0;accent-color:var(--gold);cursor:pointer;background
  .ballBar{top:12px;left:10px;flex-direction:column;align-items:flex-start;gap:3px}
  .leaveCourt{height:19px;padding-right:0;border:none}
  .ballScore{right:10px;top:12px;gap:7px}
- #tipHoops,#tipBus,#tipCraft{bottom:29%;font-size:13px;white-space:nowrap}
+ #tipHoops,#tipBus,#tipCraft,#tipFilm{bottom:29%;font-size:13px;white-space:nowrap}
 }
 @media(max-height:460px){
  #courtPower{bottom:10px;width:238px}
@@ -815,7 +815,7 @@ input[type=range]{min-width:0;accent-color:var(--gold);cursor:pointer;background
 @media(max-width:900px),(max-height:580px){.sitePair span{font-size:12px;padding:4px 8px}}
 
 /* Local craft room. Canvas sizes are independent of the drawing buffer. */
-#tipCraft{white-space:nowrap}
+#tipCraft,#tipFilm{white-space:nowrap}
 #tipCraft .icon{width:17px}
 .studioLink:not(.selected){background:linear-gradient(108deg,#905a312c,#ac633924);color:#f4c78b}
 #panel[data-menu=craft]{background:radial-gradient(ellipse at 22% 37%,#593724a8,#161613ce 75%),#0f191dda;backdrop-filter:blur(13px)}
@@ -910,7 +910,7 @@ input[type=range]{min-width:0;accent-color:var(--gold);cursor:pointer;background
  .stampRow .primary{flex:1}
  .cutSource{margin-top:14px;font-size:11px;text-align:center}
  #marks{margin:10px 0}.scrap canvas{width:min(100%,8.65vh)}
- #tipCraft{bottom:max(31%,197px);left:max(55%,156px)}
+ #tipCraft,#tipFilm{bottom:max(31%,197px);left:max(55%,156px)}
 }
 @media(max-width:393px) and (orientation:portrait){
  .cutting{width:min(95%,43vh)}
@@ -933,7 +933,7 @@ input[type=range]{min-width:0;accent-color:var(--gold);cursor:pointer;background
 }
 
 
-body:has(#hud:not([hidden]) #tipCraft:not([hidden])) #notification.show{bottom:auto;top:max(15%,83px)}
+body:has(#hud:not([hidden]) :is(#tipCraft,#tipFilm):not([hidden])) #notification.show{bottom:auto;top:max(15%,83px)}
 
 .trialside .studioLink{margin-top:8px;width:calc(100% - 6px)}
 .trialside #tripList{max-height:calc(78vh - 137px)}
@@ -1259,4 +1259,60 @@ body:has(#hud:not([hidden]) #tipCraft:not([hidden])) #notification.show{bottom:a
 @media(max-height:415px){
  #selection:has(.sourceText){max-height:calc(100% - 35px)}
  .sourceText{font-size:12px;line-height:1.46}.sourceBar{margin-top:4px}
+}/* A cinema seat is an optional viewport on the same world. */
+.projection{--bar:clamp(0px,calc(50vh - 24.8vw),8vh);position:absolute;inset:0;isolation:isolate;overflow:hidden;pointer-events:auto;user-select:none;touch-action:none;color:#fff7e8}
+.projection::before{content:"";position:absolute;inset:0;border-block:var(--bar) solid #07080b;box-shadow:inset 0 0 9vmin #13070939;pointer-events:none}
+#pictureFade,.filmTools{position:absolute;inset:0;pointer-events:none}
+#pictureFade{background:#090911}
+.filmCaption,.endCard{position:absolute;pointer-events:none}
+.filmCaption{bottom:calc(7.68vh + var(--bar));left:max(var(--pad),5.42%);display:flex;gap:10px;flex-direction:column;justify-content:center;align-items:baseline;filter:drop-shadow(0 1px 6px #07060888)}
+.filmCaption span{letter-spacing:.135em;font:500 clamp(15px,2vh,21px)/1 Display,sans-serif}
+.filmCaption span::after{display:inline-block;content:"";width:3.26em;height:1px;background:#ffdda8;vertical-align:middle;margin-left:.84em}
+.filmCaption strong,.endCard b{font:700 clamp(21px,3.47vh,43px)/1.26 "Songti SC","STSong",serif;letter-spacing:.117em}
+.endCard{inset:0;display:flex;align-items:center;justify-content:center;gap:2.53vh;flex-direction:column}
+.endCard b{letter-spacing:.328em;text-indent:.328em;font-size:clamp(31px,7vh,93px)}
+.endCard small{font-size:clamp(11px,1.71vh,23px);letter-spacing:.325em;color:#ffdcab}
+.filmTools{background:linear-gradient(#07080bd4,transparent 25%,transparent 65%,#07080beb);display:flex;flex-direction:column;justify-content:space-between;padding:max(17px,env(safe-area-inset-top)) var(--pad) calc(17px + var(--safe));transition:opacity .4s}
+.filmHeader,.filmBar,.filmTrack{display:flex;align-items:center;gap:7px}
+.filmTools button{padding:0 10px;min-width:41px;height:43px;pointer-events:auto;font-size:14px;color:#fff8ef;text-shadow:0 1px 2px #0007}
+.filmTools button:hover{color:var(--gold)}
+.filmTools button .icon{height:21px;width:21px}
+.filmHeader span{color:#ffefdbed;margin-right:auto;font:500 15px "Songti SC",serif;letter-spacing:.165em;line-height:21px}
+.filmHeader i{opacity:.68}
+.filmHeader [data-val=back]{padding-left:0;padding-right:24px}
+.filmCaption strong,.filmCaption span{color:#fffdfa;text-shadow:0 1px 4px #120500,0 2px 13px #05040782}
+.filmBar [data-val=toggle]{background:#fffffff4;color:#1a1115;border-radius:24px;min-width:44px;height:44px;font-weight:800;text-shadow:none}
+.filmBar [data-val=toggle]:hover{background:#ffdd9a}
+.filmBar b,.filmBar small{font-variant-numeric:tabular-nums;font-size:14px}
+.filmBar b{margin-left:7px}
+.filmBar small{opacity:.71}
+.filmBar #filmPin{margin-left:auto;max-width:53%;gap:9px;min-width:0;padding-right:0}
+#filmPin span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#filmPin .icon{flex:none;height:17px;width:17px}
+.filmTrack{gap:0;margin:3px -2px 0}
+.filmTrack button{flex:1;min-width:0;height:27px;padding:0 2px;position:relative;display:block}
+.filmTrack button::before{content:"";position:absolute;left:2px;right:2px;background:#f8f5e84d;height:3px;top:12px}
+.filmTrack i{display:block;position:relative;height:3px;width:100%;background:#ffe1a5;transform-origin:0 50%}
+.filmTrack button:hover::before{background:#ffedc8aa}
+.projection:not(.still) .filmCaption{visibility:hidden}
+.projection.still .filmTools{opacity:0}
+.projection.still button{pointer-events:none}
+.clean #flyover:has(.projection){display:block}
+.clean .filmTools,.clean .filmCaption{display:none}
+@media(max-width:680px),(max-height:460px){
+ .projection{--bar:min(7vh,19px)}
+ .filmTools{padding:max(8px,env(safe-area-inset-top)) 12px calc(4px + var(--safe))}
+ .filmHeader,.filmBar{gap:1px}
+ .filmHeader span,.filmBar small{display:none}
+ .filmHeader [data-val=back]{margin-right:auto;padding-right:5px}
+ .filmTools button{height:38px;min-width:31px;padding:0 5px;font-size:12px}
+ .filmTools button .icon{height:18px;width:18px}
+ .filmBar [data-val=toggle]{min-width:37px;height:37px}
+ .filmBar b{margin-left:4px;font-size:12px}
+ .filmBar #filmPin{max-width:44%;gap:5px}
+ .filmTrack button{padding:0 1px}
+ .filmTrack button::before{left:1px;right:1px}
+ .filmCaption{bottom:calc(var(--bar) + 7.1vh);gap:6px}
+ .filmCaption strong{font-size:19px}
 }
+@media(prefers-reduced-motion:reduce){.filmTools{transition:none}}

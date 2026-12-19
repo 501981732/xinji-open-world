@@ -60,6 +60,8 @@ export const VISTAS=[
   ref:[3245.5,219,.011],from:[-184,116,368],to:[-15,14,74],hour:10.41,season:2,fov:45.8,size:298},
  {id:'area-railhotel',title:'兴华路南段',line:'农贸街以南的箱包店。招牌依照片复原，店址推定',credit:'沿街照片',url:'https://m.ctrip.com/html5/hotel/hoteldetail/19586627.html',
   ref:[-33.34,2633.4,-1.4567963],from:[-11.75,1.795,20.214],to:[-2.123,3.485,6.776],hour:9.72,season:1,fov:48.7,size:62},
+ {id:'beiguo',title:'兴华路夜场',line:'北国商城五楼影城见 2018 年开业报道，外观和内景为模拟',credit:'开业报道',url:'https://www.sohu.com/a/284453787_265495',
+  ref:[-65.55,268.4,-1.5725926536],from:[-.1,2.06,22.66],to:[0,9,0],hour:20.15,season:0,fov:56,size:73},
  {id:'area-172',title:'京州幸福城',line:'穿过三开间门楼向西看，门楼位置与朝向为估算',credit:'小区实景',url:'https://mfang.58.com/sjz/xinfang/xq100514457/',
   ref:[1034.3,2764.56,-1.5678],from:[-8.8,1.854,25.9],to:[0,4.56,0],hour:8.51,season:2,fov:44.3,size:65},
  {id:'area-chengyuan',title:'农贸街南',line:'左为京州幸福城，右为澳森诚园。塔楼位置及高度按日照推算',credit:'小区相对位置',url:'https://www.xinjifangchan.com/house/view?id=795072',

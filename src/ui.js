@@ -1,3 +1,4 @@
+import {nearBoxOffice} from './pictureHouse.js'
 import {rideHUD} from './ridebook.js'
 import * as T from 'three'
 import {clamp,floor,round,ceil,min,max,abs,PI,TAU,sin,cos,wrap,dist,bearing,asTime,asDist} from './math.js'
@@ -99,7 +100,9 @@ export class UI extends Panel{
    const invitation=g.craft.hint()
    set('tipCraft',!!invitation)
    if(invitation)value('craftInvite',invitation)
-   const station=!invitation&&g.bus?.nearby()
+   const movie=nearBoxOffice(g)
+   set('tipFilm',movie)
+   const station=!movie&&!invitation&&g.bus?.nearby()
    set('tipBus',!!station)
    if(station)value('closeStop','503 路 · '+station.name)
    const dog=g.buddy

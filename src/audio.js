@@ -11,7 +11,7 @@ export class Sound{
   this.pending=true
   try{
    const ctx=this.ctx=new(window.AudioContext||window.webkitAudioContext)()
-   const final=ctx.createDynamicsCompressor()
+   const final=this.masterOut=ctx.createDynamicsCompressor()
    final.threshold.value=-16;final.knee.value=11;final.attack.value=.01;final.release.value=.32;final.ratio.value=3.8
    final.connect(ctx.destination)
    this.master=this.gain(0,final);this.bus=this.gain(0,this.master);this.music=this.gain(.5,this.bus)

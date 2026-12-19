@@ -1,3 +1,5 @@
+import {shopArt} from './storeArt.js'
+import {inFoyer} from './pictureHouse.js'
 import {stationCeramic} from './coach.js'
 import {textileWindows} from './tradeWindows.js'
 import {twigs,flurry,falling,canopyColour} from './seasons.js'
@@ -325,6 +327,7 @@ export function buildMats(env,geo){
    outgoingLight+=xjNight*diffuseColor.rgb*mix(vec3(.54,.88,1.24),vec3(1.14,.88,.72),fromRoof)*apron;
   `,head:true})
  m.weave.userData.depthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:m.weave.map,alphaTest:.42,side:T.DoubleSide})
+ m.screenArt=paint(diffuse({map:shopArt()}),'beiguo',U,{light:'outgoingLight+=diffuseColor.rgb*(.524+xjNight*.476);',head:true})
  m.print=paint(diffuse({map:artwork,alphaTest:.335}),'localStorefront',U,{light:'outgoingLight+=diffuseColor.rgb*(.19+xjNight*1.21);',head:true})
  m.backletter=diffuse({map:artwork,alphaTest:.353})
  m.pane=paint(diffuse(),'rooms',U,{light:'outgoingLight+=vec3(1.,.68,.34)*diffuseColor.rgb*xjNight*1.58;'})
@@ -665,7 +668,7 @@ export class Environment{
   m.glow.opacity=.035+this.night*.96
   m.shadow.opacity=.65-this.night*.16
   this.headlamps.align(p,wet)
-  const viewing=inGallery(p)||inRetail(p)
+  const viewing=inGallery(p)||inRetail(p)||inFoyer(p)
   this.inHall=inRinkHall(p)||viewing
   if(this.inHall){
    this.sun.intensity=.19

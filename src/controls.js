@@ -1,3 +1,5 @@
+import {byId} from './places.js'
+import {nearBoxOffice} from './pictureHouse.js'
 import {clamp,abs,max,min} from './math.js'
 const COMMAND={
  Escape:'escape',Space:'shutter',Enter:'confirm',KeyJ:'tasks',KeyM:'map',KeyP:'photo',KeyV:'camera',KeyB:'bike',KeyF:'fly',KeyE:'car',KeyL:'light',KeyH:'horn',KeyR:'reset',KeyN:'radio',KeyG:'auto',KeyX:'boostMode',KeyT:'time',KeyY:'weather',KeyO:'album',KeyU:'hud',KeyK:'pause',KeyI:'help',Digit1:'freeview',Digit2:'garage',Digit3:'craft',Digit4:'rides',Digit5:'buddy',KeyZ:'shotSave'
@@ -29,9 +31,10 @@ export class Controls{
     if(!e.repeat&&!e.isComposing&&game.craft.key(e.code))e.preventDefault()
     return
    }
+   if(game.page==='sky'&&game.sky.finder?.film&&e.target.tagName==='BUTTON'&&['Enter','Space'].includes(e.code))return
    if(game.page==='sky'&&game.sky.finder&&['ArrowLeft','ArrowRight','KeyA','KeyD','Space'].includes(e.code)){
     e.preventDefault()
-    if(!e.repeat)game.sky.act(e.code==='Space'?'capture':e.code==='ArrowLeft'||e.code==='KeyA'?'prev':'next')
+    if(!e.repeat)game.sky.act(e.code==='Space'?(game.sky.finder.film?'toggle':'capture'):e.code==='ArrowLeft'||e.code==='KeyA'?'prev':'next')
     return
    }
    const cmd=COMMAND[e.code]
@@ -45,7 +48,7 @@ export class Controls{
   document.addEventListener('pointerdown',unlock,{capture:true})
   window.addEventListener('blur',()=>{this.clear();if(!game.page&&game.restricted)game.open('pause');game.audio.quiet(true);game.save()})
   document.addEventListener('visibilitychange',()=>{
-   if(document.hidden){this.clear();game.save();game.audio.quiet(true);game.suspended=true}
+   if(document.hidden){game.sky?.finder?.pause?.();this.clear();game.save();game.audio.quiet(true);game.suspended=true}
    else {game.last=performance.now();game.suspended=false}
   })
   window.addEventListener('pagehide',()=>game.save())
@@ -142,7 +145,7 @@ export class Controls{
   }
   if(page==='sky'){
    if(game.sky.finder){
-    const a=({time:'time',weather:'weather',photo:'capture',confirm:'capture',map:'back',reset:'reset',shotSave:'download',camera:'next',pause:'back'})[cmd]
+    const a=({time:'time',weather:'weather',photo:'capture',confirm:game.sky.finder.film?'toggle':'capture',map:'back',reset:'reset',shotSave:'download',camera:'next',pause:'back'})[cmd]
     if(a)game.sky.act(a)
     return
    }
@@ -177,6 +180,7 @@ export class Controls{
   if(cmd==='reset')game.motion.rescue()
   if(cmd==='craft')game.craft.open()
   if(cmd==='confirm'&&game.street.active)game.street.toggle()
+  else if(cmd==='confirm'&&nearBoxOffice(game))game.sky.begin(byId.beiguo,'film')
   else if(cmd==='confirm'&&game.craft.hint())game.craft.interact()
   else if(cmd==='confirm'&&game.hoops.available())game.hoops.begin()
   else if(cmd==='confirm')game.bus.select(game.bus.nearby())

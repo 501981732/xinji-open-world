@@ -1,3 +1,4 @@
+import {entrance} from './pictureHouse.js'
 import {book,letter,rideAction} from './ridebook.js'
 import {RIDES} from './rideStops.js'
 import {STOPS,matchingStop} from './service503.js'
@@ -151,6 +152,13 @@ export class Panel{
     t.review=true;$('mapReview').hidden=false;$('reviewMap').setAttribute('aria-pressed','true')
     t.survey.set(true);t.survey.shift(.5);this.choose(u)
     t.survey.choose(2)
+    break
+   }
+   case 'screenFilm':if(!g.restricted)g.sky.begin(byId.beiguo,'film');break
+   case 'cinemaDoor':{
+    if(g.restricted)break
+    g.travel({name:'北国商城 · 售票大厅',...entrance},'walk',true)
+    g.motion.camera.mode=0;g.motion.camera.extraPitch=-.103;g.dirty=true
     break
    }
    case 'jingzhou':{
@@ -396,7 +404,8 @@ export class Panel{
    else actions+=btn('route','导航','route','secondary')
    if(car&&!(n.needWalk&&q===n.dest))actions+=btn('takeMe','自动领航','car','secondary')
    if(ride)actions+=btn('rideRoute','骑行 '+asDist(ride.len),'bike','secondary')
-   actions+=btn('travel','快速抵达','bolt',q.id==='shangchang'||q.id==='road-商场街'?'secondary':'primary')
+   actions+=btn('travel','快速抵达','bolt',q.id==='shangchang'||q.id==='road-商场街'||q.id==='beiguo'?'secondary':'primary')
+   if(q.id==='beiguo')actions=btn('screenFilm','看电影','play','primary')+btn('cinemaDoor','进大厅','walk','secondary')+actions
    if(q.id==='area-172')actions+=btn('jingzhou','走进门楼','walk','secondary')
    if(q.id==='area-baying'||q.id==='p104206')actions+=btn('walkPond','走小桥','walk','secondary')
    if(q.id==='area-qingli')actions+=btn('courtyard','游园','walk','secondary')
@@ -524,6 +533,7 @@ export class Panel{
      ${btn('roadside','道路救援','refresh','secondary')}
      ${!g.active?btn('show','捎你一程','car','secondary','rides'):''}${g.active?btn('quit',g.active.type==='ride'?'结束行程':'结束挑战','close','secondary'):btn('toStart','回到皮革城','home','secondary')}
      ${!g.restricted?btn('bringPup',g.buddy.enabled?'让小麦回家':'带小麦散步','paw','secondary'):''}
+     ${!g.restricted?btn('screenFilm','看《归途》','play','secondary'):''}
      ${btn('show','地图与署名','info','secondary creditsBtn','credits')}
     </div>
     <small>${g.storage?'进度自动保存在当前设备':'当前窗口无法持久保存进度，请导出重要照片'}</small>
@@ -557,7 +567,7 @@ export class Panel{
   const layouts=[
    ['在路上',[['W A S D','油门、刹车和转向'],['Shift','加速、跑步或骑行助力'],['空格','手刹漂移，步行或骑行时跳跃'],['E','上下车，离车较远可召回'],['B','骑车或步行'],['F','起飞或在附近降落'],['空格 / Q','飞行中升高或下降'],['R','回到道路，飞行中拉高'],['H / L','鸣笛 / 开关车灯'],['滑冰馆','步行上冰，W 蹬冰，A / D 压弯，空格刹停']]],
    ['皮都手作',[['3','看手作册和图案，已收集的皮料可以反复使用。'],['回车','在原辅材料市场挑选边角料，到皮革城一楼的皮艺手作店拼贴。'],['拖放','把每片皮料拖到对应轮廓，压印后缀在背包上。手作册里可以更换或导出作品。']]],
-   ['看世界',[['5','带小狗一起散步，再按一次送它回家。X 朝空地扔球，H 唤回或摸头。上车或进馆后它会暂时离开。'],['取景','地图选「取景」后用左右键切换机位，拖动调整，T 改时段，Y 换天气，空格拍照。'],['地图','粘贴 Google Earth 长链接，点「俯瞰」查看同一位置。按 G 或点「影像对照」左右比较。'],['公交','地图选「公交」或搜 503。V 换座，空格暂停，M 选站，X 倍速，E 下车。'],['投篮','地图搜辛中公园，选择「投篮」。按住空格或力度条，在绿区松开。'],['拖动','环绕观察，步行时控制朝向'],['滚轮','拉近或拉远镜头'],['V','切换视角，含第一人称'],['C','向后看'],['T / Y','切换时间 / 天气'],['画质','均衡、精细会按显卡能力启用近景阴影和柔光。画面卡顿时用流畅。'],['N','切换电台'],['U','显示或隐藏界面'],['P','取景或退出，空格拍照'],['O','打开相册与足迹']]],
+   ['看世界',[['电影','在北国商城按回车，或在暂停菜单看《归途》。空格暂停，左右换镜，P 照相。'],['5','带小狗一起散步，再按一次送它回家。X 朝空地扔球，H 唤回或摸头。上车或进馆后它会暂时离开。'],['取景','地图选「取景」后用左右键切换机位，拖动调整，T 改时段，Y 换天气，空格拍照。'],['地图','粘贴 Google Earth 长链接，点「俯瞰」查看同一位置。按 G 或点「影像对照」左右比较。'],['公交','地图选「公交」或搜 503。V 换座，空格暂停，M 选站，X 倍速，E 下车。'],['投篮','地图搜辛中公园，选择「投篮」。按住空格或力度条，在绿区松开。'],['拖动','环绕观察，步行时控制朝向'],['滚轮','拉近或拉远镜头'],['V','切换视角，含第一人称'],['C','向后看'],['T / Y','切换时间 / 天气'],['画质','均衡、精细会按显卡能力启用近景阴影和柔光。画面卡顿时用流畅。'],['N','切换电台'],['U','显示或隐藏界面'],['P','取景或退出，空格拍照'],['O','打开相册与足迹']]],
    ['找回家乡',[['M','地图选点、搜索村街或核对坐标'],['G','跟随导航自动驾驶，再按接管'],['X','切换领航速度'],['J','路书与挑战'],['2','车库换车与换色'],['4','捎你一程 · 驶入黄框停稳，接送乘客，收集留言。'],['Esc / K','暂停、返回和设置'],['地图','拖动平移，滚轮或双指缩放'],['小房子','把选中的地方标为我家'],['星标','把地点放进收藏']]]
   ]
   $('menuContent').innerHTML=`<div class="manual">${headline('XINJI　/　指南','操作说明')}
@@ -597,6 +607,7 @@ export class Panel{
    <p>「取景」提供 ${VISTAS.length} 个游戏机位。西广场机位根据${url('https://xinji.hebccw.cn/system/2026/11/25/102247127.shtml','长城网 2026 年 11 月航拍')}估计。其他机位用于看地标和街区相对方位，各处光线和镜头均为创作。点 Google Earth 可核对地标中心，点资料链接可看原报道。</p>
    <p>可把带 @纬度,经度 的 Google Earth 长链接粘贴到地图搜索框。打开「地理核对」，珊瑚色虚线表示游戏补绘路段，其他路段也可能有偏差。搜索「水面」可核对青绿色虚线圈出的推定水域。选点后点 Earth 可自行打开同一地理位置，未选点时显示地图中心。点「卫星对照」后左右拖动白线或用方向键调整影像范围。两个日期都能与游戏地图对照。点「两期」可拖动分界线，比较同一位置在两个日期的影像。季节、光照、作物和云影也会改变颜色。俯瞰中打开「影像对照」，左侧是贴合游戏地形的卫星图，右侧是同一相机下的游戏。可以把模拟道路中心线和楼体底边投在影像上。阴影、屋顶侧移、10 米像元和各底图采集年份差异会影响判断。游戏只在本地读取链接中的中心坐标、距离和角度。放大、倾斜和画幅可能与原视图不同。</p>
    <h3>地标是怎么还原的</h3>
+   <p>北国商城参照${url('https://www.yuexiangsport.com/tyypls','兴华路西侧门店地址')}和${url('https://www.sohu.com/a/284453787_265495','2018 年五楼影城开业报道')}。入口、立面、售票大厅和银幕均为模拟，未核实当前营业状况。电影《归途》由本机实时生成，取景时间、配乐、车流和行人为游戏创作。</p>
    <p>教育路西的辛集万达广场采用营业名称，保留了“天润广场”搜索别名。位置参考${url('https://m.winshang.com/news690408.html','项目报道')}，东侧的国际皮革城参考${url('https://www.hebtv.com/2/2gfwz/xw/yw/10871105.shtml','河北广播电视台照片')}。澳森体育馆、足球场和停车场的相对方位参照${url('https://m.thepaper.cn/newsDetail_forward_34688129','赛事交通图')}。入口通道、广告和路边店铺为游戏化布置。</p>
    <p>润泽湖南岸参照${url('https://www.thepaper.cn/newsDetail_forward_2485670','辛集发布的湖面全景')}。时代华府西美、格林印象、达沃斯小镇等小区，结合${url('https://www.thepaper.cn/newsDetail_forward_5057385','登记地址')}、屋顶轮廓和多季日照阴影调整。层数参考${url('https://www.xinjifangchan.com/house/view?id=803416','西美')}、${url('https://sjz.anjuke.com/sale/xinji/o4-p5/','格林印象')}等房源，仅表示楼群高低。门楼、绿化和部分商业外观为游戏设计。</p>
    <p>利用 2024 年 7 月、2025 年 6 月、2026 年 9 月及 11 月的 Sentinel-2 影像，根据${url('https://custom-scripts.sentinel-hub.com/custom-scripts/sentinel-2/ndwi/','绿光与近红外的差异')}，在底图之外估计了 ${g.basins.length} 处水面。局部季节变化、阴影、混合像元都可能带来偏差。岸坡、水位和植被为模拟。徐家庄村南侧${url('https://www.openstreetmap.org/way/785432660','村道')}末端与水色重合，游戏保留至北岸前。较大的干渠沿开放地图水域轮廓绘制。</p>

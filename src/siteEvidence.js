@@ -29,6 +29,7 @@ const refs={
  'area-tianrun':['和谐路西，永安街北','评估台账把天润家园记在和谐路西。对照附近小区的地址，靠文昌路这一片应为九方文昌园，游戏将两个院子分开表示。边界和门楼为估计位置。',estate,listing,publicMap('天润家园')],
  'area-jinbi':west,'area-xinrui':west,'area-amber':homes,'area-liufang':homes,
  'area-baying':['东巴营的小桥','辛集发布的照片提供了桥、亭与水岸的外形。村北侧两处疑似水面来自不同时期的卫星影像。水位随季节变化，桥位为估算。',['辛集发布村景','https://www.thepaper.cn/newsDetail_forward_19897105']],
+ beiguo:['兴华路西侧','北国商城辛集店见兴华北路 76 号。2018 年底报道五楼开了金棕榈影城。仅按当时报道设置游戏放映厅，未核实后续营业情况。入口、招牌与室内为模拟。',['商场地址','https://www.amap.com/place/B01370SZNS'],['运动品牌店址','https://www.yuexiangsport.com/tyypls'],['影城开业报道','https://www.sohu.com/a/284453787_265495'],publicMap('北国商城')],
  shangchang:street,'road-商场街':street,'road-复康街':street
 }
 export function evidence(q){

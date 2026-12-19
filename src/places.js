@@ -1,3 +1,4 @@
+import {shopFootprint,shopStop} from './pictureHouse.js'
 import {roadNote,canalTargets} from './roadNames.js'
 import {onFlowerWalk} from './blossom.js'
 import {directory} from './registry.js'
@@ -42,10 +43,12 @@ export const POIS=[
  ['area-newhospital','辛集市第一医院（新院区）',3242.08,457,-1.557,'工业路以东 · 迁建项目','束鹿大街以北、方碑大街以南。根据项目选址与卫星屋顶位置估建。外观、出入口为模拟，未核实启用状态。',121,.004],
  ['area-coach','辛集客运站',-15.262,2679.07,-3.12282,'车站街北 · 兴华路西','位于农贸街与车站街之间，往南可到辛集站。站场范围取自开放地图，站房、进出口和车辆为模拟，未核实现行班次。',67,-1.38], 
  ['shangchang','商场街 · 老城',176.69,2213.96,1.654,'商古巷 · 旧址估位','兴华路以东，东华路以西。沿街找找老图书馆、红顶平房和商古巷。旧址按走访记录和建筑轮廓重构，位置、外观和店铺为推测。',62,3.223],
+ ['beiguo','北国商城',shopStop.x,shopStop.z,shopStop.h,'兴华北路 76 号','兴华路西侧，束鹿大街以北。楼体按开放建筑轮廓估位。五楼影城见 2018 年开业报道。外立面和室内为游戏创作，未核实现时营业情况。',54,-1.5726],
 ].map(([id,name,x,z,h,subtitle,note,r,view],i)=>({id,name,x,z,h,subtitle,note,r,view,index:i,kind:4}))
 // A destination is a safe place to arrive, its label marks the actual site.
 // Keep the two apart especially on wide, divided roads.
 const anchors={
+ beiguo:[-97.6,268.2],
  shangchang:[176.5,2219.57],
  'area-coach':[-69.4,2666.2],
  'area-first':[-117.5,508],'area-newhospital':[3245,289],
@@ -71,6 +74,7 @@ function bindSites(g){
  const land=(i,name)=>g.data.land[i]?.[0]===name?[area(g.data.land[i][2])]:[]
  const park=name=>g.data.parks.filter(p=>p[0]===name).map(p=>area(p[2]))
  const assigned={
+  beiguo:[area(shopFootprint)],
   shangchang:[area([14,2189,170,2200,235,2204,316,2214,397,2227,394,2248,311,2239,235,2230,197,2227,180,2226,176,2260,166,2259,171,2224,15,2215])],
   'area-first':[area(hospitalOld)],'area-newhospital':[area(hospitalEast)],
   leather:land(145,'辛集国际皮革城'),mall:land(58,'辛集万达广场'),hotel:land(77,'皮都国际酒店'),magnolia:[area([1342,-2414,1380,-2414,1380,-2453,1428,-2453,1428,-2373,1342,-2373])],express:[box(1386.8,-1916,1443.2,-1865.2)],
@@ -134,6 +138,7 @@ export function siteAt(g,p){
  return {}
 }
 const keys={
+ beiguo:['辛集北国','北国','北国商城辛集店','北国电器','北国超市','金棕榈国际影城','金棕榈','影城','电影院','电影','兴华北路76号','北国商城兴华路','放映厅','看电影'],
  shangchang:['商场街','商古巷','老街','老城','逛老街','雍殿巷','老图书馆','老日杂','老百货','解放书店','华北新华书店','老戏园子','商场街51号'],
  'area-coach':['辛集汽车站','辛集市汽车站','石运集团辛集客运站','客运站','汽车站','长途汽车站','长途站','辛集长途汽车站'],
  'area-first':['辛集市第一医院','市一院','市医院','一院','县医院','第一医院','辛集市一院','老一院','辛集第一医院','束鹿西大街2号','市一院老院区'],

@@ -380,7 +380,7 @@ export class Game{
     // Keep the tab responsive to keyboard, touch and gamepads without
     // redrawing a parked, unattended scene at the monitor's refresh rate.
     const engaged=this.controls.keys.size||this.controls.drag.size||this.controls.hold.size||input.gas||input.lr||input.rx||input.ry||input.stop||input.fast||input.down
-    if(engaged||this.dirty||this.page==='bus'&&!this.bus.menu&&!this.bus.paused||!this.page&&(this.restricted||this.navigation.auto||abs(this.p.speed)>.06||this.p.zJump))this.lastAction=time
+    if(engaged||this.dirty||this.sky?.finder?.playing||this.page==='bus'&&!this.bus.menu&&!this.bus.paused||!this.page&&(this.restricted||this.navigation.auto||abs(this.p.speed)>.06||this.p.zJump))this.lastAction=time
     const idle=time-this.lastAction
     const delay=idle>90000?1:idle>45000?.434:idle>20000?.114:0
     if(delay&&raw<delay){requestAnimationFrame(this.frame);return}
