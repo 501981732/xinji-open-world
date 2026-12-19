@@ -31,4 +31,6 @@ https://dataspace.copernicus.eu/
 Barlow & Barlow Condensed · SIL Open Font License
 Three.js 和 fflate · MIT
 完整软件和字体许可附在游戏 HTML 的 third-party 区段中。
-游戏人物、剧情、配乐及音效为本作设计。以上各层沿用各自的授权，其他内容未作统一开放授权。
+原创程序代码采用 MIT 许可。地图数据、独立素材及第三方作品沿用原有授权。
+源码和玩家指南 https://github.com/501981732/xinji-open-world
+署名和许可范围 https://github.com/501981732/xinji-open-world/blob/main/NOTICE.md

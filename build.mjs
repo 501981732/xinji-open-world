@@ -24,7 +24,7 @@ const bundle=await build({absWorkingDir:process.cwd(),
 const script=bundle.outputFiles[0].text.replaceAll('</script','<\\/script')
 const shell=await readFile(test?'tools/stage.htm':'src/index.htm','utf8')
 const style=test?'':await readFile('src/style.css','utf8')
-const credits=(await Promise.all((await readdir('licenses')).filter(n=>n.endsWith('.txt')).sort().map(async k=>'\n'+k+'\n'+await readFile('licenses/'+k,'utf8')))).join('\n')
+const credits='Original code · https://github.com/501981732/xinji-open-world\n'+await readFile('LICENSE','utf8')+'\nMap data and third-party assets have separate licenses: https://github.com/501981732/xinji-open-world/blob/main/NOTICE.md\n'+(await Promise.all((await readdir('licenses')).filter(n=>n.endsWith('.txt')).sort().map(async k=>'\n'+k+'\n'+await readFile('licenses/'+k,'utf8')))).join('\n')
 const html=shell.replace('</body>',()=>'<script type="text/plain" id="third-party">'+credits.replaceAll('</script','<\\/script')+'</script></body>').replace('/*STYLE*/',()=>style).replace('/*PACKED*/',()=>('globalThis.XJ_FILES='+JSON.stringify(files)+';\n'+script))
 await writeFile(target+'/index.html',html)
 console.log(target+'/index.html', (Buffer.byteLength(html)/1048576).toFixed(2)+' MiB')
