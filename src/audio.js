@@ -89,6 +89,35 @@ export class Sound{
   this.burst(383,.36,d*.91);this.burst(2638,.24,d*.37)
   this.note(142,.32,.47*d,'triangle',29);this.note(287,.23,.121*d,'sawtooth',36,.063)
  }
+ pup(mode){
+  if(!this.ready||this.muted)return
+  if(mode==='bell'){
+   this.note(2350,.068,.006,'sine',2180,0,'ambient')
+   this.note(3521,.089,.0037,'sine',3117,.024,'ambient')
+   this.burst(729,.059,.018,0,'ambient')
+   return
+  }
+  // Brief voiced yip. Moving formants and filtered breath share the
+  // world bus, so pausing the game fades the sound with the scene.
+  const c=this.ctx,t=c.currentTime,low=mode==='soft'
+  const o=c.createOscillator(),m=c.createBiquadFilter(),v=c.createGain()
+  const duration=low?.27:.174
+  o.type='sawtooth'
+  o.frequency.setValueAtTime(low?174:242,t)
+  o.frequency.exponentialRampToValueAtTime(low?289:461,t+.049)
+  o.frequency.exponentialRampToValueAtTime(low?232:149,t+duration)
+  m.type='bandpass';m.Q.value=1.06
+  m.frequency.setValueAtTime(low?583:963,t)
+  m.frequency.linearRampToValueAtTime(low?729:1403,t+.046)
+  m.frequency.exponentialRampToValueAtTime(low?523:444,t+duration)
+  v.gain.setValueAtTime(.0001,t)
+  v.gain.exponentialRampToValueAtTime(low?.031:.072,t+.012)
+  v.gain.setValueAtTime(low?.023:.061,t+.077)
+  v.gain.exponentialRampToValueAtTime(.0001,t+duration)
+  o.connect(m).connect(v).connect(this.bus);o.start(t);o.stop(t+duration+.01)
+  o.onended=()=>{o.disconnect();m.disconnect();v.disconnect()}
+  this.burst(low?675:1640,duration,low?.09:.146,.015,'ambient')
+ }
  horn(){
   if(!this.ready||this.ctx.currentTime<this.lastHorn+.4)return
   this.lastHorn=this.ctx.currentTime

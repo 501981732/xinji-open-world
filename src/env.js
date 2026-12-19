@@ -146,6 +146,16 @@ export function buildMats(env,geo){
    outgoingLight*=.99+.069*fibre;
    outgoingLight+=diffuseColor.rgb*((.088+.166*fresnel)*(1.-xjNight)+.015);
   `})
+ // Short, sloping tufts stay attached to the unposed fur, even at a gallop.
+ m.pelt=paint(diffuse(),'fur',U,{head:true,varying:'varying vec3 xjDog;',move:'xjDog=position;',light:`
+   vec2 fur=vec2((xjDog.x+xjDog.y*.87+xjDog.z*.31)*425.,(xjDog.z-xjDog.y*.26)*114.);
+   float tufts=xjHash(floor(fur+vec2(sin(fur.y*.47)*.56,0.)))-.5;
+   float detail=1.-smoothstep(.56,2.71,max(fwidth(fur.x),fwidth(fur.y)));
+   float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.7);
+   float fibre=xjHash(floor(fur*vec2(.56,.72)))-.5;
+   outgoingLight*=1.+(tufts*.211+fibre*.108)*detail+.021*fibre;
+   outgoingLight+=diffuseColor.rgb*((.075+(.193+.047*fibre)*rim)*(1.-xjNight)+.021);
+  `})
  m.hall=basic({toneMapped:false})
  m.exhibitWall=paint(diffuse(),'exhibit_wall',U,{
   light:`

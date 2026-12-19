@@ -6,6 +6,7 @@ import {RideService} from './rides.js'
 import {BusJourney} from './bus.js'
 import {Artisan} from './craft.js'
 import {ParkGame} from './hoops.js'
+import {BallFriend} from './ballfriend.js'
 import {Aerial} from './aerial.js'
 import {World} from './world.js'
 import {HOME,TRIPS,byId,POIS,RINGS,placesFor,closestPlace,siteAt} from './places.js'
@@ -19,7 +20,7 @@ import {Controls} from './controls.js'
 import {UI} from './ui.js'
 
 const KEY='xj.return.v1'
-export const fresh=()=>({artisan:{},rides:{},sedan:false,rideBrake:true,basket:0,visited:{},towns:{},scores:{},album:[],home:null,last:null,distance:0,top:0,drift:0,paint:0,volume:.51,mute:false,autoTime:true,season:0,spring:false,quality:'auto',tour:0,recents:[],favorites:[]})
+export const fresh=()=>({pup:false,fetches:0,artisan:{},rides:{},sedan:false,rideBrake:true,basket:0,visited:{},towns:{},scores:{},album:[],home:null,last:null,distance:0,top:0,drift:0,paint:0,volume:.51,mute:false,autoTime:true,season:0,spring:false,quality:'auto',tour:0,recents:[],favorites:[]})
 function profile(fallback){
  let data=fresh()
  try{
@@ -49,6 +50,7 @@ export class Game{
   env.setSeason(this.profile.season)
   if(this.profile.quality!=='auto')env.setQuality(this.profile.quality)
   this.world=new World(env,geo);this.traffic=new Traffic(env,this.world);this.motion=new Motion(this)
+  this.buddy=new BallFriend(this)
   this.rides=new RideService(this);this.navigation=new Navigation(this);this.album=new Album(this);this.world.album=this.album;this.sky=new Aerial(this);this.craft=new Artisan(this);this.ui=new UI(this);this.hoops=new ParkGame(this);this.bus=new BusJourney(this);this.controls=new Controls(this)
   this.motion.car.color(this.profile.paint)
   if(this.profile.sedan&&this.rides.unlocked)this.motion.car.useSaloon(true)
@@ -142,6 +144,7 @@ export class Game{
   document.body.classList.remove('clean')
   const prev=this.page
   if(this.env.chaseFocus&&['photo','sky','bus','hoops'].includes(page))this.env.chaseFocus.value.w=0
+  if(page==='hoops'||page==='bus'||page==='craft')this.buddy.reset()
   this.page=page;this.last=performance.now();this.dirty=true
   if(page){
    if(prev==='pause'&&['credits','help','album','garage'].includes(page))this.returnTo='pause'
@@ -319,6 +322,7 @@ export class Game{
  warm(){
   const p=this.p,alt=p.mode==='fly'?p.alt:0
   this.traffic.update(p,0,alt);this.motion.update(0,blank)
+  this.buddy.update(0)
   this.motion.camera.update(p,.5,blank)
   this.env.update(.03,p,alt)
   this.navigation.update(p,0)
@@ -346,7 +350,9 @@ export class Game{
    const steps=clamp(Math.ceil(dt/.021),1,6)
    for(let i=0;i<steps;i++)this.motion.update(dt/steps,input)
   }
+  this.buddy.update(dt)
   this.motion.camera.update(p,dt,input)
+  this.buddy.camera(dt,input)
   if(this.active?.type==='ride'){
    this.updateTrip(dt);env.update(dt,p,alt)
   }else{env.update(dt,p,alt);this.updateTrip(dt)}

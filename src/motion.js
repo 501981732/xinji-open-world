@@ -28,6 +28,7 @@ export class Motion{
  }
  locate(p,mode='car',manual=false,alt=138){
   const user=this.game
+  user.buddy?.reset()
   this.parked=null
   let loc={...p}
   if(!manual&&mode!=='fly'){
@@ -271,6 +272,7 @@ export class Motion{
  }
  walk(dt,input){
   const p=this.p
+  if(this.game.buddy?.locked){p.speed=0;return}
   const move=clamp(hypot(input.gas,input.lr)),yaw=this.camera.yaw
   const dir=yaw+atan2(input.lr,input.gas)
   p.speed=damp(p.speed,move*(input.fast?6.17:2.67),14,dt)
@@ -377,7 +379,17 @@ export class FollowCamera{
   const view=this.open&&preset===0?this.feature||0:0
   this.pan=view||damp(this.pan||0,0,4.93,dt)
   let radius=(rr[preset]+this.pan*((walk?4.8:3.9)+this.wide))*(1+adjust)*clamp(.68/cam.aspect,1,1.72)*(1+(car?.081:0)*speed)*this.zoom
+  // Portrait screens normally pull the lens much further back. Here that
+  // would put it under the canvas awning opposite the arch.
   let focus=fly?2.38:walk?1.13:bike?1.04:game.motion.car?.touring?1.38:1.09
+  const pet=game.buddy
+  this.greeting=damp(this.greeting||0,walk&&pet?.pat&&preset<2&&!this.open&&!this.dragging?1:0,6.02,dt)
+  if(this.greeting>.001&&walk&&preset<2){
+   const q=this.greeting
+   radius=mix(radius,2.05+adjust*2.3,q)
+   pitch=mix(pitch,.213,q)
+   focus=mix(focus,.69,q)
+  }
   if(this.showPatch>0){
    this.showPatch=walk&&!moving&&!this.dragging&&!preset&&!input.lr&&!input.gas&&!input.stop?max(0,this.showPatch-dt):0
   }

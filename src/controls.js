@@ -1,6 +1,6 @@
 import {clamp,abs,max,min} from './math.js'
 const COMMAND={
- Escape:'escape',Space:'shutter',Enter:'confirm',KeyJ:'tasks',KeyM:'map',KeyP:'photo',KeyV:'camera',KeyB:'bike',KeyF:'fly',KeyE:'car',KeyL:'light',KeyH:'horn',KeyR:'reset',KeyN:'radio',KeyG:'auto',KeyX:'boostMode',KeyT:'time',KeyY:'weather',KeyO:'album',KeyU:'hud',KeyK:'pause',KeyI:'help',Digit1:'freeview',Digit2:'garage',Digit3:'craft',Digit4:'rides',KeyZ:'shotSave'
+ Escape:'escape',Space:'shutter',Enter:'confirm',KeyJ:'tasks',KeyM:'map',KeyP:'photo',KeyV:'camera',KeyB:'bike',KeyF:'fly',KeyE:'car',KeyL:'light',KeyH:'horn',KeyR:'reset',KeyN:'radio',KeyG:'auto',KeyX:'boostMode',KeyT:'time',KeyY:'weather',KeyO:'album',KeyU:'hud',KeyK:'pause',KeyI:'help',Digit1:'freeview',Digit2:'garage',Digit3:'craft',Digit4:'rides',Digit5:'buddy',KeyZ:'shotSave'
 }
 const MOTION=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','KeyC','ControlLeft','ControlRight','KeyQ','KeyZ']
 export class Controls{
@@ -167,6 +167,9 @@ export class Controls{
   if(page==='result'&&cmd==='confirm'){game.open(null);return}
   if(page)return
   if(game.rides.locked)return
+  if(cmd==='buddy')game.buddy.toggle()
+  else if(cmd==='horn'&&game.buddy.available){game.buddy.recall();return}
+  else if(cmd==='boostMode'&&game.buddy.available){game.buddy.toss();return}
   if(cmd==='camera')game.motion.camera.switch()
   if(cmd==='light'){game.motion.headlights=!game.motion.headlights;game.ui.toast('车灯已'+(game.motion.headlights?'打开':'关闭'))}
   if(cmd==='car')game.motion.change(game.motion.p.mode==='car'?'walk':'car')

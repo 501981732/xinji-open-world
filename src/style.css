@@ -1177,3 +1177,33 @@ body:has(#hud:not([hidden]) #tipCraft:not([hidden])) #notification.show{bottom:a
  .airSelector{top:max(106px,calc(env(safe-area-inset-top) + 97px))}
 }
 
+
+#dogPanel{position:absolute;left:var(--pad);top:clamp(95px,13vh,145px);display:flex;align-items:center;gap:2px;background:#102129e3;white-space:nowrap;color:white;backdrop-filter:blur(10px);box-shadow:0 3px 17px #0516202c;border:var(--line);padding:4px 5px 4px 12px;border-radius:8px}
+#dogPanel.belowRoute{top:calc(clamp(95px,13vh,145px) + 88px)}
+#dogPanel strong,#dogPanel button{font-size:13px;display:flex;gap:6px;align-items:center;font-weight:550}
+#dogPanel strong{color:var(--gold);margin-right:9px}
+#dogPanel svg{height:17px;width:17px}
+#dogPanel button{pointer-events:auto;height:33px;padding:6px 9px;background:#ffffff10;border-radius:5px}
+#dogPanel .dismiss{padding:4px 6px;background:transparent;color:#cad2d2}
+#dogPanel button:hover,#dogPanel button:active{background:#ffffff2c}
+#dogPanel kbd{font-size:11px;height:17px;min-width:17px;padding:0 2px}
+@media(max-width:920px),(pointer:coarse),(max-height:510px){
+ #dogPanel{top:max(68px,calc(env(safe-area-inset-top) + 57px));gap:3px;padding:3px 4px 3px 9px}
+ #dogPanel.belowRoute{top:max(137px,calc(env(safe-area-inset-top) + 128px))}
+ #dogPanel strong,#dogPanel button{font-size:12px;gap:4px}
+ #dogPanel button{height:32px;padding:3px 9px}
+ #dogPanel kbd{display:none}
+}
+@media(max-height:510px) and (min-width:630px){
+ #dogPanel.belowRoute{left:auto;right:var(--pad);top:max(61px,calc(env(safe-area-inset-top) + 53px))}
+}
+
+@media(max-width:690px) and (orientation:portrait){
+ body:not(.menu,.photo):has(#dogPanel:not([hidden])):has(#instruction[hidden]) #notification.show{top:calc(119px + env(safe-area-inset-top));bottom:auto}
+ body:not(.menu,.photo):has(#dogPanel.belowRoute:not([hidden])) #notification.show{top:calc(191px + env(safe-area-inset-top));bottom:auto}
+}
+@media(max-width:690px) and (orientation:portrait) and (max-height:660px){
+ #dogPanel{top:61px}
+ #dogPanel.belowRoute{top:121px}
+ body:not(.menu,.photo):has(#dogPanel.belowRoute:not([hidden])) #notification.show{top:169px}
+}
