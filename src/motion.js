@@ -1,3 +1,4 @@
+import {CarAccess,accessPoint,exitSpace,keepClear} from './alight.js'
 import {inFoyer,entrance} from './pictureHouse.js'
 import * as T from 'three'
 import {PI,TAU,sin,cos,atan2,abs,min,max,clamp,ease,wrap,damp,dist,dist2,hypot,mix,turn,bearing,ahead,orientDistance,floor,round,inPoly,random,rnd} from './math.js'
@@ -23,14 +24,37 @@ export class Motion{
   this.camera=new FollowCamera(game)
   this.car=new SportsCar(game.env);this.car.game=game
   this.walker=new Traveller(game.env)
-  this.parked=null;this.headlights=true
+  this.parked=null;this.headlights=true;this.access=new CarAccess(this)
   this.hitTimer=0;this.boundaryTime=0;this.stuck=0
   this.sparks=new Tires(game.env)
  }
+ get parking(){
+  const car=this.parked
+  if(!car||this.p.mode==='car')return null
+  if(this.marked!==car||this.marker.sedan!==this.car.touring){
+   const q=accessPoint(this.g,car,this.car.touring)||exitSpace(this.g,car)||car
+   this.marked=car
+   this.marker={x:q.x,z:q.z,y:q.y,h:car.h,anchor:{x:car.x,z:car.z},sedan:this.car.touring,id:'parked',kind:6,radius:3.32,name:'我的车',aliases:['停车位','停车位置','找车','上车','我的跑车','我的座驾'],subtitle:(this.car.touring?'S 960':'GT 960')+' · 停车位置',note:this.game.ui?.touch?'走到车旁，点上车键开门。离车较远时点上车可以把车叫到附近。':'走到车旁按 E 开门。离车较远时按 E 可以把车叫到附近。'}
+  }
+  return this.marker
+ }
+ restoreParking(data){
+  if(!data||this.p.mode==='car'||![data.x,data.z,data.h,data.surface].every(Number.isFinite))return
+  const {x,z,surface}=data,g=this.g
+  if(!g.within(x,z)||g.isWater(x,z)||abs(surface)>46||g.solid(x,z,.91,max(0,surface)))return
+  const y=g.support(x,z,g.height(x,z)+surface)
+  if(!Number.isFinite(y))return
+  this.parked={...initial(data),y,parked:true}
+ }
+ resetParking(){
+  if(this.game.navigation?.dest?.id==='parked')this.game.navigation.clear()
+  this.parked=this.marked=this.marker=null
+ }
  locate(p,mode='car',manual=false,alt=138){
+  this.access?.finish()
   const user=this.game
   user.buddy?.reset()
-  this.parked=null
+  this.resetParking()
   let loc={...p}
   if(!manual&&mode!=='fly'){
    const sp=this.g.spawn(p,p.h)
@@ -56,7 +80,8 @@ export class Motion{
   user.world.update(this.p,mode==='fly'?alt:0,true)
   this.camera.snap(this.p)
  }
- change(mode){
+ change(mode,transition=false){
+  this.access?.finish()
   const p=this.p,game=this.game
   if(game.active&&game.active.type!=='tour'){
    game.ui.toast(game.active.type==='ride'?'接送途中请保持驾驶 · 路书里可以结束行程':game.active.type==='skate'?'滑冰挑战中 · 在路书中可以结束':game.active.type==='air'?'穿环挑战中，请保持飞行':'计时中，请保持驾驶。可在路书中结束本次挑战')
@@ -90,15 +115,13 @@ export class Motion{
    }
   }
   if(p.mode==='car'&&mode!=='car'){
-   this.parked={...p,speed:0,side:0,parked:true,steer:0,boosting:false,braking:false,squat:0,roll:0}
-   if(mode!=='fly'){
-    for(const d of [-2.17,2.17,-3.5,3.5]){
-     const q=ahead(p,-.06+p.h,0,d)
-     if(!this.g.solid(q.x,q.z,.6)&&this.g.within(q.x,q.z)&&!water(this.g,q.x,q.z)){
-      p.x=q.x;p.z=q.z;break
-     }
-    }
+   const outside=mode==='fly'?null:exitSpace(this.g,p,mode==='bike')
+   if(!outside&&mode!=='fly'){
+    game.ui.toast('车旁没有落脚处 · 往前挪一点再试')
+    return
    }
+   this.parked={...p,speed:0,side:0,parked:true,steer:0,boosting:false,braking:false,squat:0,roll:0}
+   if(outside){p.x=outside.x;p.z=outside.z;contact=outside.y}
   }
   if(mode==='car'){
    if(inRetail(p)&&!this.parked){Object.assign(p,HOME);contact=null}
@@ -110,7 +133,7 @@ export class Motion{
     p.x=spawn.x;p.z=spawn.z;p.h=spawn.h
     contact=this.g.height(spawn.x,spawn.z)+(spawn.surface||0)
    }
-   this.parked=null
+   this.resetParking()
   }
   p.mode=mode;p.skating=false;p.skatePush=0;p.speed=0;p.v=0;p.zJump=0;p.pitch=0;p.bank=0;p.steer=0;p.squat=0;p.skid=0;p.roll=0;p.side=0;p.boosting=false;p.braking=false
   const arriving=mode==='walk'&&this.camera.open
@@ -120,6 +143,7 @@ export class Motion{
   }else{p.y=this.g.support(p.x,p.z,contact);p.alt=0}
   if(!arriving)this.camera.snap(p)
   else {this.camera.mode=0;this.camera.y=p.y;this.camera.hold=2}
+  if(transition)return
   game.ui.toast((game.ui.touch?
    {car:'已上车  ·  拖动方向键微调转向',walk:'步行  ·  按住方向键向前推可行走',bike:'骑行  ·  按住闪电键助力',fly:'动力伞  ·  按住升高或下降调节高度'}:
    {car:'已上车  ·  V 切换视角',walk:'步行  ·  Shift 奔跑  ·  空格跳跃',bike:'骑行  ·  Shift 助力',fly:'动力伞  ·  空格上升  ·  Q 下降'})[mode])
@@ -127,6 +151,7 @@ export class Motion{
  }
  rescue(){
   if(this.game.rides?.locked)return
+  this.access?.finish()
   const p=this.p
   if(this.game.active?.type==='skate'){
    const q=CHECKS[this.game.active.stage-1]||ICE_START
@@ -187,6 +212,12 @@ export class Motion{
      const q=ahead(p,p.h,f),x=q.x,z=q.z
      due=max(due,g.resolve(q,r,clearance))
      p.x+=q.x-x;p.z+=q.z-z
+    }
+    if(p.mode!=='car'&&this.parked){
+     if(keepClear(this.parked,p,r)){
+      if(g.solid(p.x,p.z,r,clearance)){p.x=from.x;p.z=from.z}
+      if(p.mode==='bike')p.speed*=.46
+     }
     }
     if(p.mode==='car'){
      const obstacle=game.traffic.bump(p)

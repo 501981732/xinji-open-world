@@ -1,3 +1,4 @@
+import {Group} from 'three'
 import {PI,sin,ease,mix} from './math.js'
 import {col,white} from './mesh.js'
 import {reach} from './human.js'
@@ -34,6 +35,16 @@ export function finish(k){
  })
  return g
 }
+// Geometry is authored in vehicle coordinates. Retain the closed seam as
+// the bind pose and put the rigid door, glass, seals and mirror on one hinge.
+export function driverHinge(root,kit,x,z){
+ const leaf=finish(kit),pivot=new Group()
+ pivot.name='左前门'
+ pivot.position.set(x,0,z)
+ leaf.position.set(-x,0,-z)
+ pivot.add(leaf);root.add(pivot)
+ return pivot
+}
 export function sit(human,time,k,driver=false,steer=0,side=1){
  // Blend the pelvis and both kinetic chains so the feet still touch down on exit.
  const lean=4*k*(1-k)
@@ -58,4 +69,9 @@ export function sit(human,time,k,driver=false,steer=0,side=1){
   hand.rotation.x=mix(hand.rotation.x,-.284,k)
   if(!driver&&s===side){upper.rotation.z+=.417*lean;upper.rotation.x+=.364*lean;fore.rotation.x+=.35*lean}
  }
+}
+export function doorNoise(audio,close){
+ audio.burst(2264,.058,.42);audio.burst(457,.221,.61,.037)
+ audio.note(close?163:75,.193,.288,'triangle',close?54:167,.038)
+ if(close){audio.burst(118,.277,.694,.057);audio.burst(816,.101,.263,.123)}
 }

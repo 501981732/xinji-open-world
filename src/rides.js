@@ -3,7 +3,7 @@ import {PI,abs,max,min,wrap,ease,mix,clamp,dist,bearing,ahead,cos,sin,sqrt} from
 import {Kit} from './mesh.js'
 import {clearance,crossing} from './junction.js'
 import {Human} from './human.js'
-import {sit} from './coachwork.js'
+import {sit,doorNoise} from './coachwork.js'
 import {RIDES,planRide,recordRide,nextRide} from './rideStops.js'
 
 function makeBay(env){
@@ -25,11 +25,6 @@ function wave(h,t,scale){
  h.foreR.rotation.x=mix(h.foreR.rotation.x,.813,scale)
  h.foreR.rotation.z=.646*scale
  h.handR.rotation.z=.485*scale*sin(t*6.16)
-}
-function doorNoise(audio,close){
- audio.burst(2264,.058,.42);audio.burst(457,.221,.61,.037)
- audio.note(close?163:75,.193,.288,'triangle',close?54:167,.038)
- if(close){audio.burst(118,.277,.694,.057);audio.burst(816,.101,.263,.123)}
 }
 export class RideService{
  constructor(game){

@@ -75,6 +75,10 @@ export class UI extends Panel{
  }
  update(dt,full=false){
   const g=this.game,{p,env,profile,navigation:n,active:m}=g
+  if(this.prevBoarding!==g.motion.access.active){
+   this.prevBoarding=g.motion.access.active
+   $('gauge').hidden=this.prevBoarding
+  }
   if(this.prevMode!==p.mode||this.prevSkating!==p.skating){
    this.prevSkating=p.skating;this.prevMode=p.mode;this.hintLife=0;full=true
    $('gauge').classList.toggle('other',p.mode!=='car')

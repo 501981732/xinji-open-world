@@ -61,8 +61,9 @@ export class Game{
   if(old&&Number.isFinite(old.hour)&&old.hour>=0&&old.hour<24){
    env.hour=old.hour;env.weather=[0,1,2].includes(old.weather)?old.weather:0
   }
-  if(old&&geo.within(old.x,old.z)&&(dist(old,HOME)>105||old.hall!=null)&&['car','fly','walk','bike'].includes(old.mode)){
+  if(old&&geo.within(old.x,old.z)&&(dist(old,HOME)>105||old.hall!=null||old.parked&&old.mode!=='car')&&['car','fly','walk','bike'].includes(old.mode)){
    this.motion.locate(old,old.mode,true,old.alt||133)
+   this.motion.restoreParking(old.parked)
    this.ui.toast('继续旅途  ·  '+this.location().name,3.7)
   }
   window.addEventListener('resize',()=>this.resize())
@@ -96,6 +97,10 @@ export class Game{
   const p=this.page==='bus'&&this.bus.run?this.bus.safeFoot():this.p,q=this.profile,env=this.env
   const play=this.sky?.finder?.original||env
   q.last={x:p.x,z:p.z,h:p.h,mode:p.mode,hour:play.hour,weather:play.weather,alt:p.alt}
+  if(this.motion.parked&&p.mode!=='car'&&this.page!=='bus'){
+   const {x,z,h,y}=this.motion.parked
+   q.last.parked={x,z,h,surface:+(y-this.geo.height(x,z)).toFixed(4)}
+  }
   if(inRetail(p))q.last.hall=landing(this.geo,p).y
   else if(p.mode!=='fly'&&Number.isFinite(p.y))q.last.surface=+(p.y-(p.zJump||0)-this.geo.height(p.x,p.z)).toFixed(4)
   q.season=play.season;q.spring=play.season===1;q.volume=this.audio.volume;q.mute=this.audio.muted;q.quality=env.quality
@@ -134,6 +139,7 @@ export class Game{
   this.env.hour=sun.presets[id];this.dirty=true;this.ui.toast('时段  ·  '+PERIODS[id])
  }
  open(page,quiet=false){
+  if(page)this.motion.access.finish()
   this.controls?.clear()
   if(page==='photo'&&this.restricted){this.ui.toast(this.active.type==='ride'?'结束接送后可以拍照':'完成计时挑战后可以拍照');return}
   if(page==='tasks'&&this.active?.type==='ride')page='rides'
@@ -337,7 +343,8 @@ export class Game{
   requestAnimationFrame(this.frame)
  }
  tick(dt,input){
-  const p=this.p,env=this.env,nav=this.navigation
+  const p=this.p,env=this.env,nav=this.navigation,access=this.motion.access
+  input=access.prepare(dt,input)
   if(nav.auto&&(abs(input.lr)>.06||abs(input.gas)>.06||input.stop)){
    nav.auto=false;this.ui.toast('已切换为手动驾驶')
   }
@@ -345,16 +352,18 @@ export class Game{
   this.world.update(p,alt)
   this.time+=dt
   if(this.profile.autoTime&&abs(p.speed)>.21)env.hour=mod(env.hour+dt/246,24)
-  const waiting=this.active?.count>0||this.rides.locked
+  const waiting=this.active?.count>0||this.rides.locked||access.active
+  this.traffic.parked=this.motion.parked
   this.traffic.update(p,dt,alt)
   if(this.street.active)input=this.street.update(dt,input)
   if(!waiting){
    const steps=clamp(Math.ceil(dt/.021),1,6)
    for(let i=0;i<steps;i++)this.motion.update(dt/steps,input)
   }
-  this.buddy.update(dt)
+  if(!access.active)this.buddy.update(dt)
   this.motion.camera.update(p,dt,input)
-  this.buddy.camera(dt,input)
+  if(access.active)access.pose(dt,input)
+  else this.buddy.camera(dt,input)
   if(this.active?.type==='ride'){
    this.updateTrip(dt);env.update(dt,p,alt)
   }else{env.update(dt,p,alt);this.updateTrip(dt)}
@@ -380,7 +389,7 @@ export class Game{
     // Keep the tab responsive to keyboard, touch and gamepads without
     // redrawing a parked, unattended scene at the monitor's refresh rate.
     const engaged=this.controls.keys.size||this.controls.drag.size||this.controls.hold.size||input.gas||input.lr||input.rx||input.ry||input.stop||input.fast||input.down
-    if(engaged||this.dirty||this.sky?.finder?.playing||this.page==='bus'&&!this.bus.menu&&!this.bus.paused||!this.page&&(this.restricted||this.navigation.auto||abs(this.p.speed)>.06||this.p.zJump))this.lastAction=time
+    if(engaged||this.dirty||this.sky?.finder?.playing||this.page==='bus'&&!this.bus.menu&&!this.bus.paused||!this.page&&(this.restricted||this.navigation.auto||this.motion.access.active||abs(this.p.speed)>.06||this.p.zJump))this.lastAction=time
     const idle=time-this.lastAction
     const delay=idle>90000?1:idle>45000?.434:idle>20000?.114:0
     if(delay&&raw<delay){requestAnimationFrame(this.frame);return}

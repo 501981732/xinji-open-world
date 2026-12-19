@@ -17,6 +17,15 @@ const path2=(ct,p)=>{
  ct.moveTo(p[0],p[1])
  for(let j=2;j<p.length;j+=2)ct.lineTo(p[j],p[j+1])
 }
+function parkingPin(ct,x,y,r){
+  ct.save()
+  ct.beginPath();ct.roundRect(x-r,y-r,r*2,r*2,r*.34)
+  ct.fillStyle='#145ba8';ct.fill()
+  ct.lineWidth=r*.157;ct.strokeStyle='#e5f5ff';ct.stroke()
+  ct.font='bold '+Math.round(r*1.59)+'px '+fonts;ct.fillStyle='white'
+  ct.textBaseline='middle';ct.textAlign='center';ct.fillText('P',x,y+r*.074)
+  ct.restore()
+}
 function pin(ct,x,y,c,r=6,ring=false){
  ct.beginPath();ct.arc(x,y,r,0,TAU)
  ct.fillStyle=c;ct.strokeStyle='#112028';ct.lineWidth=1.9
@@ -408,6 +417,10 @@ export class Atlas{
     if(Math.hypot(a-cx,b-cy)<16||Math.hypot(a-cx,b-h*.5)>r-9)continue
     pin(ct,a,b,game.profile.visited[t.id]?'#71d6c2':'#fff6db',4.1)
    }
+   if(game.motion.parked&&goal?.id!=='parked'){
+    const [u,v]=pos(game.motion.parked),[px,py]=pos(p)
+    if(Math.hypot(u-cx,v-h*.5)<r-11&&Math.hypot(u-px,v-py)>16)parkingPin(ct,u,v,7.18)
+   }
    const home=game.profile.home
    if(home){const [u,v]=pos(home);pin(ct,u,v,'#e6a7d7',5.2)}
    if(goal){
@@ -536,6 +549,18 @@ export class Atlas{
   }
   if(k>.224)for(const q of g.districts)if(!q.searchOnly&&show(q))stamp(q)
   const [a,b]=pos(p)
+  if(game.motion.parking){
+   let [u,v]=pos(game.motion.parked)
+   if(u>=0&&u<w&&v>0&&v<h){
+    if(Math.hypot(u-a,v-b)<32){
+     ct.beginPath();ct.moveTo(u,v)
+     u=a+(a+45>w?-26:26);v=b+(b<40||b<h*.4?22:-22)
+     ct.lineTo(u,v);ct.strokeStyle='#aad8ff';ct.lineWidth=1.55;ct.stroke()
+    }
+    parkingPin(ct,u,v,10)
+    hits.unshift({left:u-11,right:u+11,top:v-11,bottom:v+11,item:game.motion.parking})
+   }
+  }
   if(a>0&&b>0&&a<w&&b<h){
    ct.beginPath();ct.arc(a,b,18,0,TAU);ct.fillStyle='rgba(255,202,76,.18)';ct.fill();arrow(ct,a,b,p.h,11)
   }

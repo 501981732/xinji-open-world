@@ -27,7 +27,7 @@ import {stopDistance} from './navigation.js'
 const bar=[['map','地图','M'],['tasks','路书','J'],['album','相册','O'],['garage','车库','2'],['pause','设置','K']]
 const section=(title,note='')=>`<div class="sectionTitle"><h2>${title}</h2>${note?'<span>'+note+'</span>':''}</div>`
 const tripIcon=t=>t.type==='tour'?'photo':t.type==='air'?'fly':t.type==='parcel'?'route':'flag'
-const placeIcon=q=>q.kind===8?'bus':q.kind===5?'route':q.id==='mine'?'home':q.kind===1?'flag':'pin'
+const placeIcon=q=>q.id==='parked'?'car':q.kind===8?'bus':q.kind===5?'route':q.id==='mine'?'home':q.kind===1?'flag':'pin'
 const size=n=>String(n).padStart(2,'0')
 
 const headline=(small,title)=>`<div class="chapter"><small>${small}</small><h1>${title}</h1></div>`
@@ -200,6 +200,11 @@ export class Panel{
    case 'streetClose':g.street.close();break
    case 'leatherVisit':g.travel({name:'辛集国际皮革城 · 西侧入口',...portico},'walk',true);break
    case 'iceFree':g.travel({id:'ice',name:'辛集滑冰馆',x:1926.83,z:-424.35,h:3.143},'walk',true);break
+   case 'recoverParked':{
+    const car=g.motion.parked
+    if(car&&u?.id==='parked')g.travel({x:car.x,z:car.z,h:car.h,surface:car.y-g.geo.height(car.x,car.z),name:'我的车'},'car',true)
+    break
+   }
    case 'travel':g.travel(u);break
    case 'flyTo':g.travel(u,'fly');break
    case 'cancelNav':g.navigate(null);this.choose(null);this.toast('已结束导航');break
@@ -288,7 +293,7 @@ export class Panel{
   let arr=g.places,exact=null
   if(search){
    const water=/水面|池塘|水塘|水池|徐家庄村南/.test(search)?g.geo.basins.map(q=>basinMark(q)):[]
-   arr=[...g.places,...water,...STOPS,...(g.profile.home?[g.profile.home]:[])].filter(a=>clean(a.name).includes(search)||a.aliases?.some(s=>clean(s).includes(search)))
+   arr=[...g.places,...(g.motion.parking?[g.motion.parking]:[]),...water,...STOPS,...(g.profile.home?[g.profile.home]:[])].filter(a=>clean(a.name).includes(search)||a.aliases?.some(s=>clean(s).includes(search)))
    const quality=a=>(search==='x002'&&a.id==='road-X002'?1.5:0)+(clean(a.name)===search?0:a.aliases?.some(s=>clean(s)===search)?1:clean(a.name).startsWith(search)?2:3)+(a.kind===8&&!/公交|503/.test(search)?1.28:0)
    const importance=a=>a.kind===4?10:a.kind===8?-.1:a.kind
    arr.sort((a,b)=>quality(a)-quality(b)||importance(b)-importance(a)||nearest(a,b))
@@ -307,6 +312,7 @@ export class Panel{
     if(this.tab>0)arr.sort(nearest)
    }
   }
+  if(!search&&(this.tab===0||this.tab===4)&&g.motion.parking)arr=[g.motion.parking,...arr]
   this.entries=arr
   const results=$('results')
   const cap=search?'找到 '+arr.length+' 项':this.tab===2?arr.length+' 个村街 · 331 个地图点':this.tab===0?'已点亮 '+Object.keys(g.profile.visited).length+' / '+POIS.length:this.tab===4?'常去的地方':this.tab===6?'503 路 · 高铁站到小章村 · 站位估算':arr.length+' 处 · 按距离排序'
@@ -422,9 +428,10 @@ export class Panel{
    if(hasVista(q.id))actions+=btn('vista','取景','photo','secondary','','对照家乡取景机位')
    actions+=btn('aerial','俯瞰','eye','secondary')+btn('flyTo','','fly','secondary','','飞到上空')
   }
+  if(q.id==='parked'&&!g.restricted)actions=(g.target||near?'':n.dest===q?btn('cancelNav','取消导航','close','secondary'):btn('route',p.mode==='walk'?'步行找车':'导航找车','route','secondary'))+btn('recoverParked','回到驾驶位','car','primary')
   if(this.highlight.length)actions=btn('showRoad',this.overview?'看落点':'看沿线',this.overview?'pin':'expand','secondary')+actions
   el.innerHTML=`<div class="selectInfo"><div><span>${cap}　·　${info}</span><h2>${esc(q.name)}</h2></div>
-   <div>${evidence(q)?btn('basis','依据','','whyPlace','','查看位置依据'):''}${fav}${btn('markHome','','home',atHome?'marked':'','','把这里标为我家')}${btn('clearChoice','','close','','','收起')}</div></div>
+   <div>${evidence(q)?btn('basis','依据','','whyPlace','','查看位置依据'):''}${fav}${q.id==='parked'?'':btn('markHome','','home',atHome?'marked':'','','把这里标为我家')}${btn('clearChoice','','close','','','收起')}</div></div>
    ${this.overview?'<p class="lineLegend"><i></i> 青色为已知路段，导航至图钉。</p>':q.note?'<p>'+esc(q.note)+'</p>':''}
    <div class="actionRow">${actions}</div>`
   if(this.overview&&focus){
@@ -433,7 +440,7 @@ export class Panel{
    const pair=q.id==='mall'||q.id==='leather',w=this.atlas.map.clientWidth
    const oldTown=['shangchang','jinlu','yiji','peace','tower','football','aosen'].includes(q.id)
    const center=pair?{x:1491,z:-2073}:pinOf(q)
-   const native=q.layerKey?clamp(w/1020,.51,1.32):pair?Math.max(.138,Math.min(.98,(w-266)/415)):oldTown?Math.max(.41,Math.min(.91,w/810)):q.kind===4||q.kind===7||q.names||q.id==='ll'?Math.max(.26,Math.min(.725,w/1170)):Math.max(.078,Math.min(this.atlas.full.k,.33))
+   const native=q.id==='parked'?.81:q.layerKey?clamp(w/1020,.51,1.32):pair?Math.max(.138,Math.min(.98,(w-266)/415)):oldTown?Math.max(.41,Math.min(.91,w/810)):q.kind===4||q.kind===7||q.names||q.id==='ll'?Math.max(.26,Math.min(.725,w/1170)):Math.max(.078,Math.min(this.atlas.full.k,.33))
    const split=this.atlas.survey.active,k=split?clamp(native,.246,.43):native
    this.atlas.focus({x:center.x,z:center.z+(el.offsetHeight*.494-(split?(w<710?71:60):this.atlas.review&&w<710?41:0))/k},k)
   }else this.atlas.draw()
@@ -565,7 +572,7 @@ export class Panel{
  }
  help(){
   const layouts=[
-   ['在路上',[['W A S D','油门、刹车和转向'],['Shift','加速、跑步或骑行助力'],['空格','手刹漂移，步行或骑行时跳跃'],['E','上下车，离车较远可召回'],['B','骑车或步行'],['F','起飞或在附近降落'],['空格 / Q','飞行中升高或下降'],['R','回到道路，飞行中拉高'],['H / L','鸣笛 / 开关车灯'],['滑冰馆','步行上冰，W 蹬冰，A / D 压弯，空格刹停']]],
+   ['在路上',[['W A S D','油门、刹车和转向'],['Shift','加速、跑步或骑行助力'],['空格','手刹漂移，步行或骑行时跳跃'],['E','开门上下车，行驶中会先停车。再按一次取消停车，离车较远可召回。地图上搜「我的车」可找回停车位。'],['B','骑车或步行'],['F','起飞或在附近降落'],['空格 / Q','飞行中升高或下降'],['R','回到道路，飞行中拉高'],['H / L','鸣笛 / 开关车灯'],['滑冰馆','步行上冰，W 蹬冰，A / D 压弯，空格刹停']]],
    ['皮都手作',[['3','看手作册和图案，已收集的皮料可以反复使用。'],['回车','在原辅材料市场挑选边角料，到皮革城一楼的皮艺手作店拼贴。'],['拖放','把每片皮料拖到对应轮廓，压印后缀在背包上。手作册里可以更换或导出作品。']]],
    ['看世界',[['电影','在北国商城按回车，或在暂停菜单看《归途》。空格暂停，左右换镜，P 照相。'],['5','带小狗一起散步，再按一次送它回家。X 朝空地扔球，H 唤回或摸头。上车或进馆后它会暂时离开。'],['取景','地图选「取景」后用左右键切换机位，拖动调整，T 改时段，Y 换天气，空格拍照。'],['地图','粘贴 Google Earth 长链接，点「俯瞰」查看同一位置。按 G 或点「影像对照」左右比较。'],['公交','地图选「公交」或搜 503。V 换座，空格暂停，M 选站，X 倍速，E 下车。'],['投篮','地图搜辛中公园，选择「投篮」。按住空格或力度条，在绿区松开。'],['拖动','环绕观察，步行时控制朝向'],['滚轮','拉近或拉远镜头'],['V','切换视角，含第一人称'],['C','向后看'],['T / Y','切换时间 / 天气'],['画质','均衡、精细会按显卡能力启用近景阴影和柔光。画面卡顿时用流畅。'],['N','切换电台'],['U','显示或隐藏界面'],['P','取景或退出，空格拍照'],['O','打开相册与足迹']]],
    ['找回家乡',[['M','地图选点、搜索村街或核对坐标'],['G','跟随导航自动驾驶，再按接管'],['X','切换领航速度'],['J','路书与挑战'],['2','车库换车与换色'],['4','捎你一程 · 驶入黄框停稳，接送乘客，收集留言。'],['Esc / K','暂停、返回和设置'],['地图','拖动平移，滚轮或双指缩放'],['小房子','把选中的地方标为我家'],['星标','把地点放进收藏']]]

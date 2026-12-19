@@ -1,7 +1,7 @@
 import {PI,TAU,abs,cos,sin,sqrt,min,max,clamp,damp,ease,mix} from './math.js'
 import {Kit,white} from './mesh.js'
 import {Human} from './human.js'
-import {bead,cabinGlass,finish,panel,sit} from './coachwork.js'
+import {bead,cabinGlass,finish,panel,sit,driverHinge} from './coachwork.js'
 
 // GT 960. Longitudinal sections of the shell, in the vehicle's local metres.
 // Nose is -z. Crown, shoulder and glass share one set of station coordinates.
@@ -90,13 +90,49 @@ function sections(){
  to(tail,22)
  return out
 }
-function shell(k){
+const leading=v=>-.968+.111*(1-v)**2+.052*sin(PI*v)
+const trailing=v=>.66+.096*(1-v)-.164*(1-v)**3
+const driverSkin=(z,v,d=0)=>side(-1,z,mix(.271,edge(z),v),d)
+function makeAperture(k,leaf,zs){
+ const m=k.get('body'),f=k.get('trim'),metal=k.get('alloy')
+ const a=-1.017,b=.852,p=leaf.get('body'),liner=leaf.get('trim'),alloy=leaf.get('alloy')
+ // Split only the left flank. At each height the two adjacent panels share
+ // exactly the same curved seam. Original wheel arch stations are unchanged.
+ for(const seq of [[...zs.filter(z=>z<a),a],[b,...zs.filter(z=>z>b)]]){
+  const n=seq.length-1
+  panel(m,(u,v)=>{
+   const z=seq[Math.round(u*n)]
+   return side(-1,z,mix(sill(z),edge(z),v))
+  },n,22)
+ }
+ panel(m,(u,v)=>side(-1,mix(a,b,u),mix(.158,.271,v)),59,4)
+ panel(m,(u,v)=>driverSkin(mix(a,leading(v),u),v),9,22)
+ panel(m,(u,v)=>driverSkin(mix(trailing(v),b,u),v),14,22)
+ for(const fn of [leading,trailing]){
+  panel(f,(u,v)=>driverSkin(fn(v),v,-u*.118),3,22,seal)
+  panel(liner,(u,v)=>driverSkin(fn(v),v,-u*.081),3,22,carbon)
+  bead(liner,0,1,28,v=>driverSkin(fn(v),v,.003),.0043,night)
+  bead(liner,floorX(fn(1)),width(fn(1)),10,x=>deck(-1,fn(1),x,.001),.0042,night)
+  bead(f,0,1,22,v=>driverSkin(fn(v),v,-.118),.018,night)
+ }
+ panel(p,(u,v)=>driverSkin(mix(leading(v),trailing(v),u),v),46,22)
+ panel(liner,(u,v)=>driverSkin(mix(leading(v),trailing(v),u),v,-.076),33,13,carbon)
+ panel(liner,(u,v)=>driverSkin(mix(leading(0),trailing(0),u),0,-.077*v),25,2,night)
+ bead(liner,leading(0),trailing(0),28,z=>driverSkin(z,0,.002),.004,night)
+ bead(liner,.319,.557,13,z=>side(-1,z,edge(z)-.063,.007),.017,night,10)
+ bead(alloy,.329,.543,11,z=>side(-1,z,edge(z)-.061,.019),.009,steel,8)
+ f.box(-.819,.238,-.14,.194,.086,1.548,night)
+ metal.box(-.839,.286,-.086,.077,.018,1.34,0x8997a2)
+ f.tube(-.76,.26,.602,-.745,.827,.613,.055,night)
+}
+function shell(k,leaf){
  const m=k.get('body'),f=k.get('trim'),a=k.get('alloy'),zs=sections(),len=zs.length-1
  const station=u=>zs[Math.round(u*len)]
  for(const s of sides){
   // Proper wheel wells with an arched cut in the side skin. Fold the skin back
   // to a dark liner so the tread remains visible when the wheels steer.
-  panel(m,(u,v)=>{
+  if(s<0)makeAperture(k,leaf,zs)
+  else panel(m,(u,v)=>{
    const z=station(u)
    return side(s,z,mix(sill(z),edge(z),v))
   },len,18)
@@ -119,24 +155,24 @@ function shell(k){
   strip(m,u=>skirt(mix(a0,b0,u),.053,.193),u=>skirt(mix(a0,b0,u),.003,.235+.077*ease(.41,1,u)),28)
   strip(a,u=>skirt(mix(a0,b0,u),.071,.156),u=>skirt(mix(a0,b0,u),.072,.165),24,0x434856)
   // The bonnet and rear cap run to centreline. Leave a real aperture below the glazing.
-  for(const [l,r,n,open] of [[head,cowl,58,false],[cowl,hatch,81,true],[hatch,tail,36,false]]){
-   panel(m,(u,v)=>{
+  const upperPanels=s<0?[[cowl,leading(1),9,true],[leading(1),trailing(1),54,true],[trailing(1),hatch,28,true]]:[[cowl,hatch,81,true]]
+  for(const [l,r,n,open] of [[head,cowl,58,false],...upperPanels,[hatch,tail,36,false]]){
+   panel(s<0&&l===leading(1)?leaf.get('body'):m,(u,v)=>{
     const z=mix(l,r,u)
     return deck(s,z,mix(open?floorX(z):0,width(z),v))
    },n,open?7:26)
   }
   // Flushed shut lines and break in the shoulder under the mirror.
-  const near=v=>-.968+.111*(1-v)**2+.052*sin(PI*v)
-  const far=v=>.66+.096*(1-v)-.164*(1-v)**3
-  for(const fn of [near,far]){
-   const h=v=>{const z=fn(v);return side(s,z,mix(.271,edge(z),v),.003)}
-   bead(f,0,1,31,h,.0038,night)
-   bead(f,floorX(fn(1)),width(fn(1)),11,x=>deck(s,fn(1),x,.001),.0039,night)
+  if(s>0){
+   for(const fn of [leading,trailing]){
+    const h=v=>{const z=fn(v);return side(s,z,mix(.271,edge(z),v),.003)}
+    bead(f,0,1,31,h,.0038,night)
+    bead(f,floorX(fn(1)),width(fn(1)),11,x=>deck(s,fn(1),x,.001),.0039,night)
+   }
+   bead(f,leading(0),trailing(0),27,z=>side(s,z,.271,.002),.0035,night)
+   bead(f,.319,.557,11,z=>side(s,z,edge(z)-.063,.007),.016,night,10)
+   bead(a,.329,.543,9,z=>side(s,z,edge(z)-.061,.019),.009,steel,8)
   }
-  bead(f,near(0),far(0),27,z=>side(s,z,.271,.002),.0035,night)
-  const trim=(z,q)=>side(s,z,edge(z)-q,.007)
-  bead(f,.319,.557,11,z=>trim(z,.063),.016,night,10)
-  bead(a,.329,.543,9,z=>side(s,z,edge(z)-.061,.019),.009,steel,8)
   bead(f,-2.232,cowl,35,z=>deck(s,z,width(z)*(.62+.216*ease(-2.232,cowl,z)),.002),.0035,seal)
   bead(f,hatch,2.186,23,z=>deck(s,z,floorX(z)-.011,.001),.0036,seal)
   // Air extractor follows the wake of the front arch and the rocker kick.
@@ -149,8 +185,8 @@ function shell(k){
  f.box(0,.157,-.026,1.38,.067,4.399,night)
 }
 
-function cabin(k){
- const m=k.get('body'),f=k.get('trim'),g=k.get('clearCab'),a=k.get('alloy'),mirror=k.get('autoGlass')
+function cabin(k,leaf){
+ const m=k.get('body'),f=k.get('trim'),g=k.get('clearCab'),a=k.get('alloy')
  const hi=-.17,lo=.532
  function arc(mat,start,end,n,c){
   panel(mat,(u,v)=>roof(mix(start,end,u),v*2-1),n,24,c)
@@ -165,12 +201,13 @@ function cabin(k){
  for(let i=0;i<13;i++)bead(f,-1,1,21,t=>roof(.633+i*.069,t,.0011),.0016,0x564033,4)
  strip(k.get('brake'),u=>roof(.552,.67*u-.335,.0033),u=>roof(.582,.67*u-.335,.0023),16,0xf2060a)
  for(const s of sides){
+  const d=s<0?leaf:k,liner=d.get('trim'),alloy=d.get('alloy'),skin=d.get('body'),mirror=d.get('autoGlass')
   const glazing=(mat,start,end,n,amount,color)=>{
    panel(mat,(u,v)=>windowPt(s,mix(start,end,u),v,amount),n,9,color)
   }
   const b=.511,end=1.129
   glazing(m,cowl,-.997,11,0,white)
-  glazing(g,-.997,b,37,0,0x304059)
+  glazing(d.get('clearCab'),-.997,b,37,0,0x304059)
   glazing(f,b,b+.074,5,0,night)
   glazing(g,b+.074,end,22,0,0x223247)
   glazing(m,end,hatch,26,0,white)
@@ -187,18 +224,21 @@ function cabin(k){
    return p
   }
   panel(m,(u,v)=>frame(mix(cowl,hatch,u),v),85,8)
-  bead(f,-.985,1.11,59,z=>windowPt(s,z,.903,.003),.009,night)
-  bead(f,-.991,end,56,z=>windowPt(s,z,.036,.004),.016,night)
-  bead(a,-.989,end,55,z=>windowPt(s,z,.019,.014),.006,steel)
+  bead(liner,-.983,b,38,z=>windowPt(s,z,.903,.003),.009,night)
+  bead(f,b,1.11,17,z=>windowPt(s,z,.903,.003),.009,night)
+  bead(liner,-.991,b,36,z=>windowPt(s,z,.036,.004),.016,night)
+  bead(f,b,end,17,z=>windowPt(s,z,.036,.004),.016,night)
+  bead(alloy,-.989,b,34,z=>windowPt(s,z,.019,.014),.006,steel)
+  bead(a,b,end,19,z=>windowPt(s,z,.019,.014),.006,steel)
   for(const [from,to] of [[cowl,hi],[lo,hatch]]){
    bead(f,from,to,24,z=>roof(z,s*(1-.084*ease(0,.163,upper(z))),.001),.009,night)
   }
   const foot=windowPt(s,-.813,.065,.017)
-  f.tube(...foot,s*.974,1.035,-.705,.036,night,.022,9,true)
-  f.ellipsoid(s*1.021,1.051,-.699,.126,.059,.083,carbon,24,11,.21*s)
-  m.ellipsoid(s*1.022,1.071,-.716,.123,.051,.084,white,22,10,.21*s)
+  liner.tube(...foot,s*.974,1.035,-.705,.036,night,.022,9,true)
+  liner.ellipsoid(s*1.021,1.051,-.699,.126,.059,.083,carbon,24,11,.21*s)
+  skin.ellipsoid(s*1.022,1.071,-.716,.123,.051,.084,white,22,10,.21*s)
   mirror.ellipsoid(s*1.016,1.05,-.646,.107,.044,.016,0xb4bec7,18,8,.238*s)
-  a.ellipsoid(s*1.089,1.055,-.761,.047,.009,.043,silver,14,6,.179*s)
+  alloy.ellipsoid(s*1.089,1.055,-.761,.047,.009,.043,silver,14,6,.179*s)
   // Sculpted leather buckets and raised shoulder bolsters.
   const seat=0x28252b,stitch=0xbd8864,x=.393*s
   f.ellipsoid(x,.399,-.173,.269,.081,.281,seat,18,8)
@@ -210,9 +250,10 @@ function cabin(k){
    f.tube(x+sg*.219,.511,-.296,x+sg*.194,.523,.014,.005,stitch)
    f.tube(x+sg*.202,.489,-.039,x+sg*.163,.91,.088,.006,stitch)
   }
-  f.box(s*.761,.646,-.124,.127,.523,1.311,carbon)
-  a.box(s*.687,.796,-.297,.026,.017,.227,steel)
-  f.box(s*.692,.67,-.317,.089,.048,.431,seal)
+  liner.box(s*.761,.646,-.124,.127,.523,1.311,carbon)
+  alloy.box(s*.687,.796,-.297,.026,.017,.227,steel)
+  liner.box(s*.692,.67,-.317,.089,.048,.431,seal)
+  alloy.tube(s*.676,.656,-.129,s*.672,.667,-.458,.012,steel)
   f.box(s*.694,.845,.529,.061,.171,.038,carbon)
   f.tube(s*.694,.844,.53,s*.575,1.13,.483,.026,night,.019)
  }
@@ -397,10 +438,12 @@ export class Coupe{
   this.env=env
   const kit={...mats,clearCab:cabinGlass(mats.autoGlass,.488)}
   const k=new Kit(kit)
-  shell(k);cabin(k)
+  const frontDoor=new Kit(kit)
+  shell(k,frontDoor);cabin(k,frontDoor)
   for(const r of sides)closeEnds(k,r)
   headlamps(k);rearFascia(k)
   const root=this.root=finish(k)
+  this.driverDoor=driverHinge(root,frontDoor,-.927,-.977)
   this.foil=wing(kit,root)
   this.driver=new Human(mats.fiber,1996,true,true)
   this.driver.mesh.scale.setScalar(.895)

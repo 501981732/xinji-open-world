@@ -170,12 +170,13 @@ export class Controls{
   if(page==='result'&&cmd==='confirm'){game.open(null);return}
   if(page)return
   if(game.rides.locked)return
+  if(game.motion.access.active&&['camera','buddy','auto','boostMode','confirm','horn'].includes(cmd))game.motion.access.finish()
   if(cmd==='buddy')game.buddy.toggle()
   else if(cmd==='horn'&&game.buddy.available){game.buddy.recall();return}
   else if(cmd==='boostMode'&&game.buddy.available){game.buddy.toss();return}
   if(cmd==='camera')game.motion.camera.switch()
   if(cmd==='light'){game.motion.headlights=!game.motion.headlights;game.ui.toast('车灯已'+(game.motion.headlights?'打开':'关闭'))}
-  if(cmd==='car')game.motion.change(game.motion.p.mode==='car'?'walk':'car')
+  if(cmd==='car')game.motion.access.trigger()
   if(cmd==='fly'||cmd==='bike')game.motion.change(cmd)
   if(cmd==='reset')game.motion.rescue()
   if(cmd==='craft')game.craft.open()

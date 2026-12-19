@@ -1,4 +1,4 @@
-import {bead,cabinGlass,finish,panel,sit} from './coachwork.js'
+import {bead,cabinGlass,finish,panel,sit,driverHinge} from './coachwork.js'
 import * as T from 'three'
 import {PI,TAU,cos,sin,sqrt,abs,mix,min,max,clamp,ease} from './math.js'
 import {Kit,canvas,tex,white} from './mesh.js'
@@ -51,11 +51,11 @@ function skinSide(k,s,a,b){
 function passengerSide(k,s,rear,glassSmoked){
  const f=k.get('trim'),c=k.get('body'),m=k.get('alloy'),window=k.get('clearCab')
  const t0=rear?hinge:-1.047,t1=rear?edge:.026
- if(rear)skinSide(k,s,t0,t1)
+ if(rear||s<0)skinSide(k,s,t0,t1)
  for(const z of [t0,t1]){
   const start=arch(z)+.016
   bead(f,start,shoulder(z),17,y=>skin(s,z,y,.004),.00621,dark)
-  if(rear)panel(f,(u,v)=>skin(s,z,mix(start,shoulder(z),v),-u*.087),1,10,seal)
+  if(rear||s<0)panel(f,(u,v)=>skin(s,z,mix(start,shoulder(z),v),-u*.087),1,10,seal)
  }
  const roof=(u,v)=>{
   const low=mix(t0,t1,u),high=rear?mix(.059,.86,u):mix(-.467,.024,u)
@@ -81,6 +81,13 @@ function passengerSide(k,s,rear,glassSmoked){
   f.box(s*.816,.816,.4,.107,.022,.157,alloy)
   m.tube(s*.777,.712,.626,s*.777,.721,.394,.008,alloy)
   f.box(s*.846,.937,.584,.094,.061,.948,dark)
+ }else if(s<0){
+  panel(f,(u,v)=>{
+   const z=mix(t0+.002,t1-.002,u),y=mix(arch(z)+.016,shoulder(z)-.009,v)
+   return [s*(sideX(z,y)-.089),y,z]
+  },28,8,dark)
+  f.box(-.859,.934,-.476,.066,.053,.876,grey)
+  m.tube(-.777,.754,-.317,-.777,.762,-.679,.012,alloy)
  }
 }
 function roofline(k,s){
@@ -98,6 +105,10 @@ function roofline(k,s){
  f.tube(s*.891,1.013,1.128,s*.694,1.382,.884,.027,seal)
  panel(k.get('clearCab'),(u,v)=>[s*(.899-v*.142),mix(1.018,1.293,v),mix(1.114+u*.244,.946,v)],6,4,glass)
  m.tube(s*.893,1.013,1.12,s*.901,1.013,1.34,.009,alloy)
+ if(s>0)sideMirror(k,s)
+}
+function sideMirror(k,s){
+ const f=k.get('trim'),body=k.get('body'),m=k.get('alloy')
  // Folding mirror, repeater and reflector.
  f.tube(s*.87,.96,-.871,s*1.009,1.012,-.801,.048,dark,.036)
  body.ellipsoid(s*1.02,1.047,-.809,.115,.064,.089,white,20,8)
@@ -135,9 +146,15 @@ function mainPanels(k){
   if(s>0)for(let j=1;j<=8;j++)bead(f,.046,.954,14,u=>fn(u,.055+.095*j),.00127,0x77634e,3)
  }
  for(const s of sides){
-  skinSide(k,s,nose,hinge)
+  if(s>0)skinSide(k,s,nose,hinge)
+  else{
+   skinSide(k,s,nose,-1.047);skinSide(k,s,.026,hinge)
+   f.box(-.819,.201,-.51,.153,.115,1.101,dark)
+   f.box(-.846,.227,-.461,.096,.047,.887,bright)
+   f.box(-.801,.557,-1.04,.123,.65,.051,seal)
+  }
   skinSide(k,s,edge,tail)
-  passengerSide(k,s,false)
+  if(s>0)passengerSide(k,s,false)
   roofline(k,s)
   // Front and rear glass seals, hood shut lines and rear fender fins.
   bead(f,nose+.16,-1.188,21,z=>{
@@ -267,12 +284,13 @@ function bumpers(k){
  }
  f.box(0,.174,-.041,1.424,.067,4.496,0x191f24)
 }
-function fittings(k){
+function fittings(k,door){
  const f=k.get('trim'),a=k.get('alloy'),seat=0x313338,pipe=0x5c5959
  for(const s of sides){
-  f.box(s*.83,.609,-.486,.106,.619,1.024,dark)
-  f.box(s*.829,.759,-.439,.086,.087,.672,seat)
-  f.box(s*.793,.795,-.519,.011,.021,.135,alloy)
+  const liner=s<0?door.get('trim'):f
+  liner.box(s*.83,.609,-.486,.106,.619,1.024,dark)
+  liner.box(s*.812,.759,-.439,.086,.087,.672,seat)
+  liner.box(s*.763,.795,-.519,.011,.021,.135,alloy)
   for(const back of [true,false]){
    const x=s*.395,z=back?.866:-.094
    f.box(x,.347,z-.073,.539,.148,.48,seat)
@@ -323,8 +341,11 @@ export class Saloon{
   this.signal=mats.running.clone()
   const kit={...mats,clearCab,signal:this.signal}
   const k=new Kit(kit)
-  mainPanels(k);bumpers(k);fittings(k)
+  const frontDoor=new Kit(kit)
+  mainPanels(k);bumpers(k);fittings(k,frontDoor)
+  passengerSide(frontDoor,-1,false,false);sideMirror(frontDoor,-1)
   this.root.add(finish(k))
+  this.driverDoor=driverHinge(this.root,frontDoor,-.929,-1.043)
   this.doors=[]
   for(const s of sides){
    const dk=new Kit(kit)
@@ -341,7 +362,7 @@ export class Saloon{
   this.root.add(this.driver.mesh)
   this.close()
  }
- close(){this.door(1,0);this.hazard=false}
+ close(){this.driverDoor.rotation.y=0;this.door(1,0);this.hazard=false}
  door(side,t){
   for(const {s,pivot} of this.doors)pivot.rotation.y=s===side?t*s*1.233:0
  }

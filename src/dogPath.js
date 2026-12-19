@@ -30,7 +30,7 @@ export function straight(g,car,a,b,r=.235){
 
 // Local A* is used only when a direct line and recent footsteps both fail.
 // It has its own occupancy cache per search, as the player's car can move.
-export function walkRound(g,car,a,b){
+export function walkRound(g,car,a,b,r=.235){
  const extent=ceil((dist(a,b)+4.1)/step)
  const heap=new Heap(),open=new Map(),closed=new Set()
  const key=(x,z)=>x*8192+z
@@ -40,7 +40,7 @@ export function walkRound(g,car,a,b){
   const cur=heap.pop(),id=key(cur.i,cur.j)
   if(closed.has(id))continue
   closed.add(id)
-  if(dist2(cur,b)<.86&&straight(g,car,cur,b)){
+  if(dist2(cur,b)<.86&&straight(g,car,cur,b,r)){
    let q=cur
    const path=[b]
    while(q.parent){path.push(q);q=q.parent}
@@ -48,7 +48,7 @@ export function walkRound(g,car,a,b){
    let from=a
    for(let i=path.length-1;i>=0;){
     let n=i
-    while(n>0&&straight(g,car,from,path[n-1]))n--
+    while(n>0&&straight(g,car,from,path[n-1],r))n--
     out.push({x:path[n].x,z:path[n].z,y:path[n].y})
     from=path[n];i=n-1
    }
@@ -64,7 +64,7 @@ export function walkRound(g,car,a,b){
    if((open.get(id)??Infinity)<=cost+.001)continue
    const x=a.x+i*step,z=a.z+j*step
    const n={x,z,i,j,parent:cur,y:g.support(x,z,cur.y),cost,f:cost+dist({x,z},b)*1.065}
-   if(!straight(g,car,cur,n))continue
+   if(!straight(g,car,cur,n,r))continue
    open.set(id,cost)
    push(n)
   }

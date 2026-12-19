@@ -41,7 +41,7 @@ export class Traffic{
   this.commute=new Commuters(this)
   this.trains=[new Train(env,this.g,false),new Train(env,this.g,true),new Train(env,this.g,false,true),new Train(env,this.g,true,true)]
  }
- clear(){this.hub.x=1e8;for(const c of [...this.cars,...this.walkers])c.live=false}
+ clear(){this.parked=null;this.hub.x=1e8;for(const c of [...this.cars,...this.walkers])c.live=false}
  spawnCar(c,p,fresh){
   const rng=this.r,local=fresh&&c.id<15
   for(let k=0;k<36;k++){
@@ -59,7 +59,7 @@ export class Traffic{
    if(fresh&&k<14&&c.id<6&&front<d*.51)continue
    if(!fresh&&k<12&&(approach>0||front< -d*.74))continue
    if(k<12&&c.kind===3&&s.r.grade<2)continue
-   if(this.cars.some(q=>q.live&&dist2(q,pose)<158))continue
+   if(this.cars.some(q=>q.live&&dist2(q,pose)<158)||this.parked&&dist2(this.parked,pose)<61)continue
    if(this.g.solid(pose.x,pose.z,1.38))continue
    Object.assign(c,pose,{s,u,dir,h:s.h+(dir<0?PI:0),live:true,y:this.g.height(pose.x,pose.z)+.117+this.g.lift(s,u/s.len),speed:7+rng()*5,wait:0,free:0,coachWait:false,cross:null,changed:0,yielding:0,offset:0})
    return
@@ -136,6 +136,10 @@ export class Traffic{
   }
   for(const a of this.cars)if(a.live&&a!==c&&abs(a.y-c.y)<3.6)avoid(a,(c.gap+a.gap)*.5+2.8)
   if(abs(p.y-c.y)<3.6&&!p.transit)avoid(p,c.gap+2.46,true)
+  if(this.parked&&abs(this.parked.y-c.y)<2.69){
+   avoid(this.parked,c.gap+2.19,true)
+   if(obstacle)queued=true
+  }
   c.free-=dt
   c.wait=(target<1||obstacle)?c.wait+dt:0
   if(c.wait>(inJunction?2.6+c.id*.052:16.2)){
@@ -282,6 +286,7 @@ export class Traffic{
    for(const w of this.walkers)if(w!==n&&w.live&&dist2(n,w)<9)pass(w.x,w.z,.729)
    for(const c of this.cars)if(c.live&&dist2(c,n)<48)pass(c.x,c.z,1.89,true)
    if(this.pickup&&dist2(n,this.pickup.walk)<25)pass(this.pickup.walk.x,this.pickup.walk.z,1.16,true)
+   if(this.parked&&dist2(n,this.parked)<48)pass(this.parked.x,this.parked.z,2.19,true)
    if(p.mode!=='fly')pass(p.x,p.z,p.mode==='car'?2.209:p.mode==='bike'?1.46:.958,true)
    if(near<22){
     const a=wrap(n.h-atan2(p.x-n.x,n.z-p.z))
