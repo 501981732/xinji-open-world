@@ -478,5 +478,13 @@
     "playable": "ce6e09be40b827fad8d33948e97d7c0b81f23df0",
     "sha256": "1b5bd506bd5e7d6300fb01f791ceed4629d7ad394da57503ec60c315e33487d8",
     "bytes": 15640810
+  },
+  {
+    "version": 61,
+    "description": "重做主角建模、自然步态和皮贴画背包",
+    "source": "48b68f60b3b700809aeaaeaaf65524941ad44ec3",
+    "playable": "7bb65b92692cc5443247702edbfd358ea95ae48b",
+    "sha256": "f63b3cc26a00cefcb49a53ceaf9913e8bbb575b60b64cbb0cdb84382324eb3f5",
+    "bytes": 15674261
   }
 ]

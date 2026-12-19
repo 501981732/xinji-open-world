@@ -24,6 +24,7 @@ git diff --stat v55 v56
 
 | 版本 | 此次变更 | 单文件 | 源码 | SHA-256 前 12 位 |
 | ---: | --- | --- | --- | --- |
+| [v61](https://github.com/501981732/xinji-open-world/tree/v61) | 重做主角建模、自然步态和皮贴画背包 | [试玩](https://github.com/501981732/xinji-open-world/blob/7bb65b92692cc5443247702edbfd358ea95ae48b/index.html) | [`48b68f6`](https://github.com/501981732/xinji-open-world/tree/48b68f60b3b700809aeaaeaaf65524941ad44ec3) | `f63b3cc26a00` |
 | [v60](https://github.com/501981732/xinji-open-world/tree/v60) | 游戏内玩法指南、地点直达与影院提示 | [试玩](https://github.com/501981732/xinji-open-world/blob/ce6e09be40b827fad8d33948e97d7c0b81f23df0/index.html) | [`8be9459`](https://github.com/501981732/xinji-open-world/tree/8be945927de104177a44913933361c8efe0c72ed) | `1b5bd506bd5e` |
 | [v59](https://github.com/501981732/xinji-open-world/tree/v59) | 跨设备迁移旅程、相册和本机备份 | [试玩](https://github.com/501981732/xinji-open-world/blob/d5ef09a814a4704d88986081a7ba0d6c1779ef36/index.html) | [`2eeb7c2`](https://github.com/501981732/xinji-open-world/tree/2eeb7c297dc8a37ca79f9cc178a9aaa81e34b786) | `905fa516fcf7` |
 | [v58](https://github.com/501981732/xinji-open-world/tree/v58) | 苗家营百年梨园、四季游园与步道核对 | [试玩](https://github.com/501981732/xinji-open-world/blob/4f7a06e11cd2232768439dba91282309913cbdbb/index.html) | [`b84aa83`](https://github.com/501981732/xinji-open-world/tree/b84aa83d14ec8f053087001f3b08662ba43e2edd) | `e81a72ea0414` |
