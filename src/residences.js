@@ -2,6 +2,7 @@ import {PI,abs,sin,cos,round,floor,ceil,min,max,random,choice,clamp} from './mat
 import {canvas,tex,tint,blend,white} from './mesh.js'
 import {signUV} from './paint.js'
 import {bush,tree,bench} from './flora.js'
+import {fubeiYards,fubeiRoof,planted} from './fubeiYards.js'
 import {tradeFront} from './trade.js'
 import {inEast} from './citySlabs.js'
 import {inQing,qingCourt} from './qinghe.js'
@@ -147,7 +148,9 @@ const styles=[
  [0xe1ccb7,0x967365,0x80503d,0xefe3d3,0x664944,6],
  [0xe0ceb9,0xaa9080,0x795443,0xf1e3d1,0x635450,1],
  [0xe8d9bd,0xc4a281,0x91624c,0xf4dec1,0x805347,3],
- [0xe0d3bf,0xaba394,0x665446,0xf1e8d8,0x51545a,3]
+ [0xe0d3bf,0xaba394,0x665446,0xf1e8d8,0x51545a,3],
+ [0xd9c5ac,0xa97860,0x8d6050,0xf2dfcb,0x936655,1],
+ [0xe2d0bb,0xb8a390,0x947464,0xf7e6d5,0x827560,6]
 ]
 export function residence(k,g,b,level){
  const {x,z,w,d,h,ang,si,co,floors,step,scheme,seed,stores}=b
@@ -155,7 +158,7 @@ export function residence(k,g,b,level){
  const y=g.height(x,z),a=ang,m=k.get(level?'solid':'distant'),R=random(seed),rich=level===2
  const [wall,accent,base,ivory,cap,balcony]=styles[scheme]
  const blockRed=scheme===9&&floors>=18,band=scheme===10&&!stores
- const front=d*.5,edge=w*.5,roof=stores?0x8d8780:scheme===3?0x887468:0xb0ada6
+ const front=d*.5,edge=w*.5,roof=fubeiRoof(scheme,floors,stores,seed)
  const X=(u,v)=>x+co*u-si*v,Z=(u,v)=>z+si*u+co*v
  function box(u,l,v,du,dh,dv,c,t=c,bottom=false){
   m.box(X(u,v),y+l,Z(u,v),du,dh,dv,c,a,t,bottom)
@@ -240,6 +243,24 @@ export function residence(k,g,b,level){
   const shaft=floors>14?4.74:floors>7?3.45:2.29
   box(u,h+shaft*.5-.22,-front+1.89,core+.6,shaft,5.71,dark,light)
   box(u,h+shaft-.16,-front+1.89,core+1.34,.34,6.07,cap,ivory)
+  if((scheme===1||scheme===2||scheme===5)&&!stores&&floors>12){
+   const facing=scheme===2?ivory:base
+   const recess=scheme===2?.52:1.21
+   const blade=scheme===2?2.34:1.56
+   box(u,h+shaft-.047,-front+2.56,core+3.46,.43,8.05,dark,roof)
+   box(u,h+shaft+.141,-front+2.56,core+3.73,.21,8.29,cap,facing)
+   box(u,h+.42,front-.38,span,.921,.51,base,ivory)
+   for(const end of [-1,1]){
+    const px=u+end*(span*.5-1.24)
+    box(px,h+1.02,front*.33,blade,2.36,front+.81,facing,ivory)
+    box(px,h+2.29,front*.33,blade+.25,.37,front+1.24,dark,roof)
+    box(px,body*.5,front-.427,1.37,body,recess,dark,ivory)
+   }
+   for(const level of [step*2+.63,h-step*2.27]){
+    box(u,level,front+.62,span,.351,.71,base,ivory)
+    box(u,level+.263,front+.724,span,.113,.98,accent,facing)
+   }
+  }
   if(scheme>=9&&scheme<14&&floors>=16){
    const color=blockRed?0x9e5042:band?0x774646:base
    box(u,h+.22,-front-.1,span+.08,1.263,.84,color,accent)
@@ -362,14 +383,18 @@ const beds=[
  [1199,-2463,62,25],[1330,-2461,59,28],[1260,-2435,30,30],
  [1189,-2537,58,46],[1262,-2535,47,45],[1336,-2534,56,48],
  [1194,-2632,62,42],[1261,-2637,39,48],[1338,-2626,54,46],
- [958,-1854,109,19],[926,-1803,38,13],[979,-1803,40,13],
- [929,-1754,41,18],[986,-1754,46,18],[980,-1703,19,13],
- [865,-1861,52,11],[864,-1811,56,16],[862,-1757,43,17],
- [1070,-1836,55,22],[1070,-1763,50,19],[1068,-1711,43,9],
- [1192,-1823,73,47],[1263,-1826,49,37],[1340,-1822,62,47],
- [1184,-1746,48,10],[1261,-1745,50,10],[1342,-1744,56,10],
- [1177,-1704,41,9],[1255,-1703,45,9],[1345,-1702,51,9],
- [1190,-1583,63,31],[1273,-1584,60,33],[1374,-1586,47,19],
+ [724,-1867,43,21],[725,-1811,47,13],[726,-1771,48,12],[727,-1733,47,12],
+ [741,-1620.6,62,7],[739,-1588,62,8],[739,-1556,68,9],[739,-1522,63,9],[738,-1490,62,7],
+ [868,-1616,41,8],[950,-1612,45,12],[1051,-1615,61,11],[1041,-1581,65,8],
+ [860,-1535,38,10],[931,-1860,31,46],[979,-1856,54,29],[1018,-1853,16,33],
+ [931,-1806,38,9],[988,-1806,47,10],[942,-1765,40,19],[992,-1765,40,17],
+ [944,-1716,38,19],[995,-1713,34,26],
+ [876,-1865,44,12],[876,-1808,42,16],[870,-1759,38,16],[867,-1713,35,10],
+ [1075,-1835,44,22],[1078,-1767,39,19],[1076,-1712,36,11],
+ [1188,-1828,58,46],[1261,-1841,53,24],[1260,-1797,47,14],[1340,-1824,62,43],
+ [1184,-1746,46,14],[1260,-1745,48,14],[1341,-1744,53,14],
+ [1185,-1704,37,6],[1253,-1704,44,6],[1343,-1703,45,6],
+ [1190,-1596,61,30],[1273,-1596,60,33],[1374,-1598,47,17],
  [1196,-1523,46,12],[1282,-1522,54,12],[1373,-1521,49,12],
  [1197,-2329,67,23],[1312,-2327,82,24],[1267,-2269,17,56],
  [1195,-2259,71,17],[1321,-2255,72,17],[1186,-2202,51,12],[1323,-2202,78,12],
@@ -397,31 +422,39 @@ const paths=[
  [1232,-2581,4.8,180],[1298,-2580,4.78,182],[1374,-2553,4.8,274],
  [1267,-2444,212,3.9],[1255,-2564,222,4.35],[1256,-2660,223,4],
  [1417,-2575,21.5,175],
- [824,-1783,5,216],[902,-1782,5.4,193],[1033,-1783,5.4,218],
- [952,-1852,238,4.02],[952,-1804,240,3.9],[953,-1756,249,4.2],[959,-1705,238,3.9],
- [1149,-1788,5.6,194],[1228,-1798,4.7,201],[1306,-1797,4.7,211],[1386,-1784,5.2,188],
- [1266,-1880,231,4.7],[1279,-1810,274,5.1],[1269,-1745,242,4.2],[1265,-1703,235,4.5],
+ [775,-1783,4,201],[723,-1879,64,4.1],[721,-1819,63,4.2],
+ [786,-1556,3.57,179],[883,-1612,3.7,13],[999,-1595,5,86],[981,-1616,103,3.5],
+ [831,-1783,5.37,222],[908.1,-1782,4.24,196],[1040,-1782,5,217],
+ [953,-1845,244,4.02],[955,-1798,244,4.15],[953,-1751,249,4.2],[953,-1703,245,3.98],
+ [972,-1693,6.8,49],[966,-1717,102,3.05],
+ [1146,-1788,5.1,195],[1222.4,-1793,4.1,185],[1299,-1784,4.8,198],[1380,-1783,6.4,194],
+ [1263,-1883,234,4.7],[1275,-1812,259,5.2],[1263,-1734,233,3.5],[1267,-1676,238,4.3],
+ [1260,-1889,5,13],[1260,-1794,4.7,23],[1391,-1802,25,5.3],
  [1277,-1575,269,4.2],[1231,-1588,4,61],[1328,-1557,4.8,136],
  [1266,-2253,238,4.1],[1268,-2202,235,4.5],[1269,-2239,4.4,139],
- [885,-1993,4.4,85],[1032,-2037,4.2,157],[947,-1990,163,4.4],[976,-2068,157,3.8],
- [1418,-1790,15.4,235],[1416,-1542,14.5,24],[1417,-2256,18.8,176],
+ [903,-2028,4.3,142],[1031,-2038,5.3,179],[983,-1989,199,4.4],[981,-2077,171,4.4],
+ [970,-2035,4.61,99],[1066,-2013.5,88,4.76],
+ [1418,-1790,12.2,235],[1416,-1542,14.5,24],[1417,-2256,18.8,176],
  [1106,-1794,21,12],[972,-1680,24,22],[1262,-1901,30,28]
 ]
 function withinCell(x,z,i,j){return floor(x/256)===i&&floor(z/256)===j}
 export function courtyard(k,g,tx,tz,rich){
  if(tx<0||tx>=4&&tx<=8&&tz>=-3&&tz<=4)return qingCourt(k,g,tx,tz,rich,plane)
- if((tx<3||tx>7||tz< -11||tz> -6)&&(tx<13||tx>14||tz<1||tz>3))return
+ if((tx<2||tx>7||tz< -11||tz> -6)&&(tx<13||tx>14||tz<1||tz>3))return
+ if(tz<=-6&&tz>=-10)fubeiYards(k,g,tx,tz,rich,plane)
  for(const [x,z,w,d] of paths)if(withinCell(x,z,tx,tz)){
-  plane(k.get('paving'),g,x,z,w,d,.054,0xd0cbc2,.012)
+  plane(k.get('paving'),g,x,z,w,d,.077,0xcdd3d6,.012)
  }
  for(const [x,z,w,d] of beds){
   if(!withinCell(x,z,tx,tz))continue
   const r=random(x-z*822)
-  plane(k.get('park'),g,x,z,w,d,.039,choice([0x9aa95c,0x91ae5e,0xa4b665,0x92b95e],r),.012)
+  const local=x>680&&x<1420&&z>-2330&&z< -1468
+  if(local&&w>15&&d>6)plane(k.get('paving'),g,x,z,w+.53,d+.54,.047,0xaaa49a,.012)
+  plane(k.get('park'),g,x,z,w,d,local?.057:.039,choice([0x9aa95c,0x91ae5e,0xa4b665,0x92b95e],r),.012)
   const count=min(24,max(5,round(w*d/103)))
   for(let i=0;i<count;i++){
    const u=x+(r()-.5)*(w-4),v=z+(r()-.5)*(d-2),y=g.height(u,v)
-   if(g.solid(u,v,2.13)||g.nearRoad(u,v,2.31))continue
+   if(planted(u,v)||g.solid(u,v,2.13)||g.nearRoad(u,v,2.31))continue
    if(paths.some(([P,Q,W,D])=>Math.abs(u-P)<W*.5+.9&&Math.abs(v-Q)<D*.5+.9))continue
    tree(k,u,y,v,3.9+r()*5.7,r()<.3?1:0,rich&&i%3===1)
    if(rich&&i%2===0)bush(k,u+1.2,y,v,2.7+r()*1.6,1.24)
@@ -438,5 +471,5 @@ export function courtyard(k,g,tx,tz,rich){
   }
  }
 }
-export const privateGarden=(x,z)=>inQing(x,z)||inEast(x,z)||inRevision(x,z)&&x>=829&&x<=1414&&(z> -2351||z< -2384)
+export const privateGarden=(x,z)=>inQing(x,z)||inEast(x,z)||inRevision(x,z)&&x>=690&&x<=1414&&(z> -2351||z< -2384)
 

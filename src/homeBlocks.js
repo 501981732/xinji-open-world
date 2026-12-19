@@ -1,3 +1,4 @@
+import {fubeiBlocks,fubeiInfill} from './fubei.js'
 import {eastBlocks,inEast} from './citySlabs.js'
 import {qingBlocks,inQing} from './qinghe.js'
 import {PI,hash,rect,abs} from './math.js'
@@ -27,54 +28,7 @@ function southRows(){
 export const blocks=[
  ...qingBlocks,
  [13,southRows()],
- // Wenchang east, between Yong'an and Fubei. Taller ends and open centre.
- [1,[
-  [870,-1886,58,17,28],[1071,-1867,55,17.8,28],
-  [868,-1837,51,15.5,17],[1072,-1798,51,16,26],
-  [867,-1783,48,17,18],[1073,-1733,49,17,18],
-  [862,-1729,36,15,11],[1073,-1685,46,14.7,7],
-  [951,-1881,80,13,7],[954,-1825,88,14,7],
-  [955,-1783,90,13.3,7],[961,-1726,92,14.5,7],
-  [929,-1688.3,42,13.6,11],[870,-1689,36,13,7],
-  [882,-1909,104,9,2,1,south+PI],[1015,-1907.4,136,9.1,2,1,south+PI],
-  [1105.8,-1858,80,10.2,2,1,east],[1104.4,-1734,97,11,2,1,east],
-  [890,-1673.94,131,8.1,2,1],[1047,-1672.25,111,8.2,2,1]
- ]],
- // Gongyuan Shoufu. The brightest horizontal bands are about 100 m apart.
- [2,[
-  [1188,-1865,62,17.7,27],[1266,-1864,57,17.7,27],[1346,-1863,66,17.7,26],
-  [1184,-1769,64,16.6,26],[1262,-1768,58,15.9,11],[1343,-1767,65,16.6,26],
-  [1181,-1722,55,14.8,11],[1262,-1721,58,14.8,11],[1341,-1720,62,14.8,11],
-  [1186,-1683,63,13,7],[1264,-1682,59,13,7],[1337,-1681,56,13,7],
-  [1190,-1899,80,11.9,2,1,south+PI],[1341.29,-1897,91.58,11.9,2,1,south+PI],
-  [1403.9,-1844.42,41.84,17,3,1,east],[1402.4,-1733,114,17,3,1,east]
- ]],
- // Feicui Yuan on the south side, opposite the blossom walk.
- [3,[
-  [1193,-1624,68,15.2,11],[1270,-1623,66,15.2,11],
-  [1373,-1616,84,18,24],[1383,-1556,69,16,18],
-  [1223,-1544,114,17.5,18],[1302,-1543,33,16,18],
-  [1198,-1502,79,14,11],[1284,-1501,70,14,11],[1390,-1500,67,14,11]
- ]],
- // Zhuoxi Gongguan, north of Min'an. Mixed slab heights.
- [4,[
-  [1198,-2287,82,17,27],[1320,-2285.5,87,17,26],
-  [1192,-2227,59,16,18],[1327,-2225,65,16,18],
-  [1186,-2177,66,16,11],[1243,-2176.3,36,16,11],[1332,-2175,72,16,11],
-  [1198,-2160.1,109,10.4,2,1],[1326,-2158.6,103,10.4,2,1],
-  [1398,-2294,72,16,3,1,east],[1396.6,-2194,54,16,3,1,east]
- ]],
- // West of the mall. Avoid extending a landmark name to adjacent blocks.
- [5,[
-  [871,-2027,44,15.2,16],[872,-1969,52,15.9,18],[931,-1968,47,16,18],
-  [989,-1967,43,16,18],[1068,-1966,61,16.8,26],
-  [1079,-2032,49,16.8,26],[1080,-2098,49,16.8,26],
-  [934,-2054,56,14.1,7],[996,-2053,43,14.1,7],
-  [935,-2011,56,14.1,7],[993,-2010,42,14.1,7],
-  [886,-2094,66,15.1,11],[978,-2093,60,15.1,11],
-  [939,-2120,167,14,3,1,south+PI],
-  [1111,-2075,104,10.6,2,1,east],[1109.7,-1974,60,10.6,2,1,east]
- ]],
+ ...fubeiBlocks,
  // Baihe east. Shadow lengths from multiple Sentinel-2 passes place
  // taller paired slabs around shorter central rows. Roof heights are
  // constrained by the published neighbourhood range, not floor plans.
@@ -151,7 +105,7 @@ export const blocks=[
  ...eastBlocks
 ]
 export function inRevision(x,z){
- if(inEast(x,z))return true
+ if(inEast(x,z)||fubeiInfill(x,z))return true
  if(x<0)return inQing(x,z)
  // Two old GBA sheds at the end of the Shulu road project intersect
  // the realigned carriageways. Clear them together with the old rows.

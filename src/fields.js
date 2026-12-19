@@ -214,7 +214,7 @@ function hay(g,m,tx,tz,fine){
   const wc=g.surface(x,z),strength=g.greenness(x,z,false)
   const land=wc===40,meadow=wc===30||wc===10&&strength>=4
   if(x>1494&&x<1634&&z> -2710&&z< -2379)continue
-  if(!land&&!meadow||strength===0||meadow&&r()<.53)continue
+  if(!land&&!meadow||strength===0||meadow&&r()<.53||privateGarden(x,z))continue
   const tintId=floor((x*u+z*v)/32.2),stripId=floor((z*u-x*v)/208)
   const shade=rnd(tintId,stripId)
   const ripe=land&&strength<5

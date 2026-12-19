@@ -20,6 +20,7 @@ const trunk=(x,side,i)=>[x+dx*.5+sin(i*724+side)*.134,streetZ(x+dx*.5)+side*6.28
 const gates=[
  ...qingGates,...eastGates,
  [1250.4,-2402.56,axis,72,0x413c37,0xd3cbc0,1.21],
+ [1110.5,-2013.5,axis-PI*.5,116,0x57443b,0xdfc9ab,.891],
  [971.4,-1675.6,axis,50,0x645041,0xddd0b5,1.04],
  [1403.6,-1801.9,axis-PI*.5,51,0x4b3d34,0xe4d2ac,1.24],
  [1260,-1899.9,axis+PI,51,0x46403a,0xdcccac,1.32],

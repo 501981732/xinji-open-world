@@ -278,6 +278,7 @@ function free(g,s,x,z,d){
  return true
 }
 function special(x,z){
+ if(x>1105&&x<1134&&abs(z+2013.5)<11)return true
  if(x>1418&&x<1553&&abs(z+473)<13)return true
  if(z> -874&&z<477&&x> -1230&&x<1780&&eastGates.some(([u,v,a])=>abs(u-x)<(abs(cos(a))>.5?15:36)&&abs(v-z)<(abs(cos(a))>.5?39:14)))return true
  if(x< -358&&x> -1260&&z< -1340&&z> -2490&&qingGates.some(([u,v])=>abs(u-x)<13.3&&abs(v-z)<37.2))return true
