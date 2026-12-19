@@ -1,5 +1,6 @@
 // Human-readable place checks. Keep URLs separate from search strings and
 // from geometry. Nothing in this module is fetched while the game runs.
+import {pearHistory,pearRoute,pearStory} from './orchardSite.js'
 import {mallPhoto} from './mallSite.js'
 import {xyRef,xyAddr,xyPhoto} from './xinyuSite.js'
 const register=['辛集发布名单','https://www.thepaper.cn/newsDetail_forward_5057385']
@@ -21,6 +22,7 @@ const addressAo=['澳森诚园评估台账','https://zjj.sjz.gov.cn/attachments/
 const localAo=['住宅区方位','https://www.xinjifangchan.com/house/view?id=795072']
 const xingfu=['从农贸街到农化街','京州幸福城与澳森诚园都在农贸街南侧。幸福城在西，诚园在东。农化街和化工路北段的名称是把公开地图上的路名与开放路网对应后的推定。',addressXf,localAo,publicMap('京州幸福城')]
 const refs={
+ orchard:['六前路北，苗家营村南','活动资料指向六前线向东约五公里的路北。参考前营乡苗家营村、桃园村的相对位置与多季 Sentinel-2 植被变化，只选了一段林带模拟游园。十米像元无法确定树种、园界、入口或古树位置。木门、彩色步道和树姿参考当地照片。',['赏花路线',pearRoute],['央广网 · 古梨树',pearHistory],['辛集发布 · 春景',pearStory]],
  'area-172':['农贸街南的京州幸福城','地块与院路参考开放地图。对照十期卫星影像估计楼群高低。浅黄墙面、深红基座和三开间灰色门楼参考实景。门楼暂放东侧院路，位置与朝向待核。',addressXf,photoXf,publicMap('京州幸福城')],
  'area-chengyuan':['京州幸福城往东','公开登记地址在教育路西、农贸街南。地方房产信息把它记在京州幸福城东边。地块与楼层为估算，卫星影像不能确认的部分保留空地。',addressAo,localAo,publicMap('澳森诚园')],
  'road-农化街':xingfu,'road-化工路':xingfu,

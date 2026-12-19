@@ -1,3 +1,4 @@
+import {groveCenter,groveZone,trailLines,groveRows,gatePoles} from './orchardSite.js'
 import {MALL} from './mallSite.js'
 import {inMall,arcadePoint,mallLanding,belts,plaza,cinemaFurniture} from './mallWalk.js'
 import {earthLookAt} from './coordinates.js'
@@ -340,6 +341,31 @@ export class Atlas{
   }
   for(const pond of g.ponds||[])if(visible(pond)){ct.fillStyle='#2a6176';ct.beginPath();path2(ct,pond.p);ct.fill()}
   ct.globalAlpha=1
+  if(k>.112&&abs(x-groveCenter.x)<dx+87&&abs(z-groveCenter.z)<dz+163){
+   ct.save()
+   if(!showSat){
+    ct.fillStyle='#304e41';ct.beginPath();path2(ct,groveZone);ct.fill()
+    if(k>.58){
+     ct.beginPath()
+     for(const t of groveRows){
+      const r=2.3*t.size
+      ct.moveTo(t.x+r,t.z);ct.arc(t.x,t.z,r,0,TAU)
+     }
+     ct.fillStyle=game.env.spring?'#c999936c':'#598362b0';ct.fill()
+    }
+   }
+   const dashed=this.review&&!mini
+   if(dashed)ct.setLineDash([5/k,3/k])
+   ct.strokeStyle=dashed?'#ff956e':'#d3bb8d'
+   for(const [j,line] of trailLines.entries()){
+    ct.lineWidth=max((j?1.24:1.71)/k,j?1.5:2.31)
+    ct.beginPath();path2(ct,line);ct.stroke()
+   }
+   if(k>.4)for(const {x,z} of gatePoles){
+    ct.fillStyle='#f3e4be';ct.beginPath();ct.arc(x,z,1.46/k,0,TAU);ct.fill()
+   }
+   ct.restore()
+  }
   if(k>.167)for(const q of g.footbridges||[]){
    if(Math.abs(q.x-x)>dx+80||Math.abs(q.z-z)>dz+80)continue
    ct.beginPath();path2(ct,q.p)
@@ -514,17 +540,20 @@ export class Atlas{
   }
   this.labelHits=[]
   const hits=this.labelHits
+  const frame=this.map.getBoundingClientRect(),tools=document.getElementById('mapTools').getBoundingClientRect()
   const stamp=(q,priority=0)=>{
    const [a,b]=pos(pinOf(q))
    if(a<0||a>w||b<-4||b>h+4)return
    const town=q.kind===1,poi=q.kind===4,road=q.kind===5,area=q.kind===7
    const font=priority?15:q.kind===8?12.5:town||poi?13.5:road?10:11.5
    ct.font=(priority?800:poi||town?670:500)+' '+font+'px '+fonts;ct.textAlign='left';ct.textBaseline='middle'
-   const text=q.mapLabel||q.name,tw=ct.measureText(text).width
+   const right=b<tools.bottom-frame.top+font&&b>tools.top-frame.top-font?min(w-6,tools.left-frame.left-7):w-6
+   const text=q.mapLabel||q.name,tw=min(max(48,right-8),ct.measureText(text).width)
    const gap=priority?13:7
    const preferWest=['mall','yiji','football','peace'].includes(q.id)
-   const west=(a+gap+tw>w-6||preferWest&&a>gap+tw+3)
-   const desired=west?a-gap-tw:a+gap,bx=clamp(desired,6,max(6,w-6-tw))
+   const west=(a+gap+tw>right||preferWest&&a>gap+tw+3)
+   const desired=west?a-gap-tw:a+gap
+   const bx=clamp(desired<6&&a+gap+tw>right?a-tw*.5:desired,6,max(6,right-tw))
    const tagY=abs(bx-desired)>1?b+(b>34?-22:24):b
    const hit={left:min(bx,a-4),top:min(b-4,tagY-font*.78),right:max(a+5,bx+tw+2),bottom:max(b+4,tagY+font*.78),item:q}
    const collide=hits.some(h=>!(k>.06&&(q.id==='mall'&&h.item.id==='leather'||q.id==='leather'&&h.item.id==='mall'))&&hit.left<h.right+6&&hit.right>h.left-6&&hit.bottom>h.top-4&&hit.top<h.bottom+4)
@@ -534,9 +563,9 @@ export class Atlas{
    }
    hits.push(hit)
    const active=priority===2
-   ct.strokeStyle='#112027';ct.lineWidth=3.6;ct.strokeText(text,bx,tagY+.4)
+   ct.strokeStyle='#112027';ct.lineWidth=3.6;ct.strokeText(text,bx,tagY+.4,tw)
    ct.fillStyle=active?mapYellow:priority?'#ffbedd':q.kind===8?'#a9fada':poi?'#ffe5a8':town?'#f3f6ea':area?'#a3dbc9':road?'#b1c7cf':'#d2dbd5'
-   ct.fillText(text,bx,tagY+.4)
+   ct.fillText(text,bx,tagY+.4,tw)
    if(!road||priority)pin(ct,a,b,active?mapYellow:priority?'#ffc1d3':q.kind===8?'#80ffce':poi&&game.profile.visited[q.id]?'#62dfb9':poi?'#edc276':area?'#84cfb3':'#e1e8d8',priority?6.2:town||poi?4.6:2.75,!!priority)
   }
   if(goal?.anchor&&k>.077){

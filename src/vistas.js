@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {GROVE,pearStory} from './orchardSite.js'
 import {MALL,mallPhoto} from './mallSite.js'
 import {XY,xyPhoto} from './xinyuSite.js'
 import {byId,pinOf} from './places.js'
@@ -21,6 +22,8 @@ export const VISTAS=[
   ref:[1401,-1886,-1.5617963267948967],from:[76,38,101],to:[-30.61,23.96,0],hour:19.86,season:0,fov:38,size:122},
  {id:'magnolia',title:'古城大街夜色',line:'白玉兰酒店面向交叉口',credit:'酒店外观',url:'https://hk.trip.com/hotels/xinji-hotel-detail-112101754/magnotel/',
   ref:[1395,-2400,0.01],from:[24,2.71,24],to:[0,10,0],hour:17.69,season:3,fov:53,size:84},
+ {id:'orchard',title:'梨花深处',line:'苗家营村南 · 林间步道估建',credit:'辛集发布',url:pearStory,
+  ref:[GROVE.x,GROVE.z,GROVE.a],from:[-.93,1.55,-5.21],to:[2.63,2.64,-19.4],hour:9.43,season:1,fov:54,size:70},
  {id:'sakura',title:'府北街花期',line:'沿北侧人行道向东看',credit:'河北广播电视台',url:'https://www.hebtv.com/0/0rmhlm/qy/zhb/jzzcgq/11829630.shtml',
   ref:[1172,-1658,0.01213],from:[0,1.75,-8],to:[34,4,-8],hour:9.6,season:1,fov:53,size:78},
  {id:'area-baying',title:'东巴营村小游园',line:'沿村路向东望，位置与桥亭为推定',credit:'辛集发布',url:'https://www.thepaper.cn/newsDetail_forward_19897105',

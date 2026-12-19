@@ -13,6 +13,7 @@ import {unpack} from './unpack.js'
 import {installInfill} from './outlineFill.js'
 import {outlineReader} from './outlines.js'
 import {jingColliders} from './nongmao.js'
+import {groveCollisions} from './orchardSite.js'
 import {fixedGardens} from './blossom.js'
 import {settlements} from './registry.js'
 import {isOldStationBox} from './coachSite.js'
@@ -102,7 +103,7 @@ export class Geography{
   this.fillCount=installInfill(this,fill,roof)
   if(roof&&fill&&roof.length!==this.originalCount+this.fillTotal)throw Error('屋面与建筑底图版本不一致')
   this.homeCount=addHomes(this);this.count+=this.homeCount
-  fixedGardens(this);jingColliders(this);shopColliders(this);xyColliders(this);mallColliders(this)
+  fixedGardens(this);groveCollisions(this);jingColliders(this);shopColliders(this);xyColliders(this);mallColliders(this)
   installMarkers(this,urban)
   this.ruralStats=classifyHamlets(this,urban)
   planLife(this)

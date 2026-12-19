@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import {marketOutline} from '../src/groundTruth.js'
 import {mallPoint,mallPlans,towerSites} from '../src/mallSite.js'
 import {hallPoint} from '../src/concourse.js'
+import {trailLines,groveWalk} from '../src/orchardSite.js'
 import {bayPool,bayCrossing} from '../src/pondSite.js'
 import {stationsOf,busRoute,transfer} from '../src/service503.js'
 import {parkMarkers} from '../src/parkSport.js'
@@ -101,6 +102,11 @@ for(const [u,v,w,d,h] of towerSites){
 for(const [name,p] of [['万达东门',mallPoint(0,1.124)],['万达南门',mallPoint(-55.293,-148)],['国际皮革城西侧中庭入口',hallPoint(0,.996)]]){
  point(28,p,name+' · 游戏入口估位',pairSource,modelNote,{inferred:true})
 }
+const orchardRef=location(byId.orchard)
+const orchardNote='游戏参照物，未核实园界、入口或园内道路。不可用于现实导航。'
+point(3,byId.orchard,'苗家营百年梨园 · 车辆抵达点（模拟）',orchardRef,orchardNote,{game_id:'orchard-road'})
+point(3,groveWalk,'苗家营百年梨园 · 游园起点（模拟）',orchardRef,orchardNote,{game_id:'orchard-walk'})
+for(const [i,line] of trailLines.entries())add(12,{type:'LineString',coordinates:pairsToWorld(line)},'苗家营百年梨园 · '+['主园路','西步道','东步道'][i]+'（模拟）',orchardRef,orchardNote)
 const pB=pairsToWorld(bayPool).reverse()
 add(12,{type:'Polygon',coordinates:[[...pB,pB[0]]]},'东巴营村小游园 · 池岸估位',bayRef,'游戏场景的上岸线。范围、尺度与实景可能有差异。')
 add(12,{type:'LineString',coordinates:pairsToWorld(bayCrossing)},'东巴营村小游园 · 石桥估位',bayRef,'位置、水位及桥亭尺寸未实测。')

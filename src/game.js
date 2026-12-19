@@ -85,6 +85,7 @@ export class Game{
    return {name:'辛集国际皮革城',sub,poi:byId.leather,town:'辛集镇'}
   }
   const {poi,district,road,nearby}=siteAt(this.geo,p)
+  if(poi?.id==='orchard')return {name:poi.name,sub:poi.subtitle,poi,town:'前营乡'}
   const loc=this.geo.locality(p)
   if(road)loc.name=road
   if(nearby)return {name:loc.name,sub:nearby.name+'附近',town:loc.town}

@@ -1,3 +1,5 @@
+import {GROVE,groveClear,pearDeck} from './orchardSite.js'
+import {orchard} from './orchard.js'
 import {MALL,mallLocal} from './mallSite.js'
 import {XY,xyDeck} from './xinyuSite.js'
 import {xinyulou} from './xinyu.js'
@@ -187,6 +189,7 @@ export class Landmarks{
   this.add('清利寺',QL.x,QL.z,QL.a,temple,1490)
   this.add('辛中公园',XZ.x,XZ.z,XZ.a,xinzhongPark,1260)
   this.add('河北辛集中学',1490.2,3651.8,half-.001,school,1000)
+  this.add('苗家营百年梨园',GROVE.x,GROVE.z,GROVE.a,orchard,1055)
   this.add('信誉楼商厦',XY.x,XY.z,XY.a,xinyulou,1210)
   this.add('北国商城',STORE.x,STORE.z,STORE.a,departmentStore,1340)
   this.add('商场街',oldStreet.x,oldStreet.z,0,oldTown,800)
@@ -197,6 +200,7 @@ export class Landmarks{
   const v=this.g.snap({x:17536,z:-12464},false,true)
   if(v)this.add('农民画长廊',v.x+v.s.rx*8,v.z+v.s.rz*8,v.s.h-half,village,1040)
   this.g.noDecor=(x,z)=>{
+   if(groveClear(x,z))return true
    if(x>9.9&&x<73&&z>1733&&z<1819)return true
    if(x> -137&&x< -50&&z>221&&z<315)return true
    if(x>12&&x<400&&z>2171&&z<2275)return true
@@ -214,6 +218,7 @@ export class Landmarks{
   }
   this.g.noWater=(x,z)=>abs(x+1006)<245&&abs(z+1104)<245||abs(x-4670)<455&&abs(z+1563)<255
   this.g.deck=(x,z)=>{
+   if(x>9318&&x<9444&&z> -2042&&z< -1774)return pearDeck(x,z)
    if(x>1157&&x<1430&&z> -2139&&z< -1948){
     const {u,v}=mallLocal(x,z)
     if((u> -65.6&&u<100.4&&v<44.28&&v> -221.7))return this.g.height(MALL.x,MALL.z)-this.g.height(x,z)+.107
@@ -246,7 +251,7 @@ export class Landmarks{
   }
  }
  add(name,x,z,a,make,range){
-  const [w,d]=({'东巴营村小游园':[41,19],'清利寺':[30,116],'赵望云艺术馆':[59,101],'辛集市第一中学':[18,12],'辛集滑冰馆':[36,54],'和平公园':[50,52],'清河湾公园':[227,104],'河北辛集中学':[84,60],'河北一集市场':[137,28],'金鹿公园':[116,94],'辛集国际皮革城':[122,203],'皮都国际酒店':[62,40],'辛集中心智选假日酒店':[42,32],'白玉兰酒店':[54,49],'辛集万达广场':[52,76],'润泽湖公园':[243,245],'锦绣湿地':[413,286],'市府广场':[125,76],'辛集市政府':[115,112],'辛集站':[103,109],'辛集南站':[148,219],'澳森全民健身中心':[246,187],'浣溪园':[99,117]})[name]||[18,18]
+  const [w,d]=({'苗家营百年梨园':[0,0],'东巴营村小游园':[41,19],'清利寺':[30,116],'赵望云艺术馆':[59,101],'辛集市第一中学':[18,12],'辛集滑冰馆':[36,54],'和平公园':[50,52],'清河湾公园':[227,104],'河北辛集中学':[84,60],'河北一集市场':[137,28],'金鹿公园':[116,94],'辛集国际皮革城':[122,203],'皮都国际酒店':[62,40],'辛集中心智选假日酒店':[42,32],'白玉兰酒店':[54,49],'辛集万达广场':[52,76],'润泽湖公园':[243,245],'锦绣湿地':[413,286],'市府广场':[125,76],'辛集市政府':[115,112],'辛集站':[103,109],'辛集南站':[148,219],'澳森全民健身中心':[246,187],'浣溪园':[99,117]})[name]||[18,18]
   this.items.push({name,x,z,a,make,range,w,d})
  }
  collide(b){if(!this.known)this.g.addCollider(b)}

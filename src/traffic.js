@@ -6,6 +6,7 @@ import * as T from 'three'
 import {random,choice,hash,PI,TAU,hypot,clamp,sin,cos,atan2,dist,min,max,abs,wrap,dist2,turn,damp,mix,round,floor,rect,nearLine,distanceSq} from './math.js'
 import {TrafficFleet,civilianPaint} from './fleet.js'
 export {parkedLot} from './fleet.js'
+import {aroundGrove,grovePoint,groveUV,pearLane,laneHeading} from './orchardSite.js'
 import {streetZ} from './blossom.js'
 import {Human} from './people.js'
 import {urban} from './geo.js'
@@ -246,6 +247,21 @@ export class Traffic{
     if(n.live)return
    }
   }
+  if(aroundGrove(p.x,p.z)&&index<(this.env.spring?15:7)){
+   const near=groveUV(p.x,p.z)[1]
+   for(let i=0;i<5;i++){
+    const d=fresh&&index<2&&near<18?23.3+index*2.61:near+(r()-.43)*149
+    if(d<7||d>244)continue
+    const side=(index%2?1:-1)*(.26+.31*r())
+    const q=grovePoint(pearLane(d)+side,d)
+    if(dist(p,q)<(fresh?8:45))continue
+    this.walkLine(n,q.x,q.z,laneHeading(d),.01+2*min(d-3.9,246-d,42),r)
+    if(n.live){
+     n.orchard={d,side}
+     return
+    }
+   }
+  }
   if(p.x>1078&&p.x<1477&&Math.abs(p.z-streetZ(p.x))<82&&index<(this.env.spring?17:6)){
    const x=Math.max(1148,Math.min(1419,p.x+(r()-.43)*154)),z=streetZ(x)+(index%3?-1:1)*(7.55+r()*1.39)
    if(hypot(x-p.x,z-p.z)>6){
@@ -297,7 +313,7 @@ export class Traffic{
  walkLine(n,x,z,h,w,r){
   if(this.g.isWater(x,z)||this.g.solid(x,z,.29)||this.walkers.some(w=>w.live&&hypot(x-w.x,z-w.z)<1.073)){n.live=false;return}
   const dir=r()>.5?1:-1
-  Object.assign(n,{x,z,startX:x,startZ:z,angle:h,h:h+(dir<0?PI:0),dir,u:0,lateral:0,w,speed:.741+r()*.933,live:true,pause:0,breakIn:1.83+.413*(n.person.seed%9),look:0})
+  Object.assign(n,{x,z,orchard:null,startX:x,startZ:z,angle:h,h:h+(dir<0?PI:0),dir,u:0,lateral:0,w,speed:.741+r()*.933,live:true,pause:0,breakIn:1.83+.413*(n.person.seed%9),look:0})
  }
  walk(n,dt,p,time){
   let step=n.speed*dt
@@ -330,7 +346,13 @@ export class Traffic{
   const u=n.u+n.dir*step*(1-wait)
   const sidestep=clamp(n.lateral+right,-1.44,1.44)
   const lateral=abs(right)>.013?n.lateral+clamp(sidestep-n.lateral,-1.53*dt,1.53*dt):damp(n.lateral,0,.73,dt)
-  const x=n.startX+u*sa+lateral*ca,z=n.startZ-u*ca+lateral*sa
+  let x=n.startX+u*sa+lateral*ca,z=n.startZ-u*ca+lateral*sa
+  if(n.orchard){
+   const d=n.orchard.d+u
+   n.angle=laneHeading(d)
+   const q=grovePoint(pearLane(d)+n.orchard.side+lateral,d)
+   x=q.x;z=q.z
+  }
   const speed=dt>0?hypot(n.x-x,n.z-z)/dt:0
   const stop=abs(u)>n.w*.5||this.g.solid(x,z,.33)||this.g.isWater(x,z)
   if(stop&&step>0){
@@ -372,7 +394,7 @@ export class Traffic{
   const h=this.env.hour,late=h<5||h>=23,rush=h>=7&&h<9||h>=16&&h<19
   const density=late?.32:rush?1:.83
   const cars=round(density*(town?(low?26:44):(low?8:14)))
-  const people=round((late?.24:1)*(low?11:town||this.g.surface(p.x,p.z)===50?29:6))
+  const people=round((late?.24:1)*(low?11:aroundGrove(p.x,p.z)?this.env.spring?18:9:town||this.g.surface(p.x,p.z)===50?29:6))
   for(let i=0;i<this.cars.length;i++){
    const c=this.cars[i];if(i>=cars||dist2(c,p)>473**2)c.live=false
    if(!c.live&&burst&&i<cars)this.spawnCar(c,p,fresh)

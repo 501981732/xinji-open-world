@@ -5,16 +5,16 @@ import {TAU,sin,cos,random,choice,floor} from './math.js'
 // Eight sprays from the same species at different distances. Each flower
 // is painted in perspective around a dark centre. The low-detail sprites
 // carry whole branch systems, the near LOD uses multiple individual forks.
-export function flowerAtlas(){
+export function flowerAtlas(pear=false){
  const w=384,r=random(9503892)
  return tex(canvas(w*4,w*2,c=>{
-  const palette=['#f9e8df','#fff2ed','#f9e5df','#f7d6d5','#fcf0ee','#f5dce2','#ffede7','#f8dcdc']
+  const palette=pear?['#fffcf7','#fffdf8','#f9f9f1','#fffffa','#f4f5ee','#f1f0de','#edf3e7']:['#f9e8df','#fff2ed','#f9e5df','#f7d6d5','#fcf0ee','#f5dce2','#ffede7','#f8dcdc']
   const stroke=(x,y,u,v,a,color)=>{
    c.lineWidth=a;c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()
   }
   for(let j=0;j<8;j++){
    c.save();c.translate((j%4)*w,floor(j/4)*w);c.beginPath();c.rect(6,6,w-12,w-12);c.clip()
-   const near=j===0||j===1||j===3,flowers=[],branches=near?15:29
+   const near=j===0||j===1||j===3,flowers=[],branches=pear?near?9:26:near?15:29
    const bloom=(x,y,s)=>{
     const a=r()*TAU,compress=.54+r()*.56,hue=choice(palette,r)
     c.fillStyle=hue
@@ -24,11 +24,18 @@ export function flowerAtlas(){
      c.moveTo(X,Y);c.ellipse(X,Y,s*.59,s*.398*compress,h,0,TAU)
     }
     c.fill()
-    c.fillStyle=r()>.5?'#c57874':'#c9945e'
+    c.fillStyle=pear?r()>.5?'#a9b452':'#aaa446':r()>.5?'#c57874':'#c9945e'
     c.beginPath();c.arc(x,y,s*.211,0,TAU);c.fill()
     if(s>3.9){
      stroke(x,y,x+s*.37,y-s*.17,.83,'#f9c384')
      stroke(x,y,x-s*.146,y-s*.28,.7,'#ffc292')
+     if(pear){
+      c.fillStyle='#7b493b'
+      for(let k=0;k<6;k++){
+       const b=a+k*TAU/6
+       c.beginPath();c.arc(x+.27*s*cos(b),y+.27*s*sin(b)*compress,.086*s,0,TAU);c.fill()
+      }
+     }
     }
    }
    for(let k=0;k<branches;k++){
@@ -41,10 +48,10 @@ export function flowerAtlas(){
     for(let i=0;i<6;i++){
      const rot=TAU*r(),u=x+cos(rot)*(11+r()*29),v=y+sin(rot)*(20+r()*21)
      stroke((x*2+a)/3,(y*2+b)/3,u,v,1.12,bark)
-     const clusters=near?9:13
+     const clusters=pear?near?6:9:near?9:13
      for(let j=0;j<clusters;j++){
       const a=r()*TAU,rad=Math.sqrt(r())*19
-      flowers.push([u+cos(a)*rad,v+sin(a)*rad,(near?3.7:2.1)*(r()+.76)])
+      flowers.push([u+cos(a)*rad,v+sin(a)*rad,(pear?near?5.74:2.6:near?3.7:2.1)*(r()+.76)])
      }
     }
    }
@@ -56,7 +63,7 @@ export function flowerAtlas(){
  }))
 }
 export function blossomMaterials(m,U,diffuse,paint,tree,sway,bark){
- m.sakura=paint(diffuse({map:tree.leaf,alphaTest:.365}),'sakura',U,{
+ const flowering=pear=>paint(diffuse({map:tree.leaf,alphaTest:.365}),pear?'pearwood':'sakura',U,{
   move:sway,
   map:`
    bool timber=vMapUv.x<.002&&vMapUv.y<.002;
@@ -71,7 +78,7 @@ export function blossomMaterials(m,U,diffuse,paint,tree,sway,bark){
   color:`
    if(!timber){
     float shade=clamp(vColor.g*3.74,.39,1.41);
-    vec3 blossom=vec3(1.112,.952,.994)*shade;
+    vec3 blossom=${pear?'vec3(1.064,1.043,.987)':'vec3(1.112,.952,.994)'}*shade;
     vec3 leaf=mix(vColor.rgb*1.21,blossom,xjSpring);
     leaf=mix(leaf,vec3(.592,.119,.034)*shade,xjAutumn);
     leaf=mix(leaf,vec3(.168,.119,.091)*shade,xjWinter);
@@ -84,15 +91,31 @@ export function blossomMaterials(m,U,diffuse,paint,tree,sway,bark){
     outgoingLight+=diffuseColor.rgb*(.162+.289*backlit)*(1.-xjNight);
    }`
  })
+ m.sakura=flowering(false)
  const depth=m.canopy.userData.depthMaterial
  const z=m.sakura.userData.depthMaterial=depth.clone()
  z.onBeforeCompile=depth.onBeforeCompile;z.customProgramCacheKey=depth.customProgramCacheKey
  const leaf=tree.leaf
- let petals
- m.setSpring=value=>{
+ let petals,pearPetals
+ const apply=()=>{
+  if(!m.pearwood)return
+  if(U.xjSpring.value&&!pearPetals)pearPetals=flowerAtlas(true)
+  m.pearwood.map=m.pearwood.userData.depthMaterial.map=U.xjSpring.value?pearPetals:m.sakura.map
+ }
+ m.orchardMaterial=()=>{
+  if(!m.pearwood){
+   m.pearwood=flowering(true)
+   const d=m.pearwood.userData.depthMaterial=depth.clone()
+   d.onBeforeCompile=depth.onBeforeCompile;d.customProgramCacheKey=depth.customProgramCacheKey
+   apply()
+  }
+  return m.pearwood
+ }
+ m.setSpring=(value,winterTwigs)=>{
   if(value&&!petals)petals=flowerAtlas()
-  m.sakura.map=z.map=value?petals:leaf
+  m.sakura.map=z.map=value?petals:winterTwigs||leaf
   U.xjSpring.value=value?1:0
+  apply()
  }
  m.petal=new T.ShaderMaterial({
   side:T.DoubleSide,uniforms:U,
@@ -118,7 +141,7 @@ export function blossomMaterials(m,U,diffuse,paint,tree,sway,bark){
     p.x+=cos(u)*curl.x-sin(u)*curl.y;
     p.z+=sin(u)*curl.x+cos(u)*curl.y;
     p.y+=normal.y*sin(roll);
-    tint=vec3(1.,.593+phase*.29,.701+phase*.237)*(.74+.325*abs(cos(roll)));
+    tint=(normal.z<.5?vec3(1.,.593+phase*.29,.701+phase*.237):vec3(1.,.97,.86+phase*.124))*(.74+.325*abs(cos(roll)));
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
    }`,
   fragmentShader:`
@@ -133,11 +156,11 @@ export function blossomMaterials(m,U,diffuse,paint,tree,sway,bark){
  })
  m.petal.userData.noCast=true
 }
-export function scatter(k,x,y,z,r,moving){
+export function scatter(k,x,y,z,r,moving,pear=false){
  const b=k.get('petal'),n=b.p.length/3
  const phase=r(),size=(moving?.022:.014)*(r()*.9+.814)
  for(const [a,u] of [[-.9,0],[.25,-.7],[1,.06],[.26,.68]]){
-  b.vertex([x,y,z],[a*size,u*size,0],[1,1,1],phase,+moving)
+  b.vertex([x,y,z],[a*size,u*size,+pear],[1,1,1],phase,+moving)
  }
  b.index.push(n,n+1,n+2,n,n+2,n+3)
 }

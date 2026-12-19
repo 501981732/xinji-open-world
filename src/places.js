@@ -1,3 +1,4 @@
+import {groveCenter,groveStop,groveZone,GROVE} from './orchardSite.js'
 import {xyArrival,xyBounds} from './xinyuSite.js'
 import {shopFootprint,shopStop} from './pictureHouse.js'
 import {roadNote,canalTargets} from './roadNames.js'
@@ -46,10 +47,12 @@ export const POIS=[
  ['shangchang','商场街 · 老城',176.69,2213.96,1.654,'商古巷 · 旧址估位','兴华路以东，东华路以西。沿街找找老图书馆、红顶平房和商古巷。旧址按走访记录和建筑轮廓重构，位置、外观和店铺为推测。',62,3.223],
  ['beiguo','北国商城',shopStop.x,shopStop.z,shopStop.h,'兴华北路 76 号','兴华路西侧，束鹿大街以北。楼体按开放建筑轮廓估位。五楼影城见 2018 年开业报道。外立面和室内为游戏创作，未核实现时营业情况。',54,-1.5726],
  ['xinyulou','信誉楼商厦',xyArrival.x,xyArrival.z,xyArrival.h,'兴华路东 · 顺城街北','沿兴华路从老城往北过顺城街，右侧的浅绿商厦就是信誉楼。转角玻璃和主入口参考集团门店照片。门前广场、陈列和周围楼高为估建。',56,.966],
+ ['orchard','苗家营百年梨园',groveStop.x,groveStop.z,groveStop.h,'前营乡 · 位置推定','六前公路以北，桃园村以东。可沿小路穿过木门，走到梨树下。这里按植被和节庆路线选景，入口与游园范围为模拟。',65,GROVE.a],
 ].map(([id,name,x,z,h,subtitle,note,r,view],i)=>({id,name,x,z,h,subtitle,note,r,view,index:i,kind:4}))
 // A destination is a safe place to arrive, its label marks the actual site.
 // Keep the two apart especially on wide, divided roads.
 const anchors={
+ orchard:[groveCenter.x,groveCenter.z],
  xinyulou:[54.9,1771.8],beiguo:[-97.6,268.2],
  shangchang:[176.5,2219.57],
  'area-coach':[-69.4,2666.2],
@@ -76,6 +79,7 @@ function bindSites(g){
  const land=(i,name)=>g.data.land[i]?.[0]===name?[area(g.data.land[i][2])]:[]
  const park=name=>g.data.parks.filter(p=>p[0]===name).map(p=>area(p[2]))
  const assigned={
+  orchard:[area(groveZone)],
   xinyulou:[area(xyBounds)],beiguo:[area(shopFootprint)],
   shangchang:[area([14,2189,170,2200,235,2204,316,2214,397,2227,394,2248,311,2239,235,2230,197,2227,180,2226,176,2260,166,2259,171,2224,15,2215])],
   'area-first':[area(hospitalOld)],'area-newhospital':[area(hospitalEast)],
@@ -140,6 +144,7 @@ export function siteAt(g,p){
  return {}
 }
 const keys={
+ orchard:['百年梨园','梨园','苗家营村百年梨园','前营乡百年梨园','苗家营梨园','古梨园','古梨树','鸭梨','梨花节','梨花','梨乡','赏梨花','摘梨','采摘'],
  xinyulou:['信誉楼','辛集信誉楼','信誉楼百货','辛集信誉楼商厦','信誉楼商厦辛集店','辛集信誉楼百货有限公司','信誉楼百货辛集店','顺城街1号'],
  beiguo:['辛集北国','北国','北国商城辛集店','北国电器','北国超市','金棕榈国际影城','金棕榈','影城','电影院','电影','兴华北路76号','北国商城兴华路','放映厅','看电影'],
  shangchang:['商场街','商古巷','老街','老城','逛老街','雍殿巷','老图书馆','老日杂','老百货','解放书店','华北新华书店','老戏园子','商场街51号'],
@@ -157,6 +162,8 @@ const keys={
  yizhong:['辛集一中','辛集市一中','市一中','一中','束鹿中学','市府街东段109号','市府东大街109号'],school:['教育南路1号','辛集中学','辛中','河北辛中'],painting:['农民画小镇','农民画村'],wetland:['锦绣湿地公园'],football:['澳森体育场','足球场','田径场']
 }
 for(const [id,aliases] of Object.entries(keys))POIS.find(p=>p.id===id).aliases=aliases
+POIS.find(p=>p.id==='orchard').mapLabel='苗家营百年梨园（推定）'
+POIS.find(p=>p.id==='orchard').radius=8
 POIS.find(p=>p.id==='area-coach').radius=5.62
 POIS.find(p=>p.id==='area-first').radius=6.5
 POIS.find(p=>p.id==='area-newhospital').radius=9

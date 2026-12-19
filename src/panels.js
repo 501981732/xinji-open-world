@@ -8,6 +8,7 @@ import {allStops,matchingStop,stopList,transfer,canBoard} from './service503.js'
 import {portico} from './concourse.js'
 import {doorway} from './gallery.js'
 import {basinMark,walkToShore} from './basins.js'
+import {groveWalk} from './orchardSite.js'
 import {poolStart} from './pondSite.js'
 import {jingStart} from './nongmao.js'
 import {walkStart} from './blossom.js'
@@ -222,6 +223,11 @@ export class Panel{
     if(g.restricted)break
     g.travel({id:'art',name:'家乡影像展 · 相册自动布展',...doorway},'walk',true)
     g.motion.camera.mode=2;g.motion.camera.extraPitch=-.02;g.dirty=true;break
+   case 'orchard':
+    if(g.restricted)break
+    g.env.setSeason(+v)
+    g.travel({...byId.orchard,...groveWalk},'walk',true)
+    g.motion.camera.mode=2;g.motion.camera.extraPitch=-.071;g.dirty=true;break
    case 'bloom':
     if(g.restricted)break
     g.env.setSeason(true)
@@ -457,6 +463,7 @@ export class Panel{
    if(q.id==='area-qingli')actions+=btn('courtyard','游园','walk','secondary')
    if(q.id==='area-park6')actions+=btn('hoops','投篮','flag','secondary')
    if(q.id==='art')actions+=btn('exhibition','看展','walk','secondary')
+   if(q.id==='orchard'||q.id==='p201204')actions=btn('orchard','赏梨花','walk','primary',1)+btn('orchard','看挂果','sun','secondary',0)+actions
    if(q.id==='sakura')actions+=btn('bloom','赏樱','walk','secondary')
    if(q.id==='shangchang'||q.id==='road-商场街')actions=btn('oldWalk','逛老街','walk','primary')+actions
    if(q.id==='leather')actions+=btn('leatherVisit','逛皮革城','walk','secondary')

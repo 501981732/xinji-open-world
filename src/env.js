@@ -125,7 +125,7 @@ function paint(mat,key,U,opts={}){
    #endif
    #include <project_vertex>`)
   s.fragmentShader=common+(opts.head?headlampCode+streetCode:'')+(opts.varying||'')+(opts.defs||'')+'\n'+s.fragmentShader
-  if(key==='grove'||key==='sakura'){
+  if(key==='grove'||key==='sakura'||key==='pearwood'){
    s.vertexShader='varying float xjTreeFade;uniform vec4 xjLens;uniform vec3 xjEye;\n'+s.vertexShader.replace('#include <project_vertex>',crownVisibility+'\n#include <project_vertex>')
    s.fragmentShader='varying float xjTreeFade;\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`
     if(xjTreeFade<.999 && xjTreeFade<=xjHash(floor(gl_FragCoord.xy)))discard;
@@ -289,6 +289,15 @@ export function buildMats(env,geo){
    outgoingLight=mix(outgoingLight*.74,skyImage.rgb*vec3(.73,.79,.83),skyImage.a*xjWet*pow(en,2.)*.54);
   }
   `}),-.013,0)
+ m.gardenPath=overlay(paint(diffuse({map:maps.concrete}),'gardenPath',U,{head:true,map:`
+   vec3 sand=texture2D(map,vMapUv).rgb;
+   float fleck=xjHash(floor(xjWorld.xz*105.));
+   float wear=xjHash(floor(xjWorld.xz*8.1));
+   diffuseColor.rgb*=(.467+1.393*sand+.174*fleck+.041*wear)*(1.-xjWet*.39);
+  `,color:`
+   #include <color_fragment>
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.67,.71,.81),xjSnow*.82);
+  `}),-1,1)
  m.bolts=textileWindows(paint,U,diffuse)
  m.homes=homeMaterial(paint,diffuse,U)
  m.yards=yardMaterial(paint,diffuse,U)
@@ -459,12 +468,11 @@ export function buildMats(env,geo){
  m.climate=season=>{
   if(season===3&&!branches)branches=twigs()
   U.xjAutumn.value=+(season===2);U.xjWinter.value=+(season===3)
-  m.setSpring(season===1)
+  m.setSpring(season===1,season===3?branches:null)
   m.fall.visible=season===2
   m.petal.visible=season===1
   m.fruit.visible=season===0
   m.canopy.map=shade.map=season===3?branches:tree.leaf
-  if(season===3)m.sakura.map=m.sakura.userData.depthMaterial.map=branches
  }
  m.crop=grainMaterial(diffuse,paint,U)
  m.grass=paint(diffuse({map:tree.blades,alphaTest:.48}),'fields',U,{color:`
