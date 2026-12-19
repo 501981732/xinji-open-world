@@ -18,6 +18,8 @@
 
 ## 素材和软件
 
+- README 中的[辛集站实拍缩略图](docs/images/station-photo.webp)来自 [Xinji Railway Station 20250703.jpg](https://commons.wikimedia.org/wiki/File:Xinji_Railway_Station_20250703.jpg)，摄影 © 1969社论，经等比缩小和 WebP 转码，沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。该照片未打包进游戏。
+- README 的教育路分层图及动图使用上表所列地理数据。为便于观察，固定游戏相机，加粗道路和楼体轮廓，分层展示楼体与街景。旧版本对照图另从归档游戏中实录。
 - 天空及地面纹理取自 [Poly Haven](https://polyhaven.com/license)，按 CC0 提供。
 - [Barlow](licenses/Barlow.txt) 与 [Barlow Condensed](licenses/BarlowCondensed.txt) 字体按 SIL Open Font License 提供。
 - [Three.js](licenses/Three.txt) 和 [fflate](licenses/fflate.txt) 采用各自的 MIT 许可。游戏 HTML 内的 `third-party` 区段保留相应声明。
