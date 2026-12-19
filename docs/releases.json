@@ -486,5 +486,13 @@
     "playable": "7bb65b92692cc5443247702edbfd358ea95ae48b",
     "sha256": "f63b3cc26a00cefcb49a53ceaf9913e8bbb575b60b64cbb0cdb84382324eb3f5",
     "bytes": 15674261
+  },
+  {
+    "version": 62,
+    "description": "按辛集市公布面积标注地图，恢复原始轮廓并保留县道与旧存档接续",
+    "source": "258b9b0559e5c37758e3450264687662e2cec173",
+    "playable": "79a98621966edb4f52d4099138ba734a50aa3303",
+    "sha256": "a9d67645fa47f50e117f4b7b6d42708825009687a1efa79be65e42d9a37cd8e2",
+    "bytes": 15675071
   }
 ]
