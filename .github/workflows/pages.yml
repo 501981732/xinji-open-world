@@ -56,12 +56,21 @@ jobs:
         run: |
           set -euo pipefail
           base=https://501981732.github.io/xinji-play/
+          verify_assets() {
+            local path revision
+            for path in data/map.zip data/surface.zip media/{satellite,satellite-lite,latecounty,latecounty-lite,exhibit}.webp; do
+              revision=$(sha256sum ".cache/site/$path" | cut -c1-16)
+              curl -fsS --compressed --max-time 45 -o "$RUNNER_TEMP/asset" "${base}${path}?v=$revision" &&
+                cmp -s ".cache/site/$path" "$RUNNER_TEMP/asset" || return 1
+            done
+          }
           for i in {1..30}; do
             check="?release=$GITHUB_RUN_NUMBER&attempt=$i"
             if curl -fsS --max-time 12 -o "$RUNNER_TEMP/live.json" "${base}version.json${check}" &&
                cmp -s .cache/site/version.json "$RUNNER_TEMP/live.json" &&
                curl -fsS --compressed --max-time 55 -o "$RUNNER_TEMP/live.html" "${base}${check}" &&
                cmp -s .cache/site/index.html "$RUNNER_TEMP/live.html" &&
+               verify_assets &&
                curl -fsS --compressed --max-time 25 -o "$RUNNER_TEMP/movie.html" "${base}film/${check}" &&
                cmp -s .cache/site/film/index.html "$RUNNER_TEMP/movie.html" &&
                curl -fsS --range 0-63 --max-time 25 -o "$RUNNER_TEMP/mp4" "${base}film/xinji-day.mp4${check}" &&

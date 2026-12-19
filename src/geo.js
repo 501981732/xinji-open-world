@@ -29,7 +29,8 @@ export function decode64(s){
  return a
 }
 export async function asset(path){
- if(globalThis.XJ_FILES?.[path])return decode64(globalThis.XJ_FILES[path])
+ const data=globalThis.XJ_FILES?.[path]
+ if(data)return typeof data==='string'?decode64(data):data
  const r=await fetch(path)
  if(!r.ok)throw Error(path+' · '+r.status)
  return new Uint8Array(await r.arrayBuffer())
@@ -38,6 +39,7 @@ export async function readWorld(){
  const names=['osm','gba','dem','cover','green','furrows','shape','fill','roof']
  const [osm,...layers]=await Promise.all(names.map(async (k,i)=>{
   const path='map/'+k+'.gz'
+  if(globalThis.XJ_DOWNLOADS&&!globalThis.XJ_FILES?.[path])throw Error('地图数据不完整')
   if(i>3&&globalThis.XJ_FILES&&!globalThis.XJ_FILES[path])return null
   return unpack(gunzipSync(await asset(path)))
  }))

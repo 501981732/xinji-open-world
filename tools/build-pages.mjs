@@ -5,12 +5,35 @@ import {createHash} from 'node:crypto'
 import {readFile,writeFile,mkdir,readdir,lstat} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 import {gunzipSync} from 'node:zlib'
-import '../build.mjs'
+import {zipSync} from 'fflate'
+import {files as packed,render} from '../build.mjs'
 
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const out='.cache/site/'
-const html=await readFile('dist/index.html','utf8')
 const hash=data=>createHash('sha256').update(data).digest('hex')
+// Small, independent downloads. Keep both survey dates and the exhibition
+// out of the startup packs. The offline edition still embeds every layer.
+const assets={},downloads={}
+function publish(path,bytes){
+ const sha256=hash(bytes)
+ assets[path]=bytes
+ downloads[path]={size:bytes.length,sha256}
+}
+const binary=path=>Buffer.from(packed[path],'base64')
+const pack=paths=>Buffer.from(zipSync(Object.fromEntries(paths.map(k=>[k,binary(k)])),{
+ level:0,mtime:new Date(2020,0,1)
+}))
+publish('data/map.zip',pack(Object.keys(packed).filter(k=>k.startsWith('map/'))))
+publish('data/surface.zip',pack(['afternoon','sunset','cloudy','asphalt','meadow','concrete'].map(k=>'media/'+k+'.webp')))
+for(const name of ['satellite','satellite-lite','latecounty','latecounty-lite','exhibit']){
+ const path='media/'+name+'.webp'
+ publish(path,binary(path))
+}
+const fonts=Object.fromEntries(Object.entries(packed).filter(([k])=>k.endsWith('.woff2')))
+const html=render('globalThis.XJ_DOWNLOADS='+JSON.stringify(downloads)+';globalThis.XJ_FILES='+JSON.stringify(fonts))
+for(const key of ['map/gba.gz','media/satellite.webp','media/latecounty.webp']){
+ assert(!html.includes(packed[key]),'Unexpected inline asset: '+key)
+}
 const credits=await readFile('tools/pages-credits.txt','utf8')
 const osm=await readFile('map/osm.gz')
 assert(JSON.parse(gunzipSync(osm)).roads.length>500)
@@ -27,6 +50,7 @@ const page=html.replace('<head>',`<head>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`)
  .replace('<div id="logo">',`<div style="position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:6px;right:6px;text-align:center;line-height:1.7;font-size:11px;color:#b5c0bc"><a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>　·　<a style="color:inherit" href="./credits.txt" target="_blank" rel="noopener">非商业体验与署名</a></div><div id="logo">`)
 const files={
+ ...assets,
  'index.html':page,
  '.nojekyll':'',
  'credits.txt':credits,
@@ -38,7 +62,7 @@ for(const file of ['index.html','poster.jpg','xinji-day.mp4']){
 }
 const film=files['film/xinji-day.mp4']
 assert(film.subarray(4,8).toString()==='ftyp'&&film.indexOf('moov')<film.indexOf('mdat'))
-const version={release:Number(run),sha256:hash(page),bytes:Buffer.byteLength(page),filmSha256:hash(film)}
+const version={release:Number(run),sha256:hash(page),bytes:Buffer.byteLength(page),filmSha256:hash(film),assets:downloads}
 files['version.json']=JSON.stringify(version)+'\n'
 for(const [name,data] of Object.entries(files)){
  const dest=out+name

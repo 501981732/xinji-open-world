@@ -181,8 +181,15 @@ export function release(g){
  g.traverse(m=>{if(m.userData.ownsSkeleton)m.skeleton?.dispose();if((m.isMesh||m.isPoints)&&!m.userData.shared){if(m.isInstancedMesh){m.dispose();if(m.userData.ownsInstanceGeometry)m.geometry.dispose()}else m.geometry.dispose()}})
  g.removeFromParent()
 }
+// One renderer per document. Only scale large, draw-once atlases. Dynamic
+// instruments, photos and canvases used for picking keep their own pixels.
+let compactAtlases=false
+export function useCompactAtlases(enabled){compactAtlases=enabled}
 export function canvas(w,h,draw){
- const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d')
+ const scale=compactAtlases&&draw&&max(w,h)>1280?.5:1
+ const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale
+ const ctx=c.getContext('2d')
+ if(scale!==1)ctx.scale(scale,scale)
  draw?.(ctx,w,h);return c
 }
 export function tex(c,repeat=false,srgb=true){

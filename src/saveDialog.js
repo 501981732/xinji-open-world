@@ -1,3 +1,4 @@
+import {clearStarts} from './delivery.js'
 import {packJourney,unpackJourney,installJourney,localCheckpoints,openCheckpoint,maxFile} from './journeyFile.js'
 import {icon,esc,logo} from './icons.js'
 import {inMall,mallFloor} from './mallWalk.js'
@@ -78,6 +79,7 @@ export function saveDialog(g){
    const choice=get('restorePhotos')?.checked===false?{...incoming,photos:new Map()}:incoming
    await installJourney(g,choice)
    msg('已载入，正在重新打开游戏…')
+   clearStarts()
    location.reload()
   })
  }

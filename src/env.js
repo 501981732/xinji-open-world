@@ -29,7 +29,8 @@ import {PlanarReflection,reflectedSurface} from './optics.js'
 import {PI,TAU,cos,sin,abs,floor,round,clamp,mix,max,min,ease,damp,random} from './math.js'
 import {hotelSigns} from './boulevard.js'
 import {commercialArt,weave} from './commerce.js'
-import {tex,canvas} from './mesh.js'
+import {tex,canvas,useCompactAtlases} from './mesh.js'
+import {imageFor,raster} from './delivery.js'
 import {oldMaterials} from './oldMaterials.js'
 import {lettering} from './lettering.js'
 import {yardMaterial} from './brickwork.js'
@@ -41,14 +42,10 @@ const SNOW=['晴朗','多云','飘雪']
 export const PERIODS=['清晨','午后','黄昏','夜晚']
 const skies=['afternoon','sunset','cloudy']
 const imageNames=[...skies,'asphalt','meadow','concrete','satellite']
-async function loadMaps(){
+async function loadMaps(lite){
  const maps={}
  await Promise.all(imageNames.map(async name=>{
-  const src='media/'+name+'.webp'
-  const url=globalThis.XJ_FILES?.[src]?'data:image/webp;base64,'+globalThis.XJ_FILES[src]:src
-  const img=new Image()
-  img.src=url
-  await img.decode()
+  const img=await imageFor(raster(name,name==='satellite'&&lite))
   const t=new T.Texture(img);t.needsUpdate=true;t.colorSpace=T.SRGBColorSpace
   if(name!=='satellite'){t.wrapS=T.RepeatWrapping;if(!skies.includes(name))t.wrapT=T.RepeatWrapping}
   t.anisotropy=name==='asphalt'?8:4
@@ -588,13 +585,14 @@ const skyFS=`
  #include <colorspace_fragment>
  }`
 export class Environment{
- static async init(canvasEl,geo){
-  const maps=await loadMaps()
-  return new Environment(canvasEl,maps,geo)
+ static async init(canvasEl,geo,lite=false){
+  const maps=await loadMaps(lite)
+  return new Environment(canvasEl,maps,geo,lite)
  }
- constructor(canvasEl,maps,geo){
-  this.maps=maps;this.geo=geo
-  this.renderer=new T.WebGLRenderer({canvas:canvasEl,antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
+ constructor(canvasEl,maps,geo,lite=false){
+  this.maps=maps;this.geo=geo;this.lite=lite
+  useCompactAtlases(lite)
+  this.renderer=new T.WebGLRenderer({canvas:canvasEl,antialias:!lite,alpha:false,powerPreference:lite?'default':'high-performance',preserveDrawingBuffer:false})
   const r=this.renderer
   r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05
   r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
@@ -637,16 +635,18 @@ export class Environment{
   this.quality='auto';this.res=1;this.time=0;this.hour=16.4;this.weather=0;this.season=0;this.spring=false;this.night=0;this.cloud=0
   this.sunDir=new T.Vector3()
   this.finish=new Finish(this)
-  this.resize()
+  if(lite)this.setQuality('low')
+  else this.resize()
  }
  resize(){
   const w=this.renderer.domElement.clientWidth||innerWidth,h=this.renderer.domElement.clientHeight||innerHeight
   this.camera.aspect=w/h;this.viewHeight=h;this.camera.updateProjectionMatrix()
-  const q=this.quality,limit=q==='high'?3150000:q==='low'?940000:2020000
-  const target=min(devicePixelRatio,q==='high'?2:1.58,Math.sqrt(limit/(w*h)))*this.res
+  const q=this.quality,limit=this.lite?650000:q==='high'?3150000:q==='low'?940000:2020000
+  const target=min(devicePixelRatio,this.lite?1.25:q==='high'?2:1.58,Math.sqrt(limit/(w*h)))*this.res
   this.renderer.setPixelRatio(max(.54,target));this.renderer.setSize(w,h,false)
  }
  setQuality(q){
+  if(this.lite)q='low'
   if(q==='low')this.finish.trim()
   this.quality=q;this.res=1;const sm=this.sun.shadow,size=q==='high'?3072:q==='low'?1024:2048
   sm.mapSize.set(size,size)

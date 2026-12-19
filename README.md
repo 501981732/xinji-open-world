@@ -1,6 +1,6 @@
 # 归途 · 辛集
 
-**[打开游戏](https://501981732.github.io/xinji-play/)　·　[看 95 秒实机短片](https://501981732.github.io/xinji-play/film/)　·　[挑一个地方去玩](https://501981732.github.io/xinji-play/#go=help)　·　[下载离线版](https://github.com/501981732/xinji-open-world/blob/archive/playable/index.html)**
+**[打开游戏](https://501981732.github.io/xinji-play/)　·　[手机兼容模式](https://501981732.github.io/xinji-play/?lite=1)　·　[看 95 秒实机短片](https://501981732.github.io/xinji-play/film/)　·　[挑一个地方去玩](https://501981732.github.io/xinji-play/#go=help)　·　[下载离线版](https://github.com/501981732/xinji-open-world/blob/archive/playable/index.html)**
 
 把河北辛集做成一个能自己走进去的家乡。你从教育路出发，东边是国际皮革城，西边是万达广场。可以过马路夹个娃娃，也可以把车开到辛集站，捎一个刚下火车的人回家。
 
@@ -169,7 +169,13 @@
 
 存档含游戏中标记的「我家」和照片。即使不导出原图也有缩略图。请自己保管 ZIP，不要上传到公开仓库。清除浏览器数据会丢失本机进度。
 
-画面卡顿可在设置里选「流畅」。若内置浏览器无法启动，请复制链接到支持 WebGL 2 的 Chrome、Edge 或 Safari。桌面离线版在[归档页](https://github.com/501981732/xinji-open-world/blob/archive/playable/index.html)点 **Download raw file**，保存为 `index.html` 后打开。
+**手机打开后反复回到起点怎么办？** 直接用[兼容模式](https://501981732.github.io/xinji-play/?lite=1)。常见触屏手机默认启用，地图和玩法都在，卫星图、阴影和远处的街景会简化。想看清屋顶和细街，打开[标准模式](https://501981732.github.io/xinji-play/?lite=0)。在同一浏览器里，两种模式共用旅程存档。标准模式里还可以调「流畅 / 均衡 / 精细」。
+
+- 下载中断时，留在当前页面点「重试未完成的下载」。手动刷新会丢掉本页暂存的进度。
+- 切回游戏看到「画面可以恢复了」时，点「继续游戏」回到刚才的位置。若系统已经关闭整个页面，只能接着上次保存的进度玩。
+- 微信内打不开时，复制链接到支持 WebGL 2 的系统浏览器。不同浏览器的存档需要手动导出再导入。
+
+桌面离线版在[归档页](https://github.com/501981732/xinji-open-world/blob/archive/playable/index.html)点 **Download raw file**，保存为 `index.html` 后打开。
 
 ## 项目与源码
 

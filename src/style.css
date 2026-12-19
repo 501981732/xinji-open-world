@@ -105,7 +105,26 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px
 .progress>div{display:flex;justify-content:space-between}
 .track{height:3px;background:#ffffff30;margin-top:13px}
 #bar{height:3px;transition:width .31s;background:var(--gold)}
-#problem{margin-top:10px}#restart{padding:6px 0;color:var(--gold)}
+#problem:not(:empty){margin:12px 0 18px;font-size:14px;font-weight:400;letter-spacing:.25px;line-height:1.72;color:#dfebea;overflow-wrap:anywhere}
+#boot[data-issue]{overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:35px;padding:calc(24px + env(safe-area-inset-top)) 0 calc(47px + var(--safe))}
+#boot[data-issue] #logo{transform:none}
+#boot[data-issue] #logo svg{width:43px;margin-bottom:11px}
+#boot[data-issue] #logo b{font-size:44px}
+#boot[data-issue] #logo p{font-size:10px;margin-top:10px;letter-spacing:6px}
+#boot[data-issue] .progress{position:relative;bottom:auto;width:min(352px,86vw);text-align:center}
+#boot[data-issue] .progress>div{justify-content:center}
+#boot[data-issue] #phase{font-size:18px}
+#boot[data-issue] :is(.percent,.track){display:none}
+#bootActions{gap:10px;flex-wrap:wrap}
+#bootActions button{min-height:44px;min-width:136px;padding:9px 17px;border-radius:9px;background:#ffffff12;color:#fff;border:1px solid #ffffff24}
+#bootActions #restart{background:var(--gold);color:#172123;border-color:transparent}
+@media(max-height:510px){
+ #boot[data-issue]{gap:13px;padding-top:14px}
+ #boot[data-issue] #logo b{font-size:29px}
+ #boot[data-issue] #logo :is(svg,p){display:none}
+ #boot:not([data-issue]) #logo{transform:translateY(-18%) scale(.77)}
+ #boot:not([data-issue]) .progress{bottom:16%}
+}
 
 /* Shared menu and destination panel */
 #panel{display:flex;flex-direction:column;z-index:8;background:linear-gradient(105deg,rgba(8,18,24,.95),rgba(12,22,25,.82)),linear-gradient(180deg,#16283390,#20272935);backdrop-filter:blur(19px) saturate(75%)}

@@ -51,7 +51,7 @@ export class Game{
   this.audio=new Sound(this);this.audio.muted=this.profile.mute;this.audio.volume=this.profile.volume
   this.env.hour=16.92
   env.setSeason(this.profile.season)
-  if(this.profile.quality!=='auto')env.setQuality(this.profile.quality)
+  if(!env.lite&&this.profile.quality!=='auto')env.setQuality(this.profile.quality)
   this.world=new World(env,geo);this.traffic=new Traffic(env,this.world);this.motion=new Motion(this)
   this.buddy=new BallFriend(this);this.street=new StreetWalk(this)
   this.rides=new RideService(this);this.navigation=new Navigation(this);this.album=new Album(this);this.world.album=this.album;this.sky=new Aerial(this);this.craft=new Artisan(this);this.ui=new UI(this);this.hoops=new ParkGame(this);this.pear=new PearGame(this);this.bus=new BusJourney(this);this.controls=new Controls(this)
@@ -125,7 +125,8 @@ export class Game{
   if(inMall(p))q.last.hall=mallLanding(p).y
   else if(inRetail(p))q.last.hall=landing(this.geo,p).y
   else if(p.mode!=='fly'&&Number.isFinite(p.y))q.last.surface=+(p.y-(p.zJump||0)-this.geo.height(p.x,p.z)).toFixed(4)
-  q.season=play.season;q.spring=play.season===1;q.volume=this.audio.volume;q.mute=this.audio.muted;q.quality=env.quality
+  q.season=play.season;q.spring=play.season===1;q.volume=this.audio.volume;q.mute=this.audio.muted
+  if(!env.lite)q.quality=env.quality
   q.favorites=[...this.favorites]
   this.autoSave=12
   try{
@@ -446,8 +447,7 @@ export class Game{
    requestAnimationFrame(this.frame)
   }catch(e){
    this.crash=e
-   console.error(e)
-   this.ui.crash(e)
+   this.onCrash(e)
   }
  }
 }

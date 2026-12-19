@@ -1,5 +1,6 @@
 import {clamp} from './math.js'
 import {$} from './icons.js'
+import {imageFor,raster} from './delivery.js'
 
 // These are pixel edges, in local metres. Both TCI scenes have already
 // been reprojected from WGS 84 / UTM zone 50N, with a ten-metre cell.
@@ -68,10 +69,9 @@ export class Survey{
  async loadLate(){
   if(this.late)return this.late
   if(!this.loading){
-   const img=new Image(),url='media/latecounty.webp'
-   img.src=globalThis.XJ_FILES?.[url]?'data:image/webp;base64,'+globalThis.XJ_FILES[url]:url
-   this.loading=img.decode().then(()=>{
-    if(img.naturalWidth!==3584||img.naturalHeight!==6042)throw Error('影像尺寸不正确')
+   const lite=this.atlas.game.env.lite
+   this.loading=imageFor(raster('latecounty',lite)).then(img=>{
+    if(img.naturalWidth!==(lite?1195:3584)||img.naturalHeight!==(lite?2014:6042))throw Error('影像尺寸不正确')
     this.late=img
     return img
    }).finally(()=>{this.loading=null})
@@ -83,7 +83,7 @@ export class Survey{
   this.requested=index
   if(index&&!this.late){
    this.buttons[1].textContent='载入中'
-   try{await this.loadLate()}
+   try{await this.loadLate();this.atlas.game.ui.hideTip('秋季影像读取失败')}
    catch{this.atlas.game.ui.toast('秋季影像读取失败，请重试');return}
    finally{this.buttons[1].textContent='2026.11.22'}
    if(this.requested!==index||!this.active)return

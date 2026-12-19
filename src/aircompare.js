@@ -39,7 +39,8 @@ function reproject(canvas,g,image,win){
  }
  c.closePath();c.clip()
  c.imageSmoothingEnabled=false
- c.drawImage(image,win.u,win.v)
+ // A lower-resolution texture covers the same surveyed rectangle.
+ c.drawImage(image,win.u,win.v,county[2]/10,county[3]/10)
  c.restore()
  c.strokeStyle='#ffe5aebf';c.lineWidth=.68;c.stroke()
 }
@@ -93,7 +94,7 @@ export class AirCompare{
   root.prepend(this.bar)
   root.insertAdjacentHTML('beforeend',`<div class="airUI airData" hidden>
    <div class="airSelector">
-    <div><b>哨兵 2</b><span>10 米 / 像素</span></div>
+    <div><b>哨兵 2</b><span>${this.g.env.lite?'约 30':'10'} 米 / 像素</span></div>
     <div>${layer(dateButtons[0],'summer','2025 年 6 月 10 日影像')}${layer(dateButtons[1],'late','2026 年 11 月 22 日影像')}</div>
     ${layer('叠加游戏轮廓','outlines','叠加游戏楼体和道路中心线')}
    </div><b class="airGame">游戏模型</b>
@@ -118,7 +119,7 @@ export class AirCompare{
   this.intent=i
   if(i){
    this.dates[1].textContent='载入中'
-   try{await this.g.ui.atlas.survey.loadLate()}
+   try{await this.g.ui.atlas.survey.loadLate();this.g.ui.hideTip('影像载入失败')}
    catch{if(!this.dead&&this.intent===i)this.g.ui.toast('影像载入失败，请重试');return}
    finally{this.dates[1].textContent=dateButtons[1]}
   }

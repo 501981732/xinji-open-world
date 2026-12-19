@@ -57,11 +57,6 @@ export class UI extends Panel{
  }
  get touch(){return matchMedia('(pointer:coarse),(max-width:600px)').matches}
  ready(){this.hintLife=0;this.update(.1,true)}
- crash(err){
-  $('boot').hidden=false;$('boot').classList.remove('leave')
-  value('phase','游戏已暂停');value('problem',err.message+'。请重新加载，回到上次保存的位置。')
-  $('restart').hidden=false
- }
  hideTip(prefix){
   const n=$('notification')
   if(n.textContent?.startsWith(prefix))n.classList.remove('show')

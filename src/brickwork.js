@@ -213,7 +213,7 @@ function brickSheet(){
    c.restore()
   }
   // Fine mineral variation. A single buffer keeps start-up predictable.
-  const rgba=c.getImageData(0,0,2048,2048),p=rgba.data
+  const rgba=c.getImageData(0,0,c.canvas.width,c.canvas.height),p=rgba.data
   for(let n=0;n<p.length;n+=4){
    const f=(r()-.5)*13
    p[n]+=f;p[n+1]+=f;p[n+2]+=f

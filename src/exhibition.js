@@ -2,6 +2,7 @@ import * as T from 'three'
 import {canvas,tex,faceUV,white} from './mesh.js'
 import {PI,min,cos,sin} from './math.js'
 import {letters} from './lettering.js'
+import {imageFor} from './delivery.js'
 
 const W=768,H=432
 async function picture(url){
@@ -17,7 +18,7 @@ class Exhibition{
   this.texture=tex(paper)
   m.prints=new T.MeshBasicMaterial({map:this.texture,toneMapped:false,side:T.DoubleSide})
   m.prints.userData.noCast=true
-  this.base=picture('data:image/webp;base64,'+globalThis.XJ_FILES['media/exhibit.webp']).catch(()=>null)
+  this.base=imageFor('media/exhibit.webp').catch(()=>null)
   this.key=null
  }
  async sync(album){

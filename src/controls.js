@@ -15,12 +15,12 @@ export class Controls{
    if(game.lastAction&&now-game.lastAction>19000)game.last=now-16
    game.lastAction=now
   }
-  const unlock=()=>{wake();game.audio.unlock()}
+  const unlock=()=>{if(!game.graphicsPaused&&!game.crash){wake();game.audio.unlock()}}
   window.addEventListener('focus',wake)
   document.addEventListener('wheel',wake,{passive:true,capture:true})
   window.addEventListener('keyup',e=>{this.keys.delete(e.code)})
   window.addEventListener('keydown',e=>{
-   if(game.saves?.open)return
+   if(game.graphicsPaused||game.crash||game.saves?.open)return
    unlock()
    if(e.metaKey||e.altKey||e.ctrlKey&&e.code!=='ControlLeft'&&e.code!=='ControlRight'&&!this.keys.has('ControlLeft')&&!this.keys.has('ControlRight'))return
    const field=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
@@ -51,7 +51,7 @@ export class Controls{
   window.addEventListener('blur',()=>{this.clear();if(!game.page&&game.restricted)game.open('pause');game.audio.quiet(true);game.save()})
   document.addEventListener('visibilitychange',()=>{
    if(document.hidden){game.sky?.finder?.pause?.();this.clear();game.save();game.audio.quiet(true);game.suspended=true}
-   else {game.last=performance.now();game.suspended=false}
+   else if(!game.graphicsPaused&&!game.crash&&game.loaded){game.last=performance.now();game.suspended=false}
   })
   window.addEventListener('pagehide',()=>game.save())
   document.addEventListener('contextmenu',e=>{if(e.target===canvas||e.target.closest('#touch'))e.preventDefault()})

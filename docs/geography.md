@@ -1,6 +1,6 @@
 # 地理资料与还原范围
 
-**本页记录第 62 版采用的资料。** 场景面向个人非商业娱乐。道路尺寸、进出口、楼高、树木和商场内部包含估算，不能据此判断现实通行、商户营业或土地边界。
+**本页记录第 63 版采用的资料。** 场景面向个人非商业娱乐。道路尺寸、进出口、楼高、树木和商场内部包含估算，不能据此判断现实通行、商户营业或土地边界。
 
 ## 先看教育路
 
@@ -65,7 +65,15 @@ z = (37.93 - lat) × 110995.24698691045
 | `map/gba.gz`、`shape.gz`、`fill.gz`、`roof.gz` | Yang 等 [GlobalBuildingAtlas](https://github.com/zhu-xlab/GlobalBuildingAtlas)，经 [TGE Labs](https://source.coop/tge-labs/globalbuildingatlas-lod1) 分发，[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)。提取本地轮廓、估计高度、压缩和剔除重叠模型，屋顶颜色来自影像色系估算。另以 Zhang、Zhao、Long 的 [CMAB](https://doi.org/10.17632/b4t2wxhn2y.1)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）复核部分城区轮廓。 |
 | `map/dem.gz` | [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM)，重投影、裁切和平滑。Contains modified Copernicus DEM data 2021. |
 | `map/cover.gz` | © [ESA WorldCover project](https://esa-worldcover.org/en/data-access) 2021 v200（CC BY 4.0）。重采样土地覆盖分类，并对特定地块调整。 |
-| `media/satellite.webp`、`latecounty.webp`、`map/green.gz`、`furrows.gz` | [Copernicus Sentinel-2](https://dataspace.copernicus.eu/explore-data/data-collections/sentinel-data/sentinel-2) L2A，经裁切、重投影、拼接及压缩。以绿光、红光、近红外和纹理方向辅助判断水域、植被及田垄。Contains modified Copernicus Sentinel data 2024, 2025 and 2026. |
+| `media/satellite.webp`、`latecounty.webp` 及其 `-lite.webp` 版本、`map/green.gz`、`furrows.gz` | [Copernicus Sentinel-2](https://dataspace.copernicus.eu/explore-data/data-collections/sentinel-data/sentinel-2) L2A，经裁切、重投影、拼接及压缩。以绿光、红光、近红外和纹理方向辅助判断水域、植被及田垄。Contains modified Copernicus Sentinel data 2024, 2025 and 2026. |
 | 画面与声音 | 天空及路面材质取自 [Poly Haven](https://polyhaven.com/license)（CC0），游戏展览图来自游戏实机。音效和音乐由 Web Audio 合成。字体 [Barlow](../licenses/Barlow.txt) 和 [Barlow Condensed](../licenses/BarlowCondensed.txt) 采用 SIL OFL。[Three.js](../licenses/Three.txt)、[fflate](../licenses/fflate.txt) 采用 MIT 许可。 |
+
+标准版的两期影像各为 3584 × 6042 像素。兼容版将同一地理范围重采样至 1195 × 2014，约 30 米一个像素。图像四边与原图对齐，建筑轮廓、道路和导航坐标不变。下列命令可从仓库中的标准图再生兼容版，编码结果可能随 ImageMagick 和 libwebp 版本略有差异。
+
+```sh
+for layer in satellite latecounty; do
+  magick "media/${layer}.webp" -filter Lanczos -resize '1195x2014!' -quality 82 -define webp:method=6 "media/${layer}-lite.webp"
+done
+```
 
 请保留各层来源和许可。项目没有统一开放授权，尤其需要保留建筑数据的非商业限制。

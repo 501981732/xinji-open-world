@@ -14,6 +14,7 @@
     "record:version": "node tools/record-release.mjs",
     "verify:history": "node tools/verify-releases.mjs",
     "test": "node tools/verify.mjs",
+    "test:delivery": "node tools/delivery-browser.mjs",
     "test:browser": "node tools/browser-test.mjs",
     "test:transfer": "node tools/transfer-browser.mjs",
     "check": "npm test && npm run build && npm run test:browser"

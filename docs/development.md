@@ -31,6 +31,7 @@ npm start
 | `npm run check` | 测试、正式构建、桌面 Chrome 实机验收 |
 | `npm run export:film -- --1080p` | 从正式版输出 95 秒影片《归途 · 辛集的一天》，含原声和片尾署名 |
 | `npm run test:browser -- --phone` | 在 390 × 844 触摸视口复测已构建的正式版 |
+| `npm run build:pages && npm run test:delivery` | 用实际发布包模拟 503、图形设备中断、连续重开和触屏操作。加 `-- --screens` 留存截图 |
 | `npm run test:transfer` | 在两个独立的浏览器环境中核对跨设备迁移、照片和恢复。加 `-- --file` 检查独立 HTML，或 `-- --viewer` 模拟受限窗口和本机数据库 |
 | `npm run verify:history -- --current` | 在完整克隆中核对标签、历版可玩文件和当前生成的 HTML |
 
@@ -62,6 +63,9 @@ git push --atomic origin main archive/playable refs/tags/v58
 [GitHub Actions 发布任务](https://github.com/501981732/xinji-open-world/actions/workflows/pages.yml)在每次推送到 `main` 后运行。测试通过才构建网站并发布到独立的 [xinji-play](https://github.com/501981732/xinji-play) 仓库。公开站点提供可运行的客户端、开放路网衍生文件、许可和版本信息。源码与版本记录保留在本仓库。短片独立放在 /film/，游戏首页不会下载影片。
 
 - 网址固定为 [501981732.github.io/xinji-play/](https://501981732.github.io/xinji-play/)。已打开的游戏保留当前会话，重新打开或刷新可加载新版本。短时间连续推送只发布最新提交。
-- 本地构建使用 `npm run build:pages`。仅 `.cache/site/` 进入公开仓库。发布任务末尾从实际 HTTPS 地址逐字节核对 HTML 和版本文件。
+- 本地构建使用 `npm run build:pages`。仅 `.cache/site/` 进入公开仓库。发布任务末尾从实际 HTTPS 地址核对 HTML、版本清单、两个数据包和五张独立图片，并检查影片的分段读取。
+- 首页按版本校验 `data/map.zip`、`data/surface.zip` 和当前模式的地表影像。每个文件 25 秒没有收到新数据才报错。已成功的文件保留在当前页面，点重试只补失败项。第二期卫星图与展览底图按需读取。离线版始终由同一份输入构建，所有资源内联。
+- `?lite=1` 固定兼容模式，`?lite=0` 固定标准模式，二者都可接 `#go=mall` 等地标卡。未指定时，粗指针且屏幕短边不超过 1024 CSS 像素的设备优先兼容模式。兼容模式单独限制纹理、阴影、分辨率和可见距离，保留标准模式下已保存的画质选项。
+- `webglcontextlost` 暂停并尝试保存，设备恢复后由玩家选择原地继续或重新进入。当前标签页通过 `sessionStorage` 记录最近的启动次数，正常运行 20 秒后清除。两次短时间内的启动都没有清除标记时，第三次在构建城市前等待玩家操作。浏览器禁用会话存储时跳过此保护，依旧禁止自动刷新。
 - 部署密钥仅授予站点仓库写权限，私钥放在当前仓库的 Actions Secret `XINJI_PAGES_DEPLOY_KEY` 中。无需个人访问令牌。站点仓库开启 Pages 并选择 `main` 的根目录。发布任务按白名单重建站点，请在源码仓库维护站点内容。
 - 如需重试，在 Actions 的 Publish Xinji game 中选择主分支重新运行。要回滚游戏，在源码仓库撤销对应的源码变更并推送到 `main`。站点和离线版分开保留存档，迁移前请先导出 ZIP。

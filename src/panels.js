@@ -273,6 +273,7 @@ export class Panel{
    case 'useReward':g.motion.car.color(g.result.color);p.paint=g.result.color;g.save();g.open(null);this.toast('已换装  ·  '+g.result.reward);break
    case 'mute':g.audio.muted=!g.audio.muted;g.save();this.pause();break
    case 'music':g.audio.channel(+v);g.audio.muted=false;this.pause();break
+   case 'graphicsMode':g.switchGraphics(!g.env.lite);break
    case 'quality':g.env.setQuality(['low','auto','high'][+v]);g.dirty=true;g.save();this.pause();break
    case 'period':g.period(+v);g.save();this.pause();break
    case 'sky':g.weather(+v);g.save();this.pause();break
@@ -603,7 +604,8 @@ export class Panel{
     ${choice('时段',radioBar(PERIODS,timeSlot(hr,sun),'period'))}
     ${choice('北京时间',`<div class="vol"><input id="daytime" type="range" min="0" max="1439" step="1" value="${Math.floor(hr*60)}" aria-label="北京时间（分钟）"><span id="dayText">${clockText(hr)}</span></div>`)}
     ${choice('时间流动',radioBar(['固定','移动时流动'],Number(p.autoTime),'flow'))}
-    ${choice('画质',radioBar(['流畅','均衡','精细'],['low','auto','high'].indexOf(e.quality),'quality'))}
+    ${e.lite?'':choice('画质',radioBar(['流畅','均衡','精细'],['low','auto','high'].indexOf(e.quality),'quality'))}
+    ${!g.active&&g.storage?choice(e.lite?'兼容模式':'标准模式',btn('graphicsMode',e.lite?'以标准模式重进':'以兼容模式重进','refresh','secondary')):''}
     ${section('声音')}
     ${choice('总音量',`<div class="vol">${btn('mute','',sound.muted?'mute':'sound','',0,'切换静音')}<input id="vol" type="range" min="0" max="100" value="${round(sound.volume*100)}" aria-label="总音量"><span id="volText">${round(sound.volume*100)}%</span></div>`)}
     ${choice('电台',radioBar(['关闭',...CHANNELS.slice(1)],sound.radio,'music'))}
