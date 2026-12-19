@@ -462,5 +462,13 @@
     "playable": "4f7a06e11cd2232768439dba91282309913cbdbb",
     "sha256": "e81a72ea0414d4828360d2ac48768e146ba8771cbd9547b02c35255439333202",
     "bytes": 15609430
+  },
+  {
+    "version": 59,
+    "description": "跨设备迁移旅程、相册和本机备份",
+    "source": "2eeb7c297dc8a37ca79f9cc178a9aaa81e34b786",
+    "playable": "d5ef09a814a4704d88986081a7ba0d6c1779ef36",
+    "sha256": "905fa516fcf75e83272d1c3d230daffe8175b77ade46f9983a3f4fd0573b7fe7",
+    "bytes": 15637130
   }
 ]
