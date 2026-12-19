@@ -1,13 +1,11 @@
 # 归途 · 辛集
 
-**第 57 版**　二楼夹梨宝及六款车内挂件
+**第 58 版**　苗家营百年梨园、四季游园与步道核对
 
-[下载本版游戏](./index.html)　·　[源码与操作说明](https://github.com/501981732/xinji-open-world/tree/main)　·　[版本记录](https://github.com/501981732/xinji-open-world/blob/main/docs/versions.md)
+[下载本版游戏](./index.html)　·　[本版源码](https://github.com/501981732/xinji-open-world/tree/b84aa83d14ec8f053087001f3b08662ba43e2edd)　·　[版本记录](https://github.com/501981732/xinji-open-world/blob/main/docs/versions.md)
 
-在 GitHub 预览页中选择下载原始文件，保存为 `index.html`。用启用了图形加速的桌面浏览器打开即可。所有运行资源都在这个文件里。测试旧版本时，建议使用单独的浏览器个人资料，以免旧版存档影响当前进度。
+在 GitHub 预览页选择 **Download raw file**，用启用图形加速的桌面浏览器打开下载的 HTML。全部游戏资源都在这个文件中。存档留在浏览器本地。试玩旧版本时请使用单独的浏览器个人资料。
 
-独立游戏文件有 15,594,756 字节。SHA-256 校验值为 `8f479cbbbbf0e9624e0586a959bca1b89cf6937ec8beef1293243ead2c972e35`。
-
-这条历史是原有可玩版本的补录。第 36 至 56 版入库时去除了两条公开 PDF 引用中的可选查询标识。历史地名及模型可能有误，请以最新校订为准。
+独立游戏文件有 15,609,430 字节。SHA-256 校验值为 `e81a72ea0414d4828360d2ac48768e146ba8771cbd9547b02c35255439333202`。
 
 仅供个人非商业游戏体验。© OpenStreetMap contributors（ODbL），GlobalBuildingAtlas（CC BY-NC 4.0），© ESA WorldCover project 2021。Contains modified Copernicus data. 更多来源及授权说明见[数据说明](https://github.com/501981732/xinji-open-world/blob/main/docs/geography.md)和游戏资料页。
