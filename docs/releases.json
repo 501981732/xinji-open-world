@@ -494,5 +494,13 @@
     "playable": "79a98621966edb4f52d4099138ba734a50aa3303",
     "sha256": "a9d67645fa47f50e117f4b7b6d42708825009687a1efa79be65e42d9a37cd8e2",
     "bytes": 15675071
+  },
+  {
+    "version": 63,
+    "description": "画面恢复后原地继续，手机默认兼容模式，网页版可以单独重试下载失败的资源",
+    "source": "3b0dde8e32168cc6200afbf0d0e8f094d10811fa",
+    "playable": "a806e163be62e1470567ab19d7fcea0218381725",
+    "sha256": "b893310f0ccc02a3172193d66568bbc61878172a175b6fbc86516e4ed47068a6",
+    "bytes": 16696714
   }
 ]
