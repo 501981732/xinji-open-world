@@ -4,7 +4,7 @@ import {RIDES} from './rideStops.js'
 import {TRIPS,POIS} from './places.js'
 
 export const KEY='xj.return.v1'
-export const fresh=()=>({slot:'',pears:{},journal:0,pup:false,fetches:0,artisan:{},rides:{},sedan:false,rideBrake:true,basket:0,visited:{},towns:{},scores:{},album:[],home:null,last:null,distance:0,top:0,drift:0,paint:0,volume:.51,mute:false,autoTime:true,season:0,spring:false,quality:'auto',tour:0,recents:[],favorites:[]})
+export const fresh=()=>({slot:'',pears:{},journal:0,pup:false,pupSweater:true,fetches:0,artisan:{},rides:{},sedan:false,rideBrake:true,basket:0,visited:{},towns:{},scores:{},album:[],home:null,last:null,distance:0,top:0,drift:0,paint:0,volume:.51,mute:false,autoTime:true,season:0,spring:false,quality:'auto',tour:0,recents:[],favorites:[]})
 
 export function sameSlot(profile,raw){
  if(!raw)return true
@@ -50,6 +50,7 @@ export function readProfile(src){
  }
  valid(count(p.season,3)&&count(p.paint,TRIPS.length)&&p.volume<=1&&count(p.tour,5)&&count(p.journal,0xffff))
  for(const name of ['sedan','rideBrake','autoTime','mute','pup'])p[name]=src[name]===true
+ p.pupSweater=src.pupSweater!==false
  p.quality=['auto','high','low'].includes(src.quality)?src.quality:'auto'
  p.spring=p.season===1
  p.pears=loadPears(src.pears)

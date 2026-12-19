@@ -1,3 +1,5 @@
+import {imageFor} from './delivery.js'
+import {indoor} from './dogPath.js'
 import {saveDialog} from './saveDialog.js'
 import {collection} from './pearGame.js'
 import {mallEntry,nearScreen} from './mallWalk.js'
@@ -59,6 +61,8 @@ export class Panel{
    case 'skyAction':g.sky.act(v);break
    case 'show':g.open(v);break
    case 'guide':this.guide(v);break
+   case 'pupOutfit':p.pupSweater=+v===1;g.save();g.dirty=true;this[g.page==='guaiguai'?'guaiguai':'pause']();break
+   case 'meetPup':g.open(null);g.buddy.toggle(true);break
    case 'bringPup':g.open(null);g.buddy.toggle();break
    case 'resume':g.open(null);break
    case 'expand':this.fullscreen();break
@@ -319,7 +323,7 @@ export class Panel{
    if(g.active)this.trip=TRIPS.find(t=>t.id===g.active.id)
    else if(prev==='result')this.trip=TRIPS.find(t=>t.id===g.result.id)
   }
-  if(['map','tasks','pause','garage','album','help','credits','result'].includes(page))this[page]()
+  if(['map','tasks','pause','garage','album','help','credits','result','guaiguai'].includes(page))this[page]()
  }
  map(){
   const g=this.game,a=this.atlas
@@ -591,7 +595,7 @@ export class Panel{
      ${btn('expand','切换全屏','expand','secondary')}
      ${btn('roadside','道路救援','refresh','secondary')}
      ${!g.active?btn('show','捎你一程','car','secondary','rides'):''}${g.active?btn('quit',g.active.type==='ride'?'结束行程':'结束挑战','close','secondary'):btn('toStart','回到皮革城','home','secondary')}
-     ${!g.restricted?btn('bringPup',g.buddy.enabled?'让小麦回家':'带小麦散步','paw','secondary'):''}
+     ${!g.restricted?btn('bringPup',g.buddy.enabled?'让乖乖回家':'带乖乖散步','paw','secondary'):''}
      ${!g.restricted?btn('screenFilm','看《归途》','play','secondary'):''}
      ${btn('saves','旅程存档','download','secondary')}${btn('show','地图与署名','info','secondary','credits')}
     </div>
@@ -601,6 +605,7 @@ export class Panel{
     ${section('世界',sun.date+'　日出 '+clockText(sun.rise+1/120)+'　日落 '+clockText(sun.set+1/120))}
     ${choice('季节',`<div class="pills">${[1,0,2,3].map(i=>btn('season',SEASONS[i].name,'',e.season===i?'active':'',i,SEASONS[i].date+' '+SEASONS[i].name)).join('')}</div>`)}
     ${choice('天气',radioBar(e.skies,e.weather,'sky'))}
+    ${choice('乖乖',radioBar(['不穿毛衣','穿毛衣'],Number(p.pupSweater!==false),'pupOutfit'))}
     ${choice('时段',radioBar(PERIODS,timeSlot(hr,sun),'period'))}
     ${choice('北京时间',`<div class="vol"><input id="daytime" type="range" min="0" max="1439" step="1" value="${Math.floor(hr*60)}" aria-label="北京时间（分钟）"><span id="dayText">${clockText(hr)}</span></div>`)}
     ${choice('时间流动',radioBar(['固定','移动时流动'],Number(p.autoTime),'flow'))}
@@ -631,9 +636,28 @@ export class Panel{
    this.choose(site)
   }else if(id==='bus'){
    g.open('map',true);this.action('tab','6')
-  }else if(['help','pause','rides','tasks','album','garage','map'].includes(id)){
+  }else if(['help','pause','rides','tasks','album','garage','map','guaiguai'].includes(id)){
    g.open(id,true)
   }
+ }
+ guaiguai(){
+  const g=this.game,off=g.restricted||indoor(g.p)||g.p.skating
+  const tip=off?'先回到室外自由漫步，点爪印就能叫它出来。':this.touch?
+   '点「扔球」，等乖乖把球叼回来。站在它身边，点「摸一摸」。':
+   '按 X 扔球。等它叼回来，走近按 H 摸摸头。'
+  $('menuContent').innerHTML=`<div class="meetPup">
+   <div class="pupPortrait"></div>
+   <section class="journey">
+    ${headline('归途 · 辛集　/　泰迪','带乖乖散步')}
+    <p>${tip}</p>
+    ${radioBar(['不穿毛衣','穿毛衣'],Number(g.profile.pupSweater!==false),'pupOutfit')}
+    ${off?btn('resume','继续游戏','play','primary'):btn('meetPup','叫乖乖过来','paw','primary')}
+   </section>
+  </div>`
+  const box=$('menuContent').querySelector('.pupPortrait')
+  imageFor(g.profile.pupSweater===false?'media/guaiguai-curls.webp':'media/guaiguai.webp').then(img=>{
+   img.alt='乖乖抬头看着你';box.append(img)
+  }).catch(()=>{box.hidden=true})
  }
  help(){
   const picks=[
@@ -648,13 +672,13 @@ export class Panel{
    ['orchard','百年梨园','选赏梨花或看挂果','sun'],
    ['sakura','府北街','沿樱花路走到教育路','pin'],
    ['tasks','路书与挑战','送画、采风、滑冰、空中穿环','tasks'],
-   ['pause','带小麦散步','回到室外，在设置里找爪印','paw']
+   ['guaiguai','带乖乖散步','扔个球给它，再摸摸头','paw']
   ]
   const links=picks.map(([id,name,tip,mark])=>btn('guide',`<span><b>${name}</b><small>${tip}</small></span>${icon('chevronR')}`,mark,'',id,name+' · '+tip)).join('')
   const layouts=[
    ['在路上',[['W A S D','油门、刹车和转向'],['Shift','加速、跑步或骑行助力'],['空格','手刹漂移，步行或骑行时跳跃'],['E','开门上下车，行驶中会先停车。再按一次取消停车，离车较远可召回。地图上搜「我的车」可找回停车位。'],['B','骑车或步行'],['F','起飞或在附近降落'],['空格 / Q','飞行中升高或下降'],['R','回到道路，飞行中拉高'],['H / L','鸣笛 / 开关车灯'],['滑冰馆','步行上冰，W 蹬冰，A / D 压弯，空格刹停']]],
    ['皮都手作',[['3','看手作册和图案，已收集的皮料可以反复使用。'],['回车','在原辅材料市场挑选边角料，到皮革城一楼的皮艺手作店拼贴。'],['拖放','把每片皮料拖到对应轮廓，压印后缀在背包上。手作册里可以更换或导出作品。']]],
-   ['看世界',[['电影','到万达三楼影城或北国商城售票大厅按回车，也可在暂停菜单看《归途》。空格暂停，左右换镜，P 照相。'],['6','去万达二楼夹梨宝。WASD 或点按瞄准盘，白圈变绿时按空格下爪。车库可换挂件。'],['5','带小狗一起散步，再按一次送它回家。X 朝空地扔球，H 唤回或摸头。上车或进馆后它会暂时离开。'],['取景','地图选「取景」后用左右键切换机位，拖动调整，T 改时段，Y 换天气，空格拍照。'],['地图','粘贴 Google Earth 长链接，点「俯瞰」查看同一位置。按 G 或点「影像对照」左右比较。'],['公交','地图选 2 路或 503 路。V 换座，空格暂停，M 选站或换乘，X 倍速，E 下车。'],['投篮','地图搜辛中公园，选择「投篮」。按住空格或力度条，在绿区松开。'],['拖动','环绕观察，步行时控制朝向'],['滚轮','拉近或拉远镜头'],['V','切换视角，含第一人称'],['C','向后看'],['T / Y','切换时间 / 天气'],['画质','均衡、精细会按显卡能力启用近景阴影和柔光。画面卡顿时用流畅。'],['N','切换电台'],['U','显示或隐藏界面'],['P','取景或退出，空格拍照'],['O','打开相册与足迹']]],
+   ['看世界',[['电影','到万达三楼影城或北国商城售票大厅按回车，也可在暂停菜单看《归途》。空格暂停，左右换镜，P 照相。'],['6','去万达二楼夹梨宝。WASD 或点按瞄准盘，白圈变绿时按空格下爪。车库可换挂件。'],['5','带泰迪乖乖一起散步，再按一次送它回家。X 朝空地扔球，H 唤回或摸头。上车或进馆后它会暂时离开。'],['取景','地图选「取景」后用左右键切换机位，拖动调整，T 改时段，Y 换天气，空格拍照。'],['地图','粘贴 Google Earth 长链接，点「俯瞰」查看同一位置。按 G 或点「影像对照」左右比较。'],['公交','地图选 2 路或 503 路。V 换座，空格暂停，M 选站或换乘，X 倍速，E 下车。'],['投篮','地图搜辛中公园，选择「投篮」。按住空格或力度条，在绿区松开。'],['拖动','环绕观察，步行时控制朝向'],['滚轮','拉近或拉远镜头'],['V','切换视角，含第一人称'],['C','向后看'],['T / Y','切换时间 / 天气'],['画质','均衡、精细会按显卡能力启用近景阴影和柔光。画面卡顿时用流畅。'],['N','切换电台'],['U','显示或隐藏界面'],['P','取景或退出，空格拍照'],['O','打开相册与足迹']]],
    ['找回家乡',[['M','地图选点、搜索村街或核对坐标'],['G','跟随导航自动驾驶，再按接管'],['X','切换领航速度'],['J','路书与挑战'],['2','车库换车与换色'],['4','捎你一程 · 驶入黄框停稳，接送乘客，收集留言。'],['Esc / K','暂停、返回和设置'],['公交','2 路进老城，503 路往位伯。车上按 M 可选站，停在共同站点时可以换乘。'],['地图','拖动平移，滚轮或双指缩放'],['小房子','把选中的地方标为我家'],['星标','把地点放进收藏']]]
   ]
   $('menuContent').innerHTML=`<div class="manual">${headline('XINJI　/　玩法指南','今天去哪儿？')}

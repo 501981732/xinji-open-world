@@ -58,7 +58,7 @@ jobs:
           base=https://501981732.github.io/xinji-play/
           verify_assets() {
             local path revision
-            for path in data/map.zip data/surface.zip media/{satellite,satellite-lite,latecounty,latecounty-lite,exhibit}.webp; do
+            for path in data/map.zip data/surface.zip media/{satellite,satellite-lite,latecounty,latecounty-lite,exhibit,guaiguai,guaiguai-curls}.webp; do
               revision=$(sha256sum ".cache/site/$path" | cut -c1-16)
               curl -fsS --compressed --max-time 45 -o "$RUNNER_TEMP/asset" "${base}${path}?v=$revision" &&
                 cmp -s ".cache/site/$path" "$RUNNER_TEMP/asset" || return 1

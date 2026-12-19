@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {Pup} from './pup.js'
-import {Trail,companySpot,indoor,straight,throwPlan,atTime} from './dogPath.js'
+import {Trail,companySpot,indoor,straight,throwPlan,atTime,ballRadius} from './dogPath.js'
 import {abs,min,max,clamp,smooth,damp,turn,wrap,mix,sin,cos,ease,ahead,bearing,dist,dist2} from './math.js'
 import {Kit} from './mesh.js'
 import {reach} from './human.js'
@@ -10,15 +10,15 @@ const wrist=new T.Vector3(),goal=new T.Vector3()
 
 function toy(){
  const mesh=new T.Group()
- const skin=new T.Mesh(new T.SphereGeometry(.059,20,14),new T.MeshStandardMaterial({color:0xe2ee45,roughness:.86}))
+ const skin=new T.Mesh(new T.SphereGeometry(ballRadius,20,14),new T.MeshStandardMaterial({color:0xe2ee45,roughness:.86}))
  skin.castShadow=skin.receiveShadow=true
  mesh.add(skin)
  const pts=[]
  for(let i=0;i<80;i++){
   const a=i*Math.PI/40,h=.64*sin(a*2)
-  pts.push(new T.Vector3(.059*cos(h)*sin(a),.059*sin(h),.059*cos(h)*cos(a)))
+  pts.push(new T.Vector3(ballRadius*cos(h)*sin(a),ballRadius*sin(h),ballRadius*cos(h)*cos(a)))
  }
- const seams=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),76,.0025,5,true),new T.MeshStandardMaterial({color:0xfffcdf}))
+ const seams=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),76,.0017,5,true),new T.MeshStandardMaterial({color:0xfffcdf}))
  mesh.add(seams)
  return mesh
 }
@@ -47,13 +47,13 @@ function windUp(man,u){
 function rubHead(man,dog,t){
  const a=ease(.0,.49,t)*(1-ease(1.53,1.99,t))
  const wave=sin(t*12.6)
- man.hips.position.y-=.267*a
- man.hips.position.z+=.139*a
- man.spine.rotation.x-=.802*a
+ man.hips.position.y-=.395*a
+ man.hips.position.z+=.125*a
+ man.spine.rotation.x-=.875*a
  man.head.rotation.x+=.269*a
  man.head.rotation.y-=.16*a
  for(let s of ['L','R']){
-  const [hip,knee]=reach(.14*a,man.hips.position.y-.099)
+  const [hip,knee]=reach(.125*a,man.hips.position.y-.099)
   man['thigh'+s].rotation.x=hip
   man['shin'+s].rotation.x=knee
   man['foot'+s].rotation.x=-hip-knee
@@ -61,7 +61,7 @@ function rubHead(man,dog,t){
  man.armL.rotation.x+=.639*a
  man.foreL.rotation.x+=.168*a
  // Solve the upper arm and forearm against an actual moving point on the head.
- dog.head.localToWorld(goal.set(.01,.122+.02*wave,.014+.042*wave))
+ dog.head.localToWorld(goal.set(.003,.134+.004*wave,.012+.036*wave))
  man.spine.worldToLocal(goal)
  const arm=man.armR,fore=man.foreR
  const to=goal.clone().sub(arm.position)
@@ -98,14 +98,14 @@ export class BallFriend{
   if(this.phase!=='heel'||dist(this.g.p,this.d)>2.39)return '唤回'
   return '摸一摸'
  }
- get status(){return this.pat?'摇尾巴':this.wind&&this.wind<.42?'抛球':({pickup:'叼球',chase:'追球',bring:'回来了',give:'接住了',approach:'过来'})[this.phase]||'小麦'}
+ get status(){return this.pat?'摇尾巴':this.wind&&this.wind<.42?'抛球':({pickup:'叼球',chase:'追球',bring:'回来了',give:'接住了',approach:'过来'})[this.phase]||'乖乖'}
  init(){
   if(this.pup)return
   const m=this.g.env.mats
   this.pup=new Pup(m.pelt)
-  this.shadow=shade(m,.946,1.18)
+  this.shadow=shade(m,.65,.86)
   this.toy=toy()
-  this.dot=shade(m,.256,.228)
+  this.dot=shade(m,.176,.152)
   this.toy.visible=this.dot.visible=false
   this.group.add(this.pup.mesh,this.toy,this.shadow,this.dot)
  }
@@ -115,18 +115,18 @@ export class BallFriend{
   this.stuck=0
  }
  reset(){
-  this.live=false;this.group.visible=false
+  this.live=false;this.welcome=false;this.group.visible=false
   this.phase='heel';this.since=this.wind=this.pat=this.stuck=this.cool=this.wait=0
   this.shot=null;this.carry=false;this.retry=0;this.trail.clear()
   this.tags=0;this.prevPlan=0;this.time=0;this.target=null;this.focus=null;this.follow=null;this.manual=false
  }
- toggle(){
+ toggle(welcome=false){
   const g=this.g
-  if(this.enabled){
+  if(this.enabled&&!welcome){
    g.profile.pup=false;this.reset()
-   g.ui.toast('小麦先回家了');g.save();return
+   g.ui.toast('乖乖先回家了');g.save();return
   }
-  if(g.restricted||indoor(g.p)){g.ui.toast('自由漫步时，在室外唤小麦出来');return}
+  if(g.restricted||indoor(g.p)){g.ui.toast('自由漫步时，在室外唤乖乖出来');return}
   if(g.p.mode!=='walk')g.motion.change('walk')
   if(!this.outside)return
   if(g.motion.parked&&dist2(g.motion.parked,g.p)<14){
@@ -136,16 +136,18 @@ export class BallFriend{
   g.profile.pup=true
   this.reset()
   this.recall(false)
-  g.ui.toast(g.ui.touch?'小麦来啦  ·  点击扔球，一起玩接球':'小麦来啦  ·  X 扔球    H 摸头或唤回    5 送它回家',3.4)
+  this.welcome=true
+  g.ui.toast(g.ui.touch?'乖乖来啦  ·  点击扔球，一起玩接球':'乖乖来啦  ·  X 扔球    H 摸头或唤回    5 送它回家',3.4)
   g.save()
  }
  recall(ask=true){
   const g=this.g,p=g.p
   if(!this.available||this.locked)return
+  this.welcome=false
   this.shot=null;this.carry=false;this.wind=0
   if(ask&&this.live&&this.phase==='heel'&&dist(p,this.d)<2.39&&p.speed<1.9&&!p.zJump){
    const h=g.motion.camera.yaw
-   const a=ahead(p,h,.788,.312)
+   const a=ahead(p,h,.682,.275)
    if(straight(g.geo,g.motion.parked,p,a,.242)){
     this.manual=false;this.setPhase('approach')
     this.patPoint=a;this.patHeading=h
@@ -162,12 +164,18 @@ export class BallFriend{
  toss(){
   if(!this.available||this.phase!=='heel'||this.wind||this.locked)return
   const g=this.g,p=g.p
-  if(p.zJump||!this.live){g.ui.toast('站稳后，等小麦过来再扔球');return}
+  if(p.zJump||!this.live){g.ui.toast('站稳后，等乖乖过来再扔球');return}
   const h=g.motion.camera.yaw
-  const start={...ahead(p,h,.458,.35),y:p.y+1.37}
-  const probe=throwPlan(g.geo,g.motion.parked,start,h,g.env.weather===2)
+  // Beside a door there may be no space for a right-handed throw straight
+  // ahead. Turn the whole stance before releasing, never spawn inside a car.
+  let probe
+  for(const turn of [0,-.33,.33,-.56,.56]){
+   const start={...ahead(p,h+turn,.458,.35),y:p.y+1.37}
+   probe=throwPlan(g.geo,g.motion.parked,start,h+turn,g.env.weather===2)
+   if(probe)break
+  }
   if(!probe){g.ui.toast('前面不好接，转向一片空地再试试');return}
-  p.h=probe.h;p.speed=0;this.manual=false
+  p.h=probe.h;p.speed=0;this.manual=false;this.welcome=false
   this.fireAt=probe.h;this.wind=.0001;this.cool=2
   if(g.motion.camera.mode===1)g.motion.camera.mode=0
  }
@@ -176,7 +184,7 @@ export class BallFriend{
   this.shot=throwPlan(g.geo,g.motion.parked,hand,this.fireAt,g.env.weather===2)
   if(!this.shot){g.ui.toast('换个方向，往空地上扔');this.wind=0;return}
   this.setPhase('chase')
-  g.ui.hideTip('小麦来啦')
+  g.ui.hideTip('乖乖来啦')
   g.audio.pup('call')
   g.audio.burst(860,.17,.102)
   this.bounce=0
@@ -234,7 +242,7 @@ export class BallFriend{
    const end=this.shot.end
    mark=end
    const gap=dist(d,end)
-   if(gap<.46){
+   if(gap<.276){
     mark={...d};face=end
     if(this.since>this.shot.time-.21&&abs(wrap(bearing(d,end)-d.h))<.21)this.setPhase('pickup')
    }
@@ -276,7 +284,9 @@ export class BallFriend{
    const h=bearing(d,target)
    d.h=turn(d.h,h,14.5,dt)
    d.speed=damp(d.speed,speed*clamp((1.466-abs(wrap(d.h-h)))*1.65),12.7,dt)
-   const advance=min(gap,d.speed*dt)
+   // Stop with the mouth above the ball even after a long phone frame.
+   const stop=state==='chase'&&target===this.shot.end ? .26 : 0
+   const advance=min(gap-stop,d.speed*dt)
    if(advance>.00001){
     const q=ahead(d,h,advance)
     if(straight(g.geo,car,d,q)){
@@ -298,12 +308,13 @@ export class BallFriend{
   if(this.stuck>3.76||distToPlayer>38){this.reset();return}
   if(this.shot&&this.since>23)this.endGame()
   d.low=(this.phase==='pickup'&&this.since<.40)||(this.phase==='give'&&this.since>.13)
-  d.pat=this.pat>0
+  d.pat=this.pat>0;d.stroke=this.pat
   d.sit=(this.phase==='heel'&&this.wait>2.34)||(this.pat>.09)
-  d.sniff=this.phase==='heel'&&!d.sit&&this.wait>.84&&this.wait<1.96&&this.cool<=0
+  d.greet=this.welcome?ease(.62,1.64,this.time)*(1-ease(2.3,3.2,this.time)):0
+  d.sniff=!this.welcome&&this.phase==='heel'&&!d.sit&&this.wait>.84&&this.wait<1.96&&this.cool<=0
   d.carry=this.carry;d.happy=this.cool>0||this.wind||d.carry
   d.look=stopped&&this.phase==='heel'?wrap(bearing(d,p)-d.h):0
-  d.uplift=d.low||d.sniff?0:d.pat?.102:d.carry?.043:this.wait>.24?.36:.03
+  d.uplift=d.low||d.sniff?0:d.pat?.146:d.carry?.043:this.welcome?.226:this.wait>.24?.36:.03
  }
  // A low tracking shot leaves the player free to move or orbit at any time.
  camera(dt,input){
@@ -311,7 +322,8 @@ export class BallFriend{
   const g=this.g,p=g.p,d=this.d,cam=g.env.camera,m=g.motion.camera
   const greeting=this.pat>0,fetch=!!this.shot
   if(m.dragging||input.rx||input.ry||input.gas||input.lr||input.stop||m.mode>=2)this.manual=true
-  let enabled=(greeting||fetch)&&!this.manual&&p.speed<.23
+  if(this.manual||p.speed>.23||this.time>3.3)this.welcome=false
+  let enabled=(greeting||fetch||this.welcome)&&!this.manual&&p.speed<.23
   if(m.mode===2||!enabled&&!this.follow){this.follow=null;return}
   const portrait=clamp((1.25-cam.aspect)*1.3)
   if(!this.follow)this.follow={pos:cam.position.clone(),aim:new T.Vector3(),strength:0}
@@ -319,21 +331,26 @@ export class BallFriend{
   if(enabled){
    let position,look,level
    const floor=d.y
-   if(greeting){
-    const h=this.patHeading,distBack=-.567+portrait*.115,side=1.579+portrait*.54
+   if(this.welcome){
+    const h=bearing(d,p),gap=dist(d,p)
+    position=ahead(d,h,min(1.05+.31*portrait,gap-.26),-.16+.096*portrait)
+    level=floor+.584+.132*portrait
+    look=ahead(d,h,.173);look.y=floor+.306
+   }else if(greeting){
+    const h=this.patHeading,distBack=-.374+portrait*.113,side=1.207+portrait*.656
     position=ahead(p,h,-distBack,-side)
-    level=p.y+.871+portrait*.15
-    look=ahead(p,h,.377,.122);look.y=p.y+.78
+    level=p.y+.536+portrait*.129
+    look=ahead(p,h,.414,.127);look.y=p.y+.507
    }else{
     const h=this.shot.h,l=dist(d,p),side=ease(3.11,8.1,l),slow=1-ease(2.4,7.9,d.speed)
-    const radius=2.87+1.49*portrait-.96*slow*side
+    const radius=2.45+1.31*portrait-.884*slow*side
     const flank=.78+.68*side+.76*slow*side
     position=ahead(d,h,-radius,-flank)
     const near=1-ease(1.6,6,l)
-    const beside=ahead(d,h,-.94-portrait*.69,-2.14-portrait*.68)
+    const beside=ahead(d,h,-.826-portrait*.69,-1.72-portrait*.61)
     position.x=mix(position.x,beside.x,near);position.z=mix(position.z,beside.z,near)
-    level=floor+1.14+portrait*.48+.25*(1-side)+.22*(1-slow)
-    look={x:mix(d.x,p.x,near*.203),y:floor+.59+.13*near+.1*portrait,z:mix(d.z,p.z,near*.203)}
+    level=floor+.815+portrait*.46+.19*(1-side)+.22*(1-slow)
+    look={x:mix(d.x,p.x,near*.203),y:floor+.39+.104*near+.1*portrait,z:mix(d.z,p.z,near*.203)}
     if(this.phase==='chase'){
      const ball=this.toy.position
      look.x+=clamp((ball.x-d.x)*.19,-1.12,1.12)
@@ -382,9 +399,10 @@ export class BallFriend{
    if(this.tags>-.32)g.audio.pup('bell')
    this.tags=.32+3.29/(d.speed+2)
   }
+  puppy.sweater.visible=g.profile.pupSweater!==false
   puppy.pose(dt,d)
-  puppy.mesh.position.set(d.x,d.y+.013,d.z);puppy.mesh.rotation.y=-d.h
-  this.shadow.position.set(d.x,d.y+.009,d.z);this.shadow.rotation.y=-d.h
+  puppy.mesh.position.set(d.x,d.y+.001,d.z);puppy.mesh.rotation.y=-d.h
+  this.shadow.position.set(d.x,d.y-.024,d.z);this.shadow.rotation.y=-d.h
   const m=g.motion.walker.person
   if(this.pat){
    this.pat+=dt

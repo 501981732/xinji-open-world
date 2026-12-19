@@ -176,15 +176,43 @@ export function buildMats(env,geo){
     outgoingLight+=vec3(.043,.038,.038)*(.18+.82*bright)*(.46*fresnel+pow(shine,13.));
    }else outgoingLight+=pigment*(.078*bright+.017);
   `})
-  // Short, sloping tufts stay attached to the unposed fur, even at a gallop.
- m.pelt=paint(diffuse(),'fur',U,{head:true,varying:'varying vec3 xjDog;',move:'xjDog=position;',light:`
-   vec2 fur=vec2((xjDog.x+xjDog.y*.87+xjDog.z*.31)*425.,(xjDog.z-xjDog.y*.26)*114.);
-   float tufts=xjHash(floor(fur+vec2(sin(fur.y*.47)*.56,0.)))-.5;
-   float detail=1.-smoothstep(.56,2.71,max(fwidth(fur.x),fwidth(fur.y)));
-   float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.7);
-   float fibre=xjHash(floor(fur*vec2(.56,.72)))-.5;
-   outgoingLight*=1.+(tufts*.211+fibre*.108)*detail+.021*fibre;
-   outgoingLight+=diffuseColor.rgb*((.075+(.193+.047*fibre)*rim)*(1.-xjNight)+.021);
+ // Rest-space curls stay on the coat as the ears and legs swing. Fade
+ // fine highlights before the hairs become smaller than a screen pixel.
+ m.pelt=paint(diffuse(),'fur',U,{head:true,varying:'varying vec4 xjDog; varying float xjStrand;',move:'xjDog=vec4(position,-uv.x);xjStrand=uv.y;',light:`
+   vec3 view=normalize(vViewPosition);
+   float rim=pow(clamp(1.-abs(dot(normal,view)),0.,1.),2.7);
+   float bright=1.-xjNight;
+   if((xjDog.w>.5&&xjDog.w<1.5)||xjDog.w>3.5){
+    vec3 f=xjDog.xyz*208.;
+    float lod=1.-smoothstep(.46,2.33,length(fwidth(f)));
+    vec3 waves=sin(f+1.16*cos(f.zxy*.68)+.65*sin(f.yzx*1.46));
+    float curl=dot(waves.xyz,waves.yzx)*.36;
+    vec2 line=vec2(f.x-.44*f.y+.65*f.z,f.y+.58*f.z)+waves.xz*.72;
+    float lock=cos(3.91*line.x+1.9*sin(line.y*2.4)+curl);
+    float fibre=xjHash(floor(line*vec2(4.7,2.7)))-.5;
+    float variation=.345*curl+.126*lock+.347*fibre;
+    if(xjDog.w>3.5){
+     float along=xjDog.w-4.;
+     float strand=xjStrand+.097*sin(7.1*along+xjStrand*3.54);
+     float hairs=sin(strand*23.+sin(strand*35.)*.75);
+     if(abs(strand)>.84-.056*hairs||along>.81+.144*hairs)discard;
+     variation+=.24*hairs;
+     outgoingLight=mix(outgoingLight,diffuseColor.rgb*(.122+.804*bright),.23);
+    }
+    outgoingLight*=1.+lod*variation;
+    outgoingLight+=diffuseColor.rgb*((.091+(.295+.072*lod*fibre)*rim)*bright+.022);
+   }else if(xjDog.w>2.5){
+    vec2 st=vec2(xjDog.x+xjDog.z*.69,xjDog.y+xjDog.z*.33)*vec2(968.,1134.);
+    float detail=1.-smoothstep(.88,4.,max(fwidth(st.x),fwidth(st.y)));
+    float rib=cos(st.x+.73*sin(st.y)*sin(st.x*.5));
+    float yarn=xjHash(floor(st*1.21))-.5;
+    outgoingLight*=1.+(.118*rib+.18*yarn)*detail;
+    outgoingLight+=diffuseColor.rgb*(.088*bright+.031+.147*rim);
+   }else if(xjDog.w>1.5){
+    vec3 ref=reflect(-view,normal);
+    float glint=pow(max(0.,dot(ref,normalize(vec3(-.45,.63,.62)))),33.);
+    outgoingLight+=vec3(.71,.81,.91)*(.063*glint+.024*rim+.009*max(0.,ref.y))*(.31+.69*bright);
+   }
   `})
  m.hall=basic({toneMapped:false})
  m.exhibitWall=paint(diffuse(),'exhibit_wall',U,{

@@ -128,7 +128,8 @@ export class Trail{
 // Compute a short flight in fixed 1/120 s steps so preview and playback
 // have identical ground bounces on a slow phone and on a high-refresh GPU.
 // The whole fetch path is checked before the player lets go of the ball.
-const rate=120,ballRadius=.059
+const rate=120
+export const ballRadius=.039
 export function lob(g,car,start,h,v,wet=false){
  let p={x:start.x,y:start.y,z:start.z},vy=2.54+v*.14
  const path=[p],impacts=[]

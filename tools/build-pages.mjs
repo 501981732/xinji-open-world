@@ -25,7 +25,7 @@ const pack=paths=>Buffer.from(zipSync(Object.fromEntries(paths.map(k=>[k,binary(
 }))
 publish('data/map.zip',pack(Object.keys(packed).filter(k=>k.startsWith('map/'))))
 publish('data/surface.zip',pack(['afternoon','sunset','cloudy','asphalt','meadow','concrete'].map(k=>'media/'+k+'.webp')))
-for(const name of ['satellite','satellite-lite','latecounty','latecounty-lite','exhibit']){
+for(const name of ['satellite','satellite-lite','latecounty','latecounty-lite','exhibit','guaiguai','guaiguai-curls']){
  const path='media/'+name+'.webp'
  publish(path,binary(path))
 }

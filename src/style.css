@@ -1515,3 +1515,20 @@ body:has(#hud:not([hidden]) :is(#tipCraft,#tipFilm,#tipPear):not([hidden])) #not
  .saveActions button{padding:9px}
  .saveOption{flex-wrap:wrap;gap:6px}
 }
+
+#menuContent .meetPup{width:min(904px,100%);display:flex;align-items:center;gap:clamp(22px,5vw,64px)}
+.meetPup .pupPortrait{flex:1.16;aspect-ratio:1.23;border-radius:18px;overflow:hidden}
+.pupPortrait img{display:block;width:100%;height:100%;object-fit:cover}
+.meetPup .journey{flex:1}
+.meetPup .pills{margin:0 0 20px;width:fit-content}
+#menuContent .meetPup p{margin:15px 0 23px;text-wrap:pretty}
+@media(max-width:680px) and (orientation:portrait){
+ #menuContent .meetPup{flex-direction:column;max-width:440px;align-items:stretch}
+ .meetPup .pupPortrait{flex:none;aspect-ratio:1.38;max-height:42vh}
+ .meetPup .primary{width:100%}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #menuContent .meetPup{padding:10px 0;max-width:800px}
+ .meetPup .pupPortrait{max-height:62vh}
+ #menuContent .meetPup p{margin:8px 0 16px}
+}
