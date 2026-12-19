@@ -31,7 +31,7 @@ export class Skin extends Batch{
  vertex([x,y,z],n,c,u,v){
   const k=this.weight?this.weight(x,y,z):0
   this.ids.push(this.idx,this.other,0,0);this.weights.push(1-k,k,0,0)
-  super.vertex([x+this.v.x,y+this.v.y,z+this.v.z],n,c,u,v)
+  super.vertex([x+this.v.x,y+this.v.y,z+this.v.z],n,c,this.kind?-this.kind:u,v)
  }
  // Each section is height, half-width, depth, centre z, ambient factor, x-origin.
  // With a squarish profile a jacket or sole keeps a sewn edge instead of tubing.

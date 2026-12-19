@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {applique} from './satchel.js'
 import {abs,dist} from './math.js'
 import {landing,inRetail,hallPoint,RETAIL} from './concourse.js'
 import {byId} from './places.js'
@@ -207,14 +208,7 @@ export class Artisan{
    const art=tex(badgeArt(id,512))
    const m=new T.MeshLambertMaterial({map:art,alphaTest:.56,emissive:0x181616,emissiveMap:art})
    const o=this.patch=new T.Mesh(new T.PlaneGeometry(.148,.148,12,14),m)
-   const v=o.geometry.getAttribute('position')
-   for(let i=0;i<v.count;i++){
-    const u=v.getX(i),y=v.getY(i)
-    v.setZ(i,-u*u*.756-.058*y-1.72*y*y)
-   }
-   o.geometry.computeVertexNormals()
-   o.position.set(0,.31,.285);o.receiveShadow=true
-   player.spine.add(o)
+   applique(o,player)
   }
   this.g.dirty=true
  }

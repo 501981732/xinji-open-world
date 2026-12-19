@@ -146,18 +146,40 @@ export function buildMats(env,geo){
  const overlay=(mat,f=-1,order=1)=>{mat.polygonOffset=true;mat.polygonOffsetFactor=f;mat.polygonOffsetUnits=f;mat.userData.noCast=true;mat.userData.order=order;return mat}
  m.fleet=fleetMaterial(env)
  m.solid=paint(diffuse(),'streets',U,{head:true})
- m.fiber=paint(diffuse(),'tailor',U,{head:true,varying:'varying vec3 xjThread;',move:'xjThread=position;',light:`
+ m.fiber=paint(diffuse(),'tailor',U,{head:true,varying:'varying vec3 xjThread; varying float xjFinish;',move:'xjThread=position; xjFinish=max(0.,-uv.x);',light:`
    vec2 yarn=vec2(xjThread.x+xjThread.z*.43,xjThread.y-xjThread.z*.34);
-   float weave=(sin(yarn.x*2420.)*sin(yarn.y*2400.)*.087+(xjHash(floor(yarn*473.))-.5)*.174);
-   float fibre=xjHash(floor(gl_FragCoord.xy*.96))-.5;
    float lod=1.-smoothstep(.0011,.0036,max(fwidth(yarn.x),fwidth(yarn.y)));
-   outgoingLight*=1.+weave*lod;
-   outgoingLight+=vec3(.48,.44,.33)*pow(max(0.,dot(normal,normalize(vec3(.47,.67,.83)))),9.)*.039*lod;
-   float fresnel=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
-   outgoingLight*=.99+.069*fibre;
-   outgoingLight+=diffuseColor.rgb*((.088+.166*fresnel)*(1.-xjNight)+.015);
+   vec3 eye=normalize(vViewPosition);
+   float fresnel=pow(1.-abs(dot(normal,eye)),3.);
+   float shine=max(0.,dot(normal,normalize(eye+vec3(-.49,.83,.41))));
+   float bright=1.-xjNight;
+   vec3 pigment=diffuseColor.rgb;
+   if(xjFinish<.5){
+    float weave=sin(yarn.x*2270.)*sin(yarn.y*2160.)*.082+(xjHash(floor(yarn*473.))-.5)*.14;
+    outgoingLight*=1.+weave*lod;
+    outgoingLight+=pigment*((.135+.207*fresnel)*bright+.019);
+    outgoingLight+=vec3(.48,.57,.66)*pow(shine,13.)*.022*bright;
+   }else if(xjFinish<1.5){
+    // Warm, soft fill under the peak of the cap. No fabric noise on skin.
+    outgoingLight+=pigment*vec3(1.05,.86,.78)*(.155*bright+.026);
+    outgoingLight+=vec3(1.,.78,.62)*(.006+.03*bright)*pow(shine,19.);
+    outgoingLight+=vec3(.118,.043,.017)*bright*fresnel;
+   }else if(xjFinish<2.5){
+    float grain=xjHash(floor(yarn*675.+sin(yarn.yx*407.)))-.5;
+    outgoingLight*=1.+grain*.224*lod;
+    outgoingLight+=pigment*(.096*bright+.021);
+    outgoingLight+=vec3(1.,.85,.62)*(.016+.076*bright)*(pow(shine,26.)+.68*fresnel);
+   }else if(xjFinish<4.5){
+    float spec=xjFinish<3.5?.69:.27;
+    outgoingLight+=pigment*(.199+.167*fresnel);
+    outgoingLight+=vec3(1.,.954,.89)*spec*(.099+.901*bright)*(pow(shine,74.)+.24*fresnel);
+   }else if(xjFinish<5.5){
+    float strand=xjHash(floor(yarn*vec2(1012.,69.)))-.5;
+    outgoingLight*=1.+strand*lod*.176;
+    outgoingLight+=vec3(.043,.038,.038)*(.18+.82*bright)*(.46*fresnel+pow(shine,13.));
+   }else outgoingLight+=pigment*(.078*bright+.017);
   `})
- // Short, sloping tufts stay attached to the unposed fur, even at a gallop.
+  // Short, sloping tufts stay attached to the unposed fur, even at a gallop.
  m.pelt=paint(diffuse(),'fur',U,{head:true,varying:'varying vec3 xjDog;',move:'xjDog=position;',light:`
    vec2 fur=vec2((xjDog.x+xjDog.y*.87+xjDog.z*.31)*425.,(xjDog.z-xjDog.y*.26)*114.);
    float tufts=xjHash(floor(fur+vec2(sin(fur.y*.47)*.56,0.)))-.5;

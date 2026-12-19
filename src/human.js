@@ -1,6 +1,9 @@
 import * as T from 'three'
+import {satchel,packJoint} from './satchel.js'
+import {dress} from './wardrobe.js'
+import {portrait} from './portrait.js'
 import {joints,Skin as Tailor} from './body.js'
-import {col,white,tint,blend,lineShape} from './mesh.js'
+import {tint,blend,lineShape} from './mesh.js'
 import {random,choice,PI,TAU,sin,cos,atan2,hypot,clamp,abs,mix,damp,smooth,max,min,hash} from './math.js'
 
 // Original articulated figures. A single contiguous sleeve blends across the
@@ -32,11 +35,16 @@ function rig(owner,p){
  bone('hips',null,0,.91,0)
  bone('spine','hips',0,.068,0)
  bone('head','spine',0,.539,-.024)
+ if(p.hero){
+  bone('blink','head',0,.1004,0)
+  packJoint(bone)
+ }
  for(let s of sides){
   const key=sideId(s)
   bone('arm'+key,'spine',s*p.arm,shoulder,0)
   bone('fore'+key,'arm'+key,0,-.306,0)
   bone('hand'+key,'fore'+key,0,-.245,0)
+  if(p.hero)bone('fingers'+key,'hand'+key,s*.006,-.083,-.004)
   bone('thigh'+key,'hips',s*(p.woman?.092:.097),0,0)
   bone('shin'+key,'thigh'+key,0,-A,0)
   bone('foot'+key,'shin'+key,0,-B,0)
@@ -45,6 +53,7 @@ function rig(owner,p){
 }
 
 function head(m,p){
+ if(p.hero)return portrait(m,p)
  const {cap,haircut,skin,woman,old,glasses,hairStyle}=p
  const high=m.hi,N=high?24:9
  m.on('head')
@@ -123,7 +132,7 @@ function head(m,p){
   }
  }
  if(cap){
-  const cream=p.hero?0xffedc9:0xccccbb
+  const cream=0xccccbb
   m.cloth([[.157,.101,.122,.009,.68],[.166,.104,.127,.009,.936],[.213,.095,.112,.011,1.13],[.248,.061,.075,.01,1.09],[.259,.023,.035,.014,1.187]],cap,N,.91)
   m.ellipsoid(0,.149,-.119,.096,.0084,.078,cap,N,5)
   if(high){
@@ -141,29 +150,14 @@ function head(m,p){
 
 
 function backpack(m,p){
- const {pack:c,hero}=p
- const edge=tint(c,.481),thread=blend(c,0xfae0af,.283),strap=hero?0x50362a:tint(c,.41)
- const stud=hero?0xbba075:0x9e9c90
- m.cloth([[.025,.108,.049,.174,.46],[.041,.136,.071,.176,.864],[.122,.142,.078,.181,.958],[.267,.133,.084,.181,1],[.361,.132,.072,.172,1.136],[.403,.112,.065,.172,1],[.418,.091,.046,.169,.859]],c,hero?28:14,.48)
+ const {pack:c}=p
+ const edge=tint(c,.481),thread=blend(c,0xfae0af,.283),strap=tint(c,.41)
+ const stud=0x9e9c90
+ m.cloth([[.025,.108,.049,.174,.46],[.041,.136,.071,.176,.864],[.122,.142,.078,.181,.958],[.267,.133,.084,.181,1],[.361,.132,.072,.172,1.136],[.403,.112,.065,.172,1],[.418,.091,.046,.169,.859]],c,14,.48)
  if(m.hi){
   m.cloth([[.044,.122,.027,.251,.662],[.065,.125,.039,.251,.904],[.164,.115,.034,.254,.99],[.183,.104,.031,.252,.916]],tint(c,.836),12,.479)
-  m.cloth([[.218,.119,.031,.244,.784],[.241,.134,.026,.247,1.03],[.361,.136,.06,.21,1.089],[.387,.128,.058,.191,1.01],[.409,.114,.058,.175,.929]],tint(c,1.143),hero?28:14,.512)
-  if(hero){
-   const seam=blend(thread,0xf8d5a1,.279),border=tint(c,.785)
-   lineShape(m,[[-.125,.248,.263],[-.112,.226,.27],[-.094,.217,.272],[.094,.217,.272],[.112,.226,.27],[.125,.248,.263]],.0024,border,6)
-   for(let i=-11;i<12;i++){
-    const x=i*.00841
-    m.box(x,.224,.274,.0044,.00132,.0015,seam)
-    m.box(x,.153,.291,.0031,.0045,.002,stud,.029)
-   }
-   for(let s of sides){
-    const x=.086*s
-    lineShape(m,[[s*.128,.24,.252],[s*.134,.35,.231],[s*.119,.393,.213],[s*.094,.407,.207],[s*.046,.409,.204],[0,.409,.204]],.003,edge,6)
-    lineShape(m,[[x,.291,.271],[s*.084,.354,.268],[s*.081,.385,.25],[s*.075,.406,.218],[s*.073,.413,.189],[s*.071,.421,.148]],.0094,strap,8)
-    for(let n=0;n<11;n++)for(let k of sides)m.box(x+k*.008,.19+n*.0115,.2851,.00092,.005,.001,seam)
-    m.tube(x,.197,.286,x,.183,.281,.009,strap,.008,7)
-   }
-  }else for(let v of [.218,.223])m.tube(-.097,v,.273,.097,v,.273,.0016,thread,.0016,4)
+  m.cloth([[.218,.119,.031,.244,.784],[.241,.134,.026,.247,1.03],[.361,.136,.06,.21,1.089],[.387,.128,.058,.191,1.01],[.409,.114,.058,.175,.929]],tint(c,1.143),14,.512)
+  for(let v of [.218,.223])m.tube(-.097,v,.273,.097,v,.273,.0016,thread,.0016,4)
   m.tube(-.107,.152,.287,.107,.152,.287,.004,edge,.003,5)
   m.box(-.085,.14,.295,.009,.027,.008,stud)
   m.tube(-.051,.436,.147,.051,.436,.147,.009,strap,.009,7)
@@ -179,9 +173,6 @@ function backpack(m,p){
    for(let z of [.16,.22])m.box(s*.145,.134,z,.012,.166,.017,strap)
   }
   m.box(0,.307,.273,.082,.042,.008,edge)
-  if(hero){
-   for(let s of sides)m.tube(s*.009-.01,.298,.279,s*.009+.007,.316,.279,.004,0xf4c16d,.004,6)
-  }
  }else m.box(0,.277,.253,.232,.123,.031,tint(c,1.1))
  for(let s of sides){
   const path=[[s*.124,.257,.212],[s*.123,.442,.091],[s*.132,.493,.003],[s*.126,.451,-.108],[s*.104,.336,-.146],[s*.124,.155,-.108],[s*.153,.103,.035],[s*.143,.103,.183]]
@@ -190,7 +181,7 @@ function backpack(m,p){
  }
 }
 function outfit(m,p){
- const {style,waist,woman,legs,arm,skin,outer,shirt,pack,hero,old}=p,hi=m.hi,N=m.N
+ const {style,waist,woman,legs,arm,skin,outer,shirt,pack}=p,hi=m.hi,N=m.N
  m.on('hips')
  m.cloth([[-.089,.132,.074,.023,.689],[-.049,waist+.029,.131,.011,.79],[.056,waist+.022,.116,.003,.93],[.083,waist+.018,.11,.0,.74]],legs,N,.897)
  m.on('spine','hips',(x,y)=>.49*smooth((.113-y)/.167))
@@ -226,7 +217,7 @@ function outfit(m,p){
    if(opened){
     const zip=clothes.map(([y,w,d,z],i)=>[s*(.033+.021*clamp(y/.49)),y,z-d-.0045])
     lineShape(m,zip,.0044,collar,5)
-    lineShape(m,zip.map(([x,y,z])=>[x-s*.003,y,z-.003]),.0017,hero?0x9c917a:0x959391,4)
+    lineShape(m,zip.map(([x,y,z])=>[x-s*.003,y,z-.003]),.0017,0x959391,4)
     m.quad([s*.038,.386,-.16],[s*.104,.443,-.101],[s*.093,.492,-.091],[s*.061,.492,-.107],tint(outer,.842))
    }
    if(style===1){
@@ -239,10 +230,6 @@ function outfit(m,p){
    }
   }
   if(style===3)for(let j=0;j<4;j++)m.ellipsoid(0,.111+j*.084,j<2?-.127:-.164,.0047,.0047,.0047,cream,7,4)
-  if(hero){
-   m.box(.075,.372,-.16,.029,.021,.005,0xcba35b)
-   m.box(.075,.373,-.164,.024,.006,.003,0x9e4328)
-  }
  }
  if(p.seed===787&&hi){
   const hide=0x874e2f,welt=0x623922,thread=0xd7ad74
@@ -259,7 +246,7 @@ function outfit(m,p){
  if(pack)backpack(m,p)
 }
 function arms(m,p,s){
- const {hero,skin,outer,woman,parcel,style}=p,key=sideId(s),h=m.hi,r=(woman?.818:.923)*p.build
+ const {skin,outer,woman,parcel,style}=p,key=sideId(s),h=m.hi,r=(woman?.818:.923)*p.build
  const R=h?14:7
  m.on('arm'+key,'fore'+key,(x,y,z)=>smooth((-y-.224)/.163))
  const bands=[
@@ -277,13 +264,7 @@ function arms(m,p,s){
   }
  })
  if(h){
-  if(hero){
-   for(let [y,c,len] of [[-.132,0xf6e6bf,.021],[-.149,0xcf4c2b,.013]]){
-    m.cloth([[y,.083,.086],[y+len,.087,.089]],c,R)
-   }
-   if(s>0)m.ellipsoid(s*.082,-.197,0,.008,.027,.026,0xebcd92,8,6)
-  }
-  if(style===3||hero){
+  if(style===3){
    m.tube(0,-.539,0,0,-.515,0,.05,0x191e26,.049,11)
    if(s<0){
     m.tube(-.047,-.525,0,-.059,-.525,0,.024,0x9d9d96,.023,10,true)
@@ -320,7 +301,7 @@ function arms(m,p,s){
 
 
 function legs(m,p,s){
- const key=sideId(s),{legs,woman,boots,hero}=p,h=m.hi,R=h?14:7
+ const key=sideId(s),{legs,woman,boots}=p,h=m.hi,R=h?14:7
  m.on('thigh'+key,'shin'+key,(x,y,z)=>smooth((-y-.336)/.157))
  const scale=(woman?.892:1)*p.build
  const rows=[
@@ -338,14 +319,13 @@ function legs(m,p,s){
  if(h){
   m.tube(s*.093,-.118,-.023,s*.076,-.306,-.011,.0021,tint(legs,1.39),.002,4)
   m.tube(s*.075,-.465,.007,s*.061,-.697,.007,.002,tint(legs,1.39),.002,4)
-  if(hero)m.box(.092*s,-.191,.009,.009,.142,.117,tint(legs,.796))
  }
  m.on('foot'+key)
  if(h){
   m.cloth([[-.099,.052,.128,-.063,.58],[-.092,.058,.135,-.064,.832],[-.079,.061,.141,-.061,1.053]],0x1b2126,15,.699)
   m.cloth([[-.083,.061,.143,-.06,.83],[-.064,.062,.145,-.06,.95],[-.057,.06,.142,-.061,1.02]],0xe0d8c8,15,.719)
   m.cloth([[-.058,.058,.14,-.062,.829],[-.044,.057,.139,-.059,.948],[-.026,.055,.112,-.038,1.096],[.019,.052,.082,-.014,1.107],[.061,.046,.056,.002,.979],[.084,.042,.049,.011,.72]],boots,16,.768)
-  const icon=hero?0xc74a29:tint(boots,.61)
+  const icon=tint(boots,.61)
   m.box(0,-.008,.067,.069,.056,.028,icon)
   for(let k=0;k<4;k++)m.tube(-.031,.028-.013*k,-.092-.015*k,.031,.028-.013*k,-.092-.015*k,.003,0xf6ede3,.003,5)
   for(let j of [-1,1])m.tube(j*.058,-.048,-.073,j*.057,-.015,-.015,.009,icon,.007,6)
@@ -354,12 +334,17 @@ function legs(m,p,s){
  }
 }
 function outfitGeometry(rig,p,hi){
- const id=p.hero?'hero:'+p.seed+':'+Number(hi)+':'+p.pack:p.seed*4+Number(hi)*2
+ const id=p.hero?'hero:'+p.pack:p.seed*4+Number(hi)*2
  let g=profiles.get(id)
  if(g)return g
  const m=new Tailor(rig,p,hi)
- outfit(m,p)
- for(const s of sides){arms(m,p,s);legs(m,p,s)}
+ if(p.hero){
+  dress(m,p)
+  if(p.pack)satchel(m,p)
+ }else{
+  outfit(m,p)
+  for(const s of sides){arms(m,p,s);legs(m,p,s)}
+ }
  head(m,p)
  g=m.finish()
  profiles.set(id,g)
@@ -410,9 +395,24 @@ export class Human{
   this.phase=(seed*1.628)%TAU
   this.walk=0;this.run=0;this.cycle=0;this.t=0
  }
+ expression(time=0,strength=0,phase=0,run=0){
+  if(!this.hero)return
+  const t=time%13.81
+  const close=b=>{const u=t-b;return u<0?0:u<.066?smooth(u/.066):1-smooth((u-.066)/.117)}
+  const blink=max(close(.712),close(4.65),close(4.924),close(9.28))
+  const grip=.218+.079*strength+run*strength*.762
+  this.fingersL.rotation.z=grip
+  this.fingersR.rotation.z=-grip
+  this.blink.scale.y=1-.99*blink
+  this.blink.position.z=.00047*blink
+  this.ruck.rotation.set(strength*(.012+.032*run)*cos(phase*2-.71),
+   .012*strength*sin(phase-.8),strength*(.025+.023*run)*cos(phase-.45))
+  this.ruck.position.y=.38+strength*(.003+.006*run)*sin(phase*2-1.18)
+ }
  packColor(color){
   if(!this.hero||color===this.p.pack)return
   this.p.pack=color
+  for(const o of this.ruck.children)o.visible=!!color
   this.mesh.geometry=outfitGeometry(this.rig,this.p,this.hi)
  }
  detail(close){
@@ -480,6 +480,10 @@ export class Human{
   const step=skate?2.61+abs(speed)*.47:bike?clamp(abs(speed)*.917,0,11.2):(TAU*v/strideLength)
   this.phase=(this.phase+dt*step*Math.sign(speed)+TAU)%TAU
   const ph=this.phase,progress=ph/TAU,hip=this.hips
+  if(this.hero){
+   this.expression(time,bike||skate?a:0,ph,run)
+   if(bike||flight){this.fingersL.rotation.z=.87;this.fingersR.rotation.z=-.87}
+  }
   const float=sin(time*2.3+this.seed)
   const phase=ph-stance*PI
   const swing=sin(phase)

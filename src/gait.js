@@ -305,7 +305,7 @@ export class Footwork{
   spine.rotation.set(-.034-lean-.092*air+.006*breath-.024*Number(stairs)*move,
    shoulderY-hipTurn-twist*.165-.087*air*this.lead+.019*idle*sin(time*.793),
    -roll-.027*sway-twist*(.063+.117*run),'YXZ')
-  head.rotation.set(.04+lean*.706+.064*air-.014*amount*cos(twice-.27)+.012*idle*sin(time*1.34),
+  head.rotation.set(.019+lean*.706+.064*air-.014*amount*cos(twice-.27)+.012*idle*sin(time*1.34),
    -.84*shoulderY+.138*idle*sin(time*.793+.95)-twist*.28+.055*air*this.lead,
    .014*sway+.04*twist+.009*idle*sin(time*.82),'YXZ')
   for(const f of this.feet){
@@ -317,13 +317,14 @@ export class Footwork{
    const front=side*amount*cos(ph-.052)
    const sweep=arm*(.348+.426*run)
    const upper=-.121-.324*run+sweep+.034*idle*sin(time*1.53+side)+.168*absorb
-   const elbow=.231+move*(.113+.844*run)+front*(.118+.157*run)+.018*idle*breath
+   const elbow=.219+move*(.143+.938*run)+front*(.095+.077*run)+.018*idle*breath
    const spread=side*(.112+.056*run+.048*absorb+.03*abs(arm))
    r['arm'+s].rotation.set(mix(upper,-.136-.856*this.lead*side,air),side*(.071+.124*run),
     mix(spread,side*.345,air),'XZY')
    r['fore'+s].rotation.set(mix(elbow,.96,air),0,side*-.057)
    r['hand'+s].rotation.set(-.122+.092*arm-.083*run,side*.013,side*(.031-.084*arm))
   }
+  r.expression(time,amount,ph,run)
   solveFeet(r,this.feet,air,this.lead,p,dt,this)
  }
 }
