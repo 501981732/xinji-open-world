@@ -685,7 +685,7 @@ export class Panel{
   ${this.game.restricted?'<p>当前行程结束后可从这里挑选玩法。</p>':`<div class="guideTrips">${links}</div>`}
   ${section('操作说明')}
   <div class="manualGrid">${layouts.map(([name,rows])=>`<div>${section(name)}${rows.map(([a,b])=>`<p>${key(a)}${b}</p>`).join('')}</div>`).join('')}</div>
-  <p>触屏按住左下方向键，左右拖动微调转向。步行时还可以前后滑动。右侧黄色键前进，闪电键加速。标准手柄可用左摇杆转向、右摇杆观察、扳机加减速。计时挑战禁用传送和领航。</p>
+  <p>手机上，左手按方向键，左右拖动微调转向。右手按住黄色踏板正常前进，或只按住闪电键加速前进，松手收油。步行时，按住闪电键就能跑，左手滑动选方向。标准手柄可用左摇杆转向、右摇杆观察、扳机加减速。计时挑战禁用传送和领航。</p>
   <div class="actionRow">${btn('back','返回','chevronL','secondary')}${btn('show','查看地图','map','primary','map')}</div></div>`
  }
  credits(){

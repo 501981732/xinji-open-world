@@ -274,7 +274,7 @@ export class Game{
   }
   this.open(null);this.warm();this.visit()
   const touch=this.ui.touch
-  const gas=touch?'按住黄色踏板出发 · 闪电键加速':'按住 W 出发  Shift 加速'
+  const gas=touch?'按住闪电键加速前进 · 左手转向':'按住 W 出发  Shift 加速'
   const air=touch?'按升高或下降调整飞行高度':'空格上升  Q 下降'
   this.ui.toast(m.type==='tour'?'采风  ·  到'+this.target.name+(touch?'附近点相机':'附近按 P 拍照'):m.name+'  ·  '+(m.type==='skate'?'蹬冰前进 · 左转过弯':m.type==='air'?air:gas),2.6)
  }

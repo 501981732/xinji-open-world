@@ -38,9 +38,27 @@ try{
  const place=pattern=>page.locator('#location').filter({hasText:pattern}).waitFor({state:'visible'})
  await page.goto(origin)
  await ready();await place(/国际皮革城/)
- await page.keyboard.down('w')
- await page.waitForFunction(()=>Number(document.querySelector('#velocity').innerText)>4)
- await page.keyboard.up('w');await press('m')
+ const moving=()=>page.waitForFunction(()=>Number(document.querySelector('#velocity').innerText)>4)
+ if(phone){
+  const cdp=await ctx.newCDPSession(page)
+  const finger=async(code,id)=>{
+   const r=await page.locator('[data-hold="'+code+'"]').boundingBox()
+   return {x:r.x+r.width/2,y:r.y+r.height/2,id}
+  }
+  const bolt=await finger('ShiftLeft',1),turn=await finger('KeyD',2)
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[bolt]})
+  await moving()
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[bolt,turn]})
+  assert.deepEqual(await page.locator('#touch .held').evaluateAll(nodes=>nodes.map(n=>n.dataset.hold).sort()),['KeyD','ShiftLeft'])
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]})
+  assert.equal(await page.locator('#touch .held').count(),0)
+  await cdp.detach()
+ }else{
+  await page.keyboard.down('w')
+  await moving()
+  await page.keyboard.up('w')
+ }
+ await press('m')
  await type('https://earth.google.com/web/@37.94542483,115.22068637,39.55a,716.40d,35y,0h,0t,0r')
  await action('aerial');await page.locator('#flyover').waitFor({state:'visible'})
  await press('g')

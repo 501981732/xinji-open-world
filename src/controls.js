@@ -207,15 +207,16 @@ export class Controls{
  }
  poll(){
   const key=k=>Number(this.keys.has(k))
-  const x={gas:max(key('KeyW'),key('ArrowUp'))-max(key('KeyS'),key('ArrowDown')),
+  let boostPedal=false,reverse=max(key('KeyS'),key('ArrowDown'))
+  const x={gas:max(key('KeyW'),key('ArrowUp'))-reverse,
    lr:max(key('KeyD'),key('ArrowRight'))-max(key('KeyA'),key('ArrowLeft')),
    rx:0,ry:0,stop:this.game.page==='photo'?key('KeyR'):key('Space'),down:key('ControlLeft')||key('ControlRight')||key('KeyQ'),
    fast:key('ShiftLeft')||key('ShiftRight'),back:key('KeyC')}
   for(const s of this.hold.values()){
    if(s.axis!=null){x.lr+=s.axis;x.gas+=s.gas}
    else if(s.code==='KeyW')x.gas++
-   else if(s.code==='KeyS')x.gas--
-   else if(s.code==='ShiftLeft')x.fast=1
+   else if(s.code==='KeyS'){x.gas--;reverse=1}
+   else if(s.code==='ShiftLeft'){x.fast=1;boostPedal=true}
    else if(s.code==='Space')x.stop=1
    else if(s.code==='KeyQ')x.down=1
   }
@@ -234,6 +235,17 @@ export class Controls{
     if(press(i)&&!this.padButtons[i]){this.game.audio.unlock();this.run(cmd)}
     this.padButtons[i]=press(i)
    }
+  }
+  // Only the on-screen bolt supplies throttle. Keep explicit walking
+  // directions and let the street tour and glider set their own pace.
+  const {p,page,street}=this.game
+  if(boostPedal&&!page&&!street?.active&&p.mode!=='fly'){
+   const walking=p.mode==='walk'&&!p.skating
+   const braking=x.stop&&(p.mode==='car'||p.skating)
+   if(!walking&&(braking||reverse||x.gas<0)){
+    x.fast=0
+    if(reverse)x.gas=-1
+   }else if(!x.gas&&!reverse&&!(walking&&x.lr))x.gas=1
   }
   return x
  }
