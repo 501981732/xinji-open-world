@@ -502,5 +502,13 @@
     "playable": "a806e163be62e1470567ab19d7fcea0218381725",
     "sha256": "b893310f0ccc02a3172193d66568bbc61878172a175b6fbc86516e4ed47068a6",
     "bytes": 16696714
+  },
+  {
+    "version": 64,
+    "description": "带泰迪乖乖散步，换毛衣、接球和摸头",
+    "source": "ee7529dec5262629943ce693bcccd229a3ae8fc6",
+    "playable": "8d2c5b0fc88fdf67f1d3ac47c4c7bf5d63522a46",
+    "sha256": "9e97de3378a12a1ef1797be1422ed90588771a3d2d399efe46830566d550122b",
+    "bytes": 16925320
   }
 ]
