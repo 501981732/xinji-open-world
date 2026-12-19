@@ -1,9 +1,9 @@
-import {nearScreen} from './mallWalk.js'
+import {nearArcade,nearScreen} from './mallWalk.js'
 import {byId} from './places.js'
 import {nearBoxOffice} from './pictureHouse.js'
 import {clamp,abs,max,min} from './math.js'
 const COMMAND={
- Escape:'escape',Space:'shutter',Enter:'confirm',KeyJ:'tasks',KeyM:'map',KeyP:'photo',KeyV:'camera',KeyB:'bike',KeyF:'fly',KeyE:'car',KeyL:'light',KeyH:'horn',KeyR:'reset',KeyN:'radio',KeyG:'auto',KeyX:'boostMode',KeyT:'time',KeyY:'weather',KeyO:'album',KeyU:'hud',KeyK:'pause',KeyI:'help',Digit1:'freeview',Digit2:'garage',Digit3:'craft',Digit4:'rides',Digit5:'buddy',KeyZ:'shotSave'
+ Escape:'escape',Space:'shutter',Enter:'confirm',KeyJ:'tasks',KeyM:'map',KeyP:'photo',KeyV:'camera',KeyB:'bike',KeyF:'fly',KeyE:'car',KeyL:'light',KeyH:'horn',KeyR:'reset',KeyN:'radio',KeyG:'auto',KeyX:'boostMode',KeyT:'time',KeyY:'weather',KeyO:'album',KeyU:'hud',KeyK:'pause',KeyI:'help',Digit1:'freeview',Digit2:'garage',Digit3:'craft',Digit4:'rides',Digit5:'buddy',Digit6:'pear',KeyZ:'shotSave'
 }
 const MOTION=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','KeyC','ControlLeft','ControlRight','KeyQ','KeyZ']
 export class Controls{
@@ -44,7 +44,7 @@ export class Controls{
    e.preventDefault()
    if(e.repeat||this.keys.has(e.code)||e.isComposing)return
    this.keys.add(e.code)
-   if(cmd&&!(cmd==='shutter'&&game.page!=='photo'&&game.page!=='bus'))this.run(cmd)
+   if(cmd&&!(cmd==='shutter'&&game.page!=='photo'&&game.page!=='bus'&&game.page!=='pear'))this.run(cmd)
   })
   document.addEventListener('pointerdown',unlock,{capture:true})
   window.addEventListener('blur',()=>{this.clear();if(!game.page&&game.restricted)game.open('pause');game.audio.quiet(true);game.save()})
@@ -132,6 +132,11 @@ export class Controls{
    else game.open('pause')
    return
   }
+  if(page==='pear'){
+   if(cmd==='confirm'||cmd==='shutter')game.pear.grip()
+   if(cmd==='camera')game.pear.rotate()
+   return
+  }
   if(page==='craft')return
   if(cmd==='hud'){
    if(!page||page==='photo'||page==='sky')document.body.classList.toggle('clean')
@@ -181,7 +186,9 @@ export class Controls{
   if(cmd==='fly'||cmd==='bike')game.motion.change(cmd)
   if(cmd==='reset')game.motion.rescue()
   if(cmd==='craft')game.craft.open()
+  if(cmd==='pear')game.pear.begin()
   if(cmd==='confirm'&&game.street.active)game.street.toggle()
+  else if(cmd==='confirm'&&nearArcade(game))game.pear.begin()
   else if(cmd==='confirm'&&nearScreen(game))game.sky.begin(byId.mall,'film')
   else if(cmd==='confirm'&&nearBoxOffice(game))game.sky.begin(byId.beiguo,'film')
   else if(cmd==='confirm'&&game.craft.hint())game.craft.interact()

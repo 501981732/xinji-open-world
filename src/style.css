@@ -583,7 +583,7 @@ input[type=range]{min-width:0;accent-color:var(--gold);cursor:pointer;background
  #mapReview{min-width:0}
 }
 
-#tipHoops,#tipBus,#tipCraft,#tipFilm{position:absolute;left:50%;bottom:max(95px,16%);transform:translateX(-50%);pointer-events:auto;background:#14282bf0;color:var(--gold);padding:9px 16px;border:1px solid #fff5;border-radius:9px;font-size:14px;box-shadow:0 4px 12px #0c181961}
+#tipHoops,#tipBus,#tipCraft,#tipFilm,#tipPear{position:absolute;left:50%;bottom:max(95px,16%);transform:translateX(-50%);pointer-events:auto;background:#14282bf0;color:var(--gold);padding:9px 16px;border:1px solid #fff5;border-radius:9px;font-size:14px;box-shadow:0 4px 12px #0c181961}
 #hoops{position:absolute;inset:0;background:linear-gradient(180deg,#06121773,transparent 21%,transparent 64%,#040f171a 73%,#04111985);touch-action:none}
 #hoops button{pointer-events:auto}
 .ballBar,.ballScore,#courtPower,#ballSummary{position:absolute;background:#0c1c21eb;border:var(--line);border-radius:10px;box-shadow:0 6px 20px #05242b3d;backdrop-filter:blur(10px);display:flex;align-items:center}
@@ -637,7 +637,7 @@ input[type=range]{min-width:0;accent-color:var(--gold);cursor:pointer;background
  .ballBar{top:12px;left:10px;flex-direction:column;align-items:flex-start;gap:3px}
  .leaveCourt{height:19px;padding-right:0;border:none}
  .ballScore{right:10px;top:12px;gap:7px}
- #tipHoops,#tipBus,#tipCraft,#tipFilm{bottom:29%;font-size:13px;white-space:nowrap}
+ #tipHoops,#tipBus,#tipCraft,#tipFilm,#tipPear{bottom:29%;font-size:13px;white-space:nowrap}
 }
 @media(max-height:460px){
  #courtPower{bottom:10px;width:238px}
@@ -815,7 +815,7 @@ input[type=range]{min-width:0;accent-color:var(--gold);cursor:pointer;background
 @media(max-width:900px),(max-height:580px){.sitePair span{font-size:12px;padding:4px 8px}}
 
 /* Local craft room. Canvas sizes are independent of the drawing buffer. */
-#tipCraft,#tipFilm{white-space:nowrap}
+#tipCraft,#tipFilm,#tipPear{white-space:nowrap}
 #tipCraft .icon{width:17px}
 .studioLink:not(.selected){background:linear-gradient(108deg,#905a312c,#ac633924);color:#f4c78b}
 #panel[data-menu=craft]{background:radial-gradient(ellipse at 22% 37%,#593724a8,#161613ce 75%),#0f191dda;backdrop-filter:blur(13px)}
@@ -910,7 +910,7 @@ input[type=range]{min-width:0;accent-color:var(--gold);cursor:pointer;background
  .stampRow .primary{flex:1}
  .cutSource{margin-top:14px;font-size:11px;text-align:center}
  #marks{margin:10px 0}.scrap canvas{width:min(100%,8.65vh)}
- #tipCraft,#tipFilm{bottom:max(31%,197px);left:max(55%,156px)}
+ #tipCraft,#tipFilm,#tipPear{bottom:max(31%,197px);left:max(55%,156px)}
 }
 @media(max-width:393px) and (orientation:portrait){
  .cutting{width:min(95%,43vh)}
@@ -933,7 +933,7 @@ input[type=range]{min-width:0;accent-color:var(--gold);cursor:pointer;background
 }
 
 
-body:has(#hud:not([hidden]) :is(#tipCraft,#tipFilm):not([hidden])) #notification.show{bottom:auto;top:max(15%,83px)}
+body:has(#hud:not([hidden]) :is(#tipCraft,#tipFilm,#tipPear):not([hidden])) #notification.show{bottom:auto;top:max(15%,83px)}
 
 .trialside .studioLink{margin-top:8px;width:calc(100% - 6px)}
 .trialside #tripList{max-height:calc(78vh - 137px)}
@@ -1330,3 +1330,123 @@ body:has(#hud:not([hidden]) :is(#tipCraft,#tipFilm):not([hidden])) #notification
  #lines button{min-height:29px}
 }
 @media(max-height:540px){#lines{margin:3px 9px 2px}#lines button{min-height:28px}}
+
+/* Two-floor arcade. The field, under the crane, stays unobstructed. */
+#pearGame{position:absolute;inset:0;touch-action:none;--trim:clamp(13px,2.5vw,46px);--bottom:calc(var(--trim) + var(--safe));--peach:#ffdc66;--case:linear-gradient(145deg,#211d39f0,#120f25ed);background:linear-gradient(180deg,#0e0c2343,transparent 26%,transparent 65%,#0906227d)}
+.pearView{position:absolute;inset:0;touch-action:none;cursor:move}
+.pearHeader,.pearKit,.pearActions,.pearDeck,.pearAdvice{position:absolute}
+.pearHeader{left:var(--trim);top:var(--trim);display:flex;align-items:center;gap:14px;text-shadow:0 1px 7px #08051c}
+.pearHeader button,.pearKit,.pearDeck,.pearAdvice,#pearLook{background:var(--case);border:1px solid #fff4;box-shadow:0 4px 23px #11062733;backdrop-filter:blur(10px);border-radius:15px}
+.pearHeader button{height:45px;padding:0 17px 0 9px;gap:3px}
+.pearHeader strong,.pearHeader small{display:block;line-height:1.4;letter-spacing:.06em}
+.pearHeader strong{font-weight:850;font-size:23px}
+.pearHeader small{font-weight:600;color:#ffe8b7}
+.pearKit{right:var(--trim);top:var(--trim);padding:14px 16px;width:237px}
+.pearKit>div:first-child,.pearDeck small,.pearControl,.garagePears>div:first-child{display:flex;align-items:center;justify-content:space-between;font-weight:700}
+.pearKit small{color:var(--peach);font-variant-numeric:tabular-nums}
+.pearKit p{margin:10px 0 0;font-size:12px;color:#deddfd}
+.pearGallery{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}
+.pearToken{position:relative;display:flex;flex-direction:column;gap:4px;padding:10px 0 4px;border:1px solid transparent;border-radius:9px;background:#ffffff0c}
+.pearToken b{font-weight:600;font-size:12px;letter-spacing:.04em}
+.pearToken:hover:not(:disabled){border-color:#fff5}
+.pearToken:disabled{opacity:.59}
+.pearToken:disabled i{filter:saturate(.64)}
+.pearToken[aria-pressed=true]{color:var(--gold);background:#ffd86520;border-color:var(--gold)}
+.pearToken i{position:relative;display:block;width:21px;height:23px;border-radius:54% 54% 58% 56% / 69% 69% 38% 38%;background:radial-gradient(circle at 36% 19%,#ffffffe6,transparent 24%),radial-gradient(ellipse at 44% 27%,var(--fruit) 46%,color-mix(in srgb,var(--fruit) 67%,#c86f37))}
+.pearToken i:before,.pearToken i:after{content:'';position:absolute}
+.pearToken i:before{width:9px;height:5px;border-radius:85% 5%;background:#89d35a;left:11px;top:-4px;transform:rotate(-4deg)}
+.pearToken i:after{width:2.7px;height:3.8px;border-radius:50%;left:5px;top:11px;background:#37223b;box-shadow:8px 0 #37223b}
+.pearToken em{position:absolute;width:5px;height:3px;border-radius:0 0 100% 100%;box-shadow:0 1.3px #37223b;top:13px;left:8px}
+.pearDeck{left:var(--trim);bottom:var(--bottom);width:clamp(185px,21vw,304px);padding:12px}
+.pearDeck small{padding:0 3px;font-size:13px}
+.pearDeck small svg{width:17px;height:17px;color:#a997fc}
+#pearRadar{display:block;width:100%;aspect-ratio:462/342;background:linear-gradient(#35315a,#26284f);border-radius:9px;box-shadow:inset 0 0 0 1px #bbbafa46;cursor:crosshair;touch-action:none;margin:9px 0}
+.pearControl{gap:11px;font-size:12px;color:#d1cbee;font-weight:500}
+.pearControl kbd{font-size:11px;letter-spacing:.12em;background:#ffffff0c;border-color:#fff4}
+.pearActions{right:var(--trim);bottom:var(--bottom);display:flex;align-items:flex-end;gap:16px}
+#pearLook{padding:12px}
+#pearLook[aria-pressed=true]{border-color:var(--peach);color:var(--peach)}
+#pearGrip{color:#301935;width:112px;height:112px;align-items:center;flex-direction:column;gap:4px;background:linear-gradient(156deg,#fff2a9,#ffcd43 66%,#fdaa22);border-radius:50%;outline:2px solid #ffebca99;outline-offset:4px;box-shadow:inset 0 -4px #b2453236,0 6px 31px #210d3957;transition:transform .2s}
+#pearGrip b{font-size:23px;letter-spacing:.03em;font-weight:900}
+#pearGrip:disabled{opacity:1;background:linear-gradient(160deg,#dad3f3,#9586c6);outline-color:#e9dcffa1}
+#pearGrip:disabled b{font-size:17px}
+#pearGrip:disabled kbd{display:none}
+#pearGrip:enabled:active{transform:scale(.95)}
+#pearGrip kbd{background:#fff3;border-color:#361b3955;color:#361b39}
+.pearAdvice{left:50%;bottom:var(--bottom);transform:translateX(-50%);text-align:center;min-width:238px;padding:12px 19px;pointer-events:none;white-space:nowrap}
+.pearAdvice span{font-weight:800;font-size:19px;letter-spacing:.025em}
+.pearAdvice small{display:block;color:#e1ddff}
+#pearGame[data-mode=ready] .pearAdvice span{color:#7dfec6}
+#pearGame[data-mode=ready] #pearGrip{outline-color:#82ffbe;box-shadow:0 0 28px #7dffc084}
+#pearGame[data-mode=won] .pearAdvice span{color:var(--peach)}
+.garagePears{margin-top:18px;max-width:670px}
+.garagePears>div:first-child{gap:12px;justify-content:flex-start}
+.garagePears .secondary{margin-left:auto;padding:8px 11px}
+.garagePears small{font-weight:500;color:var(--muted)}
+.garagePears .pearGallery{grid-template-columns:repeat(6,1fr)}
+@media(pointer:coarse),(max-width:920px){
+ #pearGame kbd,#tipPear kbd{display:none}
+ #pearGrip{width:89px;height:89px}
+ .pearKit{width:186px;padding:10px}
+ .pearActions{gap:11px}
+ .pearHeader button{width:40px;height:40px;padding:0}
+ .pearHeader button span{display:none}
+ .pearHeader{gap:9px}
+ .pearHeader strong{font-size:18px}
+ .pearHeader small,.pearKit p{font-size:11px}
+}
+@media(max-width:680px),(max-aspect-ratio:4/5){
+ #pearGame{--trim:clamp(10px,3.7vw,26px);--bottom:calc(var(--safe) + var(--trim))}
+ .pearHeader{top:max(var(--trim),env(safe-area-inset-top,0px))}
+ .pearHeader strong{font-size:17px}
+ .pearHeader small{font-size:10px}
+ .pearKit{width:calc(100% - var(--trim)*2);top:calc(max(var(--trim),env(safe-area-inset-top,0px)) + 50px);padding:9px 13px}
+ .pearKit p{position:absolute;right:14px;top:1px;color:#c7c1ed}
+ .pearKit>div:first-child{justify-content:flex-start;gap:8px;font-size:12px}
+ .pearGallery{grid-template-columns:repeat(6,1fr);margin-top:4px}
+ .pearToken{padding:7px 0 3px;gap:1px}
+ .pearToken i{transform:scale(.89)}
+ .pearToken b{font-size:10px}
+ .pearDeck{width:clamp(145px,52vw,min(262px,27vh));padding:8px}
+ #pearRadar{margin:5px 0 0}
+ .pearControl{display:none}
+ .pearDeck small{font-size:11px}
+ .pearActions{flex-direction:column-reverse;align-items:center;gap:16px;right:calc(var(--trim) + 3.8vw)}
+ #pearLook{padding:8px 14px;font-size:13px;border-radius:14px}
+ #pearLook svg{width:17px;height:17px}
+ .pearAdvice{padding:7px 12px;bottom:calc(var(--bottom) + clamp(149px,39vw + 29px,min(223px,20.4vh + 32px)) + 11px);min-width:181px}
+ .pearAdvice span{font-size:16px}.pearAdvice small{font-size:11px}
+ .garagePears small{display:none}
+}
+@media(max-width:680px) and (max-height:740px){
+ .pearKit{top:calc(max(var(--trim),env(safe-area-inset-top,0px)) + 47px);padding:6px 10px}
+ .pearKit>p,.pearKit b,.pearKit>div:first-child{display:none}
+ .pearKit .pearGallery{margin-top:0}
+ .pearDeck{width:clamp(130px,23vh,185px)}
+ .pearAdvice{bottom:calc(var(--bottom) + 17vh + 43px);padding:6px 10px}
+ .pearActions{gap:11px}
+ #pearGrip{width:69px;height:69px}
+ #pearGrip b{font-size:20px}
+ #pearGrip:disabled b{font-size:14px}
+ #pearLook{padding:5px 10px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #pearGame{--trim:12px;--bottom:calc(11px + var(--safe))}
+ .pearKit{width:153px;padding:8px;top:var(--trim)}
+ .pearKit>div:first-child{display:flex;font-size:11px}
+ .pearKit p,.pearKit b,.pearActions kbd,.pearControl{display:none}
+ .pearKit .pearGallery{grid-template-columns:repeat(3,1fr);margin-top:5px}
+ .pearToken{padding:7px 0 4px;gap:1px}
+ .pearDeck{width:min(27vw,182px);padding:8px}
+ #pearRadar{margin:6px 0 0}
+ .pearAdvice{padding:5px 14px;min-width:167px;bottom:var(--bottom)}
+ .pearAdvice span{font-size:14px}
+ .pearAdvice small{font-size:10px}
+ .pearActions{flex-direction:row;align-items:flex-end;gap:12px;right:calc(var(--trim) + 5px)}
+ #pearLook{padding:9px}
+ #pearLook span{display:none}
+ #pearGrip{width:71px;height:71px}
+ #pearGrip b{font-size:19px}
+ #pearGrip:disabled b{font-size:14px}
+}
+

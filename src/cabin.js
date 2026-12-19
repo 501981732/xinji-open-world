@@ -1,3 +1,4 @@
+import {Charm} from './pears.js'
 import * as T from 'three'
 import {TAU,PI,cos,sin,abs,round,min,max,floor,clamp,wrap,asDist} from './math.js'
 import {Kit,tint,white,canvas,tex,lineShape} from './mesh.js'
@@ -143,6 +144,7 @@ export class Cabin{
   const mirror=display(g,this.monitor.texture,mx,my,mz+.016,.337,.105)
   mirror.scale.x=-1
   this.mirror=mirror
+  this.charm=new Charm(g,mk,mx+.047,my-.057,mz+.018)
   this.cam=new T.PerspectiveCamera(29,464/144,.21,1100)
   g.traverse(o=>{if(o.isMesh){o.renderOrder=13;o.frustumCulled=false}})
   g.visible=false;this.last=-1;this.maps=-1;this.lastRear=-1
@@ -155,6 +157,9 @@ export class Cabin{
   this.p=p
   this.wheel.rotation.z=-p.steer*2.8
   const time=this.env.time,cam=this.env.camera
+  // Hang from the visible part of the mirror on portrait screens.
+  this.charm.root.position.x=clamp(.338*cam.aspect,.106,.278)
+  this.charm.update(game?.profile?.pears,p,time)
   if(time-this.last>.054){
    board(this.instruments.image.getContext('2d'),p,game)
    this.instruments.needsUpdate=true;this.last=time

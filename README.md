@@ -1,8 +1,36 @@
 # 归途 · 辛集
 
-第 56 版 · 万达三层中庭、扶梯和影城
+在河北辛集开车回家。从教育路出发，东边是国际皮革城，西边是万达广场。可以开车捎一位老乡、乘公交去老城，或沿乡道去王下村送画。
 
-使用 Node.js 22 或 24。运行以下命令，然后打开终端打印的本机地址。也可直接双击生成的 `dist/index.html`。
+[下载离线游戏](https://github.com/501981732/xinji-open-world/blob/archive/playable/index.html) · [查看源码历史](https://github.com/501981732/xinji-open-world/commits/main/) · [历史试玩版](https://github.com/501981732/xinji-open-world/commits/archive/playable/)
+
+![游戏中俯瞰教育路，左侧万达广场，右侧辛集国际皮革城](docs/images/jiaoyu-road.jpg)
+
+## 开始游戏
+
+登录有权访问本仓库的 GitHub 账号。打开上面的离线游戏链接，点击 **Download raw file**，保存为 `index.html`，用启用了图形加速的 Chrome 或 Edge 打开。这个文件包含模型、贴图、字体和地图，游戏无需联网。浏览器预览页无法直接运行大型 HTML。
+
+进度保存在浏览器本地。建议在同一个浏览器和文件位置继续玩。也可以按下方步骤运行本机服务器，使用固定端口便于保留进度。历史版本建议用独立的浏览器个人资料打开。
+
+| 想做什么 | 操作 |
+| --- | --- |
+| 驾车和下车 | WASD 或方向键，Shift 加速，空格手刹，E 上下车，V 切换驾驶舱 |
+| 找家乡 | M 搜索村、街、交叉路口、地标和坐标。选导航后按 G 领航，X 调速 |
+| 逛商圈 | M 搜「万达广场」或「国际皮革城」，在地点卡片进入商场 |
+| 骑车、飞行和拍照 | B 骑行，F 起降，飞行时空格升高、Q 降低，P 拍照，O 看相册 |
+| 跑任务 | J 打开路书，4 接送乘客，3 做皮贴画，5 带小狗散步 |
+| 逛万达二楼 | 6 直达娃娃机。点按瞄准盘，白圈变绿后按空格下爪。2 进车库更换挂件 |
+| 看电影和调整画面 | K 打开菜单，T 切换时段，Y 切换天气，I 打开完整说明，R 回到道路 |
+
+![傍晚的万达广场和双塔，灯光为游戏模拟](docs/images/wanda.jpg)
+
+| 二楼中庭 | 驾驶舱与梨宝 |
+| --- | --- |
+| ![万达二楼中庭模拟](docs/images/atrium.jpg) | ![第一人称驾驶舱后视镜与金秋挂件](docs/images/cabin.jpg) |
+
+## 从源码运行
+
+使用 Node.js 22 或 24 和 npm。在仓库根目录执行以下命令，打开终端输出的本机地址。默认端口为 4173，已占用时会自动另选空闲端口。
 
 ```sh
 npm ci
@@ -11,6 +39,16 @@ npm run build
 npm start
 ```
 
-这是为版本追溯补录的记录。使用保留的源码和测试快照回放构建，逐字节核对当时发布的 HTML。入库时统一省略了公开 PDF 链接中的可选查询标识。当前开发版及完整说明见 [main](https://github.com/501981732/xinji-open-world)。
+`src/` 为游戏代码，`map/` 和 `media/` 是运行所需的输入。`node tools/export-map.mjs` 根据同一套坐标和模型生成 [KML](survey/辛集地理核对.kml) 与 [GeoJSON](survey/辛集地理核对.geojson)。不需要下载原始卫星产品或配置地图密钥。
 
-项目含非商业许可的遥感衍生数据，仅供私人非商业体验。© OpenStreetMap contributors（ODbL）。Contains modified Copernicus Sentinel and DEM data. 来源和使用条件列在游戏的资料页及 `licenses/` 目录。
+## 地理核对
+
+地图的「地理核对」可对照两期 Sentinel-2 影像。搜索支持 WGS84 经纬度和带 `@纬度,经度` 的 Google Earth 长链接。可试 `37.94542483,115.22068637`，再选「俯瞰」「影像对照」。外部地图只用于核对位置，游戏没有内嵌 Google Earth 的影像或三维模型。
+
+[辛集市政府](https://www.xinji.gov.cn/html/zjxj_xjjs/135580.html)公布的 2025 年市域面积为 951 km²，游戏沿近似边界保留 960 km² 的探索范围。地标、道路和普通建筑的还原精度不同。室内、人物、剧情、灯光和部分地形为游戏模拟。仅供娱乐，不能用作现实导航或界址依据。
+
+## 项目与授权
+
+这是原创的单人 WebGL 游戏，家乡建模思路受 [Quesma 的库多瓦项目](https://quesma.com/blog/i-talked-my-hometown-into-a-3d-game-with-an-old-echo-dot/)启发。项目包含非商业许可的数据。请保持私人、非商业使用，发布或商用前逐项核对原始许可。
+
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL） · [GlobalBuildingAtlas](https://github.com/zhu-xlab/GlobalBuildingAtlas)（CC BY-NC 4.0） · [CMAB](https://doi.org/10.17632/b4t2wxhn2y.1)（CC BY 4.0） · © ESA WorldCover project 2021。Contains modified Copernicus Sentinel data 2025 and 2026. Contains modified Copernicus DEM data 2021. 其他来源和授权见游戏资料页及 [licenses](licenses/)。

@@ -12,6 +12,14 @@ export const mallLevel=i=>plaza.base+i*plaza.rise
 export const projectionOffset={depth:68.5,rise:mallLevel(2)-auditoriumFloor}
 export const mallFloor=y=>clamp(round((y-plaza.base)/plaza.rise),0,2)
 export const mallSpot=(u,d,h=0,i=0)=>({...mallPoint(u,-d),h:MALL.a+h,hall:mallLevel(i)})
+export const arcadePoint={u:-18.796,d:52.366}
+export const arcadeArrival=mallSpot(-15.125,arcadePoint.d,-PI/2,1)
+export const arcadeBlock=(u,d,r=0)=>u<arcadePoint.u+.738+r&&abs(d-arcadePoint.d)<2.635+r
+export function nearArcade(g){
+ if(g.restricted||g.p.mode!=='walk'||!inMall(g.p))return false
+ const {u,d,level,belt}=mallLanding(g.p)
+ return level===1&&!belt&&u< -12.31&&abs(d-arcadePoint.d)<4.155
+}
 export const mallEntry=mallSpot(0,-11.57)
 export const southEntry=mallSpot(-63.3,148,PI/2)
 export const oval=(u,d,pad=0)=>(u/(plaza.rx+pad))**2+((d-plaza.main)/(plaza.rz+pad))**2
@@ -87,6 +95,7 @@ export function mallSurface(u,d,ref=plaza.base){
        absU<6.84&&d>=85.6&&d<153.71||u<0&&u>=-56.1&&abs(d-148)<5.7))return
   if(d<-.33&&absU>2.07||u< -54.72&&abs(d-148)>2.07)return
  }
+ if(level===1&&arcadeBlock(u,d,.281))return
  if(level===2){
   for(const [x,z,w,b] of cinemaFurniture)if(abs(u-x)<w+.38&&abs(d-z)<b+.38)return
  }
@@ -139,6 +148,7 @@ export function mallEye(p,s,c,co,si,elev,target,radius){
   if(belt&&i>(abs(si)>.21?2.43:3.55)||!belt&&stair&&i>1.56)return max(.391,i-.205)
   if(!belt&&H>ceiling&&y<ceiling-1||!inside&&H<mallLevel(level)+.18&&!belt)return max(.37,i-.199)
   if(level&&(d<16.29||d>85.69)||!level&&d<1.15&&H>3.79||u< -54.33&&H>4.07)return max(.41,i-.17)
+  if(level===1&&H<mallLevel(1)+2.787&&arcadeBlock(u,d,.166))return max(.439,i-.192)
   if(level===2)for(const [x,z,w,b,h] of cinemaFurniture)if(abs(u-x)<w+.16&&abs(d-z)<b+.16&&H<mallLevel(2)+h+.124)return max(.414,i-.181)
  }
  return radius

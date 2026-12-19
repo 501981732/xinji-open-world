@@ -6,6 +6,7 @@ import {PERIODS} from './env.js'
 import {RideService} from './rides.js'
 import {BusJourney} from './bus.js'
 import {Artisan} from './craft.js'
+import {PearGame} from './pearGame.js'
 import {ParkGame} from './hoops.js'
 import {StreetWalk} from './streetWalk.js'
 import {BallFriend} from './ballfriend.js'
@@ -22,7 +23,7 @@ import {Controls} from './controls.js'
 import {UI} from './ui.js'
 
 const KEY='xj.return.v1'
-export const fresh=()=>({journal:0,pup:false,fetches:0,artisan:{},rides:{},sedan:false,rideBrake:true,basket:0,visited:{},towns:{},scores:{},album:[],home:null,last:null,distance:0,top:0,drift:0,paint:0,volume:.51,mute:false,autoTime:true,season:0,spring:false,quality:'auto',tour:0,recents:[],favorites:[]})
+export const fresh=()=>({pears:{},journal:0,pup:false,fetches:0,artisan:{},rides:{},sedan:false,rideBrake:true,basket:0,visited:{},towns:{},scores:{},album:[],home:null,last:null,distance:0,top:0,drift:0,paint:0,volume:.51,mute:false,autoTime:true,season:0,spring:false,quality:'auto',tour:0,recents:[],favorites:[]})
 function profile(fallback){
  let data=fresh()
  try{
@@ -53,7 +54,7 @@ export class Game{
   if(this.profile.quality!=='auto')env.setQuality(this.profile.quality)
   this.world=new World(env,geo);this.traffic=new Traffic(env,this.world);this.motion=new Motion(this)
   this.buddy=new BallFriend(this);this.street=new StreetWalk(this)
-  this.rides=new RideService(this);this.navigation=new Navigation(this);this.album=new Album(this);this.world.album=this.album;this.sky=new Aerial(this);this.craft=new Artisan(this);this.ui=new UI(this);this.hoops=new ParkGame(this);this.bus=new BusJourney(this);this.controls=new Controls(this)
+  this.rides=new RideService(this);this.navigation=new Navigation(this);this.album=new Album(this);this.world.album=this.album;this.sky=new Aerial(this);this.craft=new Artisan(this);this.ui=new UI(this);this.hoops=new ParkGame(this);this.pear=new PearGame(this);this.bus=new BusJourney(this);this.controls=new Controls(this)
   this.motion.car.color(this.profile.paint)
   if(this.profile.sedan&&this.rides.unlocked)this.motion.car.useSaloon(true)
   this.motion.locate(HOME,'car',true);this.motion.camera.intro()
@@ -150,12 +151,13 @@ export class Game{
   if(this.page==='photo'&&page!=='photo')this.album.end()
   if(this.page==='bus'&&page!=='bus')this.bus.end()
   if(this.page==='craft'&&page!=='craft')this.craft.exit()
+  if(this.page==='pear'&&page!=='pear')this.pear.end()
   if(this.page==='hoops'&&page!=='hoops')this.hoops.end()
   if(this.page==='sky'&&page!=='sky')this.sky.end()
   document.body.classList.remove('clean')
   const prev=this.page
-  if(this.env.chaseFocus&&['photo','sky','bus','hoops'].includes(page))this.env.chaseFocus.value.w=0
-  if(page==='hoops'||page==='bus'||page==='craft')this.buddy.reset()
+  if(this.env.chaseFocus&&['photo','sky','bus','hoops','pear'].includes(page))this.env.chaseFocus.value.w=0
+  if(page==='pear'||page==='hoops'||page==='bus'||page==='craft')this.buddy.reset()
   this.page=page;this.last=performance.now();this.dirty=true
   if(page){
    if(prev==='pause'&&['credits','help','album','garage'].includes(page))this.returnTo='pause'
@@ -393,7 +395,7 @@ export class Game{
     // Keep the tab responsive to keyboard, touch and gamepads without
     // redrawing a parked, unattended scene at the monitor's refresh rate.
     const engaged=this.controls.keys.size||this.controls.drag.size||this.controls.hold.size||input.gas||input.lr||input.rx||input.ry||input.stop||input.fast||input.down
-    if(engaged||this.dirty||this.sky?.finder?.playing||this.page==='bus'&&!this.bus.menu&&!this.bus.paused||!this.page&&(this.restricted||this.navigation.auto||this.motion.access.active||abs(this.p.speed)>.06||this.p.zJump))this.lastAction=time
+    if(engaged||this.dirty||this.page==='pear'&&this.pear.q.phase!=='aim'||this.sky?.finder?.playing||this.page==='bus'&&!this.bus.menu&&!this.bus.paused||!this.page&&(this.restricted||this.navigation.auto||this.motion.access.active||abs(this.p.speed)>.06||this.p.zJump))this.lastAction=time
     const idle=time-this.lastAction
     const delay=idle>90000?1:idle>45000?.434:idle>20000?.114:0
     if(delay&&raw<delay){requestAnimationFrame(this.frame);return}
@@ -409,6 +411,8 @@ export class Game{
      }
      if(this.page==='bus')this.bus.update(dt,input)
      else this.tick(dt,input)
+    }else if(this.page==='pear'){
+     this.pear.update(dt,input)
     }else if(this.page==='hoops'){
      this.hoops.update(dt,input)
     }else if(this.page==='sky'){

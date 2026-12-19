@@ -1,4 +1,4 @@
-import {nearScreen,inMall} from './mallWalk.js'
+import {nearArcade,nearScreen,inMall} from './mallWalk.js'
 import {inXY} from './xinyuSite.js'
 import {nearBoxOffice} from './pictureHouse.js'
 import {rideHUD} from './ridebook.js'
@@ -111,7 +111,9 @@ export class UI extends Panel{
    const cinema=nearScreen(g),movie=cinema||nearBoxOffice(g)
    if(movie)value('filmInvite',cinema?'在万达看《归途》':'上五楼看《归途》')
    set('tipFilm',movie)
-   const station=!movie&&!invitation&&g.bus?.nearby()
+   const arcade=nearArcade(g)
+   set('tipPear',arcade)
+   const station=!arcade&&!movie&&!invitation&&g.bus?.nearby()
    set('tipBus',!!station)
    if(station)value('closeStop',station.code+' 路 · '+station.name)
    const dog=g.buddy

@@ -1,5 +1,5 @@
 import {MALL} from './mallSite.js'
-import {inMall,mallLanding,belts,plaza,cinemaFurniture} from './mallWalk.js'
+import {inMall,arcadePoint,mallLanding,belts,plaza,cinemaFurniture} from './mallWalk.js'
 import {earthLookAt} from './coordinates.js'
 import {basinAt,basinMark} from './basins.js'
 import {roadNote} from './roadNames.js'
@@ -177,6 +177,7 @@ function plazaPlan(ctx,w,h,g){
  }
  if(level<2)mark(-14.78,35.55,'↑','#ffcf70',d<80.4)
  if(level>0)mark(14.78,49.6,'↓','#91f6ec',d>22)
+ if(level===1)mark(arcadePoint.u,arcadePoint.d,'梨','#ffe08e',true)
  if(level===2)mark(0,81,'影','#ffebca',true)
  arrow(ctx,cx,cy,p.h-yaw,w*.045)
  ctx.beginPath();ctx.arc(cx,h/2,r-1,0,TAU);ctx.lineWidth=4;ctx.strokeStyle='#b1c0bf42';ctx.stroke()

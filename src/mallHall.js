@@ -2,6 +2,7 @@ import * as T from 'three'
 import {poster} from './storeArt.js'
 import {Kit} from './mesh.js'
 import {abs,cos,sin,PI,TAU,ease,hypot} from './math.js'
+import {pearBooth} from './pearMachine.js'
 import {roomView} from './occlusion.js'
 import {mallLocal,mallPoint} from './mallSite.js'
 import {inMall,mallPortalVisible,mallLevel,plaza,belts,beltRate,oval,projectionOffset} from './mallWalk.js'
@@ -251,6 +252,7 @@ function detailed(root,mats,camera){
  const {k,moving}=mallGeometry(mats)
  const group=k.make(undefined,false,false)
  group.name='万达广场 · 室内模拟'
+ group.add(pearBooth(mats))
  const stairs=moving(group),crowd=mallCrowd(group,mats,camera)
  root.add(group)
  return {group,tick(t,p){stairs(t);crowd(t,p)}}

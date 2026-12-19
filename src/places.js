@@ -164,7 +164,7 @@ POIS.find(p=>p.id==='leather').radius=14
 POIS.find(p=>p.id==='mall').radius=5.5
 for(const key of ['xinyulou','shangchang','jinlu','yiji','yizhong','art','area-park6','area-qingli'])POIS.find(p=>p.id===key).radius=5.8
 POIS.find(p=>p.id==='aosen').aliases=['体育馆','澳森体育馆','澳森全民健身中心体育馆']
-POIS.find(p=>p.id==='mall').aliases=['天润广场','万达广场','万达','wanda','wandaplaza']
+POIS.find(p=>p.id==='mall').aliases=['天润广场','万达广场','万达','wanda','wandaplaza','万达影城','夹娃娃','娃娃机','梨宝','梨宝夹夹乐']
 export const byId=Object.fromEntries(POIS.map(x=>[x.id,x]))
 export const TRIPS=[
  {id:'north',type:'sprint',name:'古城街冲刺',tag:'街头计时',start:{x:1467.6,z:-2089,h:.003,name:'皮革城西门'},end:{x:1472.35,z:-3160,h:.003,name:'澳森大街南口'},goal:38,text:'沿教育路向北，冲过古城大街。直道上攒足速度，最后一段再用加速。',reward:'梨花白',color:1},

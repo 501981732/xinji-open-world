@@ -180,7 +180,7 @@ function cinemaLobby(k){
 }
 export function mallStores(k){
  const m=k.get('plazaWall'),l=k.get('hall')
- const bays=[[2,6,3,4,7,8,1,11,18,17,12,20,8,15],[8,5,10,3,9,6,4,9,12,8,5,7,6,10],[15,20,17,13,16,19,14,18,19,15,11,17,14,16]]
+ const bays=[[2,6,3,4,7,8,1,11,18,17,12,20,8,15],[8,3,10,5,9,6,4,9,12,8,5,7,6,10],[15,20,17,13,16,19,14,18,19,15,11,17,14,16]]
  for(let i=0;i<3;i++){
   const y=mallLevel(i)
   for(const side of [-1,1]){
@@ -217,9 +217,9 @@ export function mallCrowd(root,mats,camera){
    let n=880
    for(const sign of [-1,1]){
     for(let i=0;i<3;i++){
-     add(sign*17.38,18.62,i,56.3,0,1.026+rng()*.391,sign*half,n++)
+     add(sign*(sign<0&&i===1?16.916:17.38),18.62,i,56.3,0,1.026+rng()*.391,sign*half,n++)
      add(sign*16.74,20.33,i,51.9,0,.911+rng()*.16,-sign*half,n++)
-     for(let j=0;j<3;j++)add(sign*(18.61-.353*rng()),21+17.68*j+9*rng(),i,0,0,0,sign*half+rng()*.29-.15,n++)
+     for(let j=0;j<3;j++)add(sign*(18.61-.353*rng()),21+17.68*j+9*rng()+(i===1&&j===2?3:0),i,0,0,0,sign*half+rng()*.29-.15,n++)
     }
     add(sign*3.233,5.6,0,25.8,0,1.233,0,n++)
     add(sign*7.17,24.32,0,53.62,0,.978,half,n++)

@@ -1,3 +1,5 @@
+import {machineMaterials} from './pearMachine.js'
+import {pearMaterials} from './pears.js'
 import {plazaMaterials} from './mallArt.js'
 import {inMall} from './mallWalk.js'
 import {towerLED,towerProgram,plazaSpill,cornerGlow} from './mallLamps.js'
@@ -498,6 +500,8 @@ export function buildMats(env,geo){
    outgoingLight+=.029*vec3(.55,.69,.81)*max(0.,wave);`}),-1.4,1)
  retailMaterials(m,paint,diffuse,basic,U,maps)
  plazaMaterials(m,paint,diffuse,basic,U,maps)
+ pearMaterials(m,paint,basic,diffuse,U)
+ machineMaterials(m,basic)
  return m
 }
 
