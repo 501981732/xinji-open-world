@@ -510,5 +510,13 @@
     "playable": "8d2c5b0fc88fdf67f1d3ac47c4c7bf5d63522a46",
     "sha256": "9e97de3378a12a1ef1797be1422ed90588771a3d2d399efe46830566d550122b",
     "bytes": 16925320
+  },
+  {
+    "version": 65,
+    "description": "手机单按闪电键加速前进，松手收油，左手自由转向",
+    "source": "06b9507be8ba9dcd5139a4baff0585b4ca8f7025",
+    "playable": "e4aedf75a7fc735195a3b704ba626a59897ba4ea",
+    "sha256": "98fc2a0b86a6ada727177cb999aac2d452faa36ed378d2a6ca2120396a35cc77",
+    "bytes": 16925647
   }
 ]

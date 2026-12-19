@@ -24,6 +24,7 @@ git diff --stat v55 v56
 
 | 版本 | 此次变更 | 单文件 | 源码 | SHA-256 前 12 位 |
 | ---: | --- | --- | --- | --- |
+| [v65](https://github.com/501981732/xinji-open-world/tree/v65) | 手机单按闪电键加速前进，松手收油，左手自由转向 | [试玩](https://github.com/501981732/xinji-open-world/blob/e4aedf75a7fc735195a3b704ba626a59897ba4ea/index.html) | [`06b9507`](https://github.com/501981732/xinji-open-world/tree/06b9507be8ba9dcd5139a4baff0585b4ca8f7025) | `98fc2a0b86a6` |
 | [v64](https://github.com/501981732/xinji-open-world/tree/v64) | 带泰迪乖乖散步，换毛衣、接球和摸头 | [试玩](https://github.com/501981732/xinji-open-world/blob/8d2c5b0fc88fdf67f1d3ac47c4c7bf5d63522a46/index.html) | [`ee7529d`](https://github.com/501981732/xinji-open-world/tree/ee7529dec5262629943ce693bcccd229a3ae8fc6) | `9e97de3378a1` |
 | [v63](https://github.com/501981732/xinji-open-world/tree/v63) | 画面恢复后原地继续，手机默认兼容模式，网页版可以单独重试下载失败的资源 | [试玩](https://github.com/501981732/xinji-open-world/blob/a806e163be62e1470567ab19d7fcea0218381725/index.html) | [`3b0dde8`](https://github.com/501981732/xinji-open-world/tree/3b0dde8e32168cc6200afbf0d0e8f094d10811fa) | `b893310f0ccc` |
 | [v62](https://github.com/501981732/xinji-open-world/tree/v62) | 按辛集市公布面积标注地图，恢复原始轮廓并保留县道与旧存档接续 | [试玩](https://github.com/501981732/xinji-open-world/blob/79a98621966edb4f52d4099138ba734a50aa3303/index.html) | [`258b9b0`](https://github.com/501981732/xinji-open-world/tree/258b9b0559e5c37758e3450264687662e2cec173) | `a9d67645fa47` |
