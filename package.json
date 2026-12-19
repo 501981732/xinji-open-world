@@ -9,6 +9,7 @@
     "build:dev": "node build.mjs --dev",
     "build:scene": "node build.mjs --scene",
     "export:map": "node tools/export-map.mjs",
+    "export:film": "node tools/render-film.mjs",
     "record:version": "node tools/record-release.mjs",
     "verify:history": "node tools/verify-releases.mjs",
     "test": "node tools/verify.mjs",

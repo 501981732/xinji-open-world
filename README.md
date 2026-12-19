@@ -51,11 +51,14 @@ npm start
 | `npm run build:dev` | 生成未压缩的 `.cache/preview/index.html`，可在控制台访问 `window.__game` |
 | `npm run build:scene` | 生成独立机位预览器 `.cache/scene/index.html`，用于检查光线与模型 |
 | `npm run check` | 测试、正式构建、桌面 Chrome 实机验收 |
+| `npm run export:film -- --1080p` | 从正式版输出 95 秒影片《归途 · 辛集的一天》，含原声和片尾署名 |
 | `npm run test:browser -- --phone` | 在 390 × 844 触摸视口复测已构建的正式版 |
 | `npm run test:transfer` | 在两个独立的浏览器环境中核对跨设备迁移、照片和恢复。加 `-- --file` 检查独立 HTML，或 `-- --viewer` 模拟受限窗口和本机数据库 |
 | `npm run verify:history -- --current` | 在完整克隆中核对标签、历版可玩文件和当前生成的 HTML |
 
 浏览器检查通过 Playwright Core 调用已安装的 Chrome。可用 `CHROME_BIN` 指定 Chromium 可执行文件。测试使用临时浏览器配置和独立的本机端口，拒绝外部 HTTP 请求。完整离线版的日常运行不需要安装 Node.js。
+
+导出影片需要 Chrome 和包含 libx264 的 FFmpeg。先运行 `npm run build`，再运行 `npm run export:film` 输出 720p 版本，或加 `-- --1080p` 生成 `dist/辛集的一天-1080p.mp4`。可通过 `FFMPEG_PATH` 指定可执行文件。加 `-- --check` 可以在 `.cache/film/` 快速检查全部机位和音轨。影片从临时浏览器的新旅程拍摄，个人存档不会进入影片。
 
 [完整版本记录](docs/versions.md)列出每版可玩文件及源码的固定链接。第 1–42 版保留可玩文件，第 43 版起含可构建源码。第 57 版以前的 Git 记录为补录。
 
