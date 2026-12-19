@@ -470,5 +470,13 @@
     "playable": "d5ef09a814a4704d88986081a7ba0d6c1779ef36",
     "sha256": "905fa516fcf75e83272d1c3d230daffe8175b77ade46f9983a3f4fd0573b7fe7",
     "bytes": 15637130
+  },
+  {
+    "version": 60,
+    "description": "游戏内玩法指南、地点直达与影院提示",
+    "source": "8be945927de104177a44913933361c8efe0c72ed",
+    "playable": "ce6e09be40b827fad8d33948e97d7c0b81f23df0",
+    "sha256": "1b5bd506bd5e7d6300fb01f791ceed4629d7ad394da57503ec60c315e33487d8",
+    "bytes": 15640810
   }
 ]
