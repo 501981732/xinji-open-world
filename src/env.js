@@ -1,3 +1,4 @@
+import {towerLED,towerProgram,plazaSpill,cornerGlow} from './mallLamps.js'
 import {departmentArt} from './departmentArt.js'
 import {shopArt} from './storeArt.js'
 import {inXY} from './xinyuSite.js'
@@ -19,6 +20,7 @@ import {inRinkHall} from './ice.js'
 import * as T from 'three'
 import {Finish} from './finish.js'
 import {ContactMap} from './occlusion.js'
+import {ShopReflection} from './windowReflection.js'
 import {PlanarReflection,reflectedSurface} from './optics.js'
 import {PI,TAU,cos,sin,abs,floor,round,clamp,mix,max,min,ease,damp,random} from './math.js'
 import {hotelSigns} from './boulevard.js'
@@ -275,6 +277,7 @@ export function buildMats(env,geo){
   float groove=min(abs(fract(p.x*.89)-.5),abs(fract(p.y*1.35)-.5));
   float joint=(1.-smoothstep(.001,.017,groove))*(1.-smoothstep(15.,45.,length(cameraPosition-xjWorld)));
   outgoingLight*=1.-joint*.27;
+  ${plazaSpill}
   if(xjWet>.12){
    float splat=xjHash(floor(xjWorld.xz*38.));
    vec4 skyImage=reflectedAt(xjWorld,vec2(0.,(splat-.5)*.036));
@@ -312,6 +315,8 @@ export function buildMats(env,geo){
  m.letter.userData.noCast=m.letterBack.userData.noCast=true
  // Soft spill from narrow architectural lights. The beam width is in
  // world metres to keep a subpixel light legible behind the camera car.
+ m.displayGlass=overlay(paint(basic({map:maps.concrete,depthWrite:false,transparent:true,blending:T.AdditiveBlending}),'windowDisplay',U,{map:' ',light:cornerGlow}),-1,3)
+ m.mast=overlay(paint(basic({map:maps.concrete,depthWrite:false,transparent:true,blending:T.AdditiveBlending,side:T.FrontSide}),'towerRibs',U,{map:' ',defs:towerProgram,light:towerLED}),-1,4)
  m.halo=overlay(paint(basic({map:maps.concrete,depthWrite:false,transparent:true,blending:T.AdditiveBlending}),'facadeHalo',U,{map:`
    float u=abs(vMapUv.x-.5)*2.;
    float beam=exp(-6.*u*u)+.73*exp(-16.*u);
@@ -332,6 +337,12 @@ export function buildMats(env,geo){
  m.xyPoster=paint(diffuse({map:departmentArt()}),'xyPoster',U,{light:'outgoingLight+=diffuseColor.rgb*(.156+xjNight*.612);',head:true})
  m.screenArt=paint(diffuse({map:shopArt()}),'beiguo',U,{light:'outgoingLight+=diffuseColor.rgb*(.524+xjNight*.476);',head:true})
  m.print=paint(diffuse({map:artwork,alphaTest:.335}),'localStorefront',U,{light:'outgoingLight+=diffuseColor.rgb*(.19+xjNight*1.21);',head:true})
+ m.facadeAd=paint(diffuse({map:artwork,alphaTest:.32}),'plazaPanels',U,{light:`
+   float lamp=smoothstep(.038,.728,xjNight);
+   float bright=.21+lamp*2.08;
+   outgoingLight+=bright*(diffuseColor.rgb+lamp*sqrt(diffuseColor.rgb)*.182);
+  `,head:true})
+ m.shopGlass=paint(diffuse({map:artwork,alphaTest:.335}),'glassDecal',U,{light:'outgoingLight+=diffuseColor.rgb*(.274+xjNight*1.28);',head:true})
  m.backletter=diffuse({map:artwork,alphaTest:.353})
  m.pane=paint(diffuse(),'rooms',U,{light:'outgoingLight+=vec3(1.,.68,.34)*diffuseColor.rgb*xjNight*1.58;'})
  m.street=paint(diffuse({map:streetPlates(geo)}),'street',U,{light:'outgoingLight+=diffuseColor.rgb*(.104+xjNight*.69);',head:true})
@@ -512,9 +523,13 @@ const skyFS=`
  float lon=atan(d.z,d.x),sunlon=atan(xjSun.z,xjSun.x);
  float u=(lon-sunlon)*.15915494+.595+.00015*xjTime;
  float v=.51+asin(max(.0,d.y))*.31831;
- vec3 day=texture2D(blueSky,vec2(u,v)).rgb;
- vec3 grey=texture2D(greySky,vec2(u-.08,v+.008)).rgb;
- vec3 dusk=texture2D(goldenSky,vec2(u,v)).rgb;
+ // At the west meridian atan jumps by 2π. Wrap only the longitude
+ // derivatives to prevent a row of quads sampling the coarsest mip.
+ vec2 uv=vec2(u,v),gx=dFdx(uv),gy=dFdy(uv);
+ gx.x-=floor(gx.x+.5);gy.x-=floor(gy.x+.5);
+ vec3 day=textureGrad(blueSky,uv,gx,gy).rgb;
+ vec3 grey=textureGrad(greySky,uv+vec2(-.08,.008),gx,gy).rgb;
+ vec3 dusk=textureGrad(goldenSky,uv,gx,gy).rgb;
  float horizon=exp(-max(0.,d.y)*5.2);
  vec3 tinted=mix(vec3(.069,.245,.56),vec3(.86,.758,.588),horizon);
  vec3 sky=mix(tinted,day*.83,.60);
@@ -551,7 +566,7 @@ export class Environment{
   this.camera=new T.PerspectiveCamera(56,1,.19,5400)
   this.camera.rotation.order='YXZ'
   this.U={
-   xjLens:{value:new T.Vector4()},xjEye:{value:new T.Vector3()},xjTime:{value:0},xjSpring:{value:0},xjAutumn:{value:0},xjWinter:{value:0},xjSnow:{value:0},xjNight:{value:0},xjWet:{value:0},xjLight:{value:0},xjSun:{value:new T.Vector3()},xjCar:{value:new T.Vector4()},xjSky:{value:new T.Color()},xjCloud:{value:0},xjGold:{value:0},
+   xjEvening:{value:0},xjLens:{value:new T.Vector4()},xjEye:{value:new T.Vector3()},xjTime:{value:0},xjSpring:{value:0},xjAutumn:{value:0},xjWinter:{value:0},xjSnow:{value:0},xjNight:{value:0},xjWet:{value:0},xjLight:{value:0},xjSun:{value:new T.Vector3()},xjCar:{value:new T.Vector4()},xjSky:{value:new T.Color()},xjCloud:{value:0},xjGold:{value:0},
    blueSky:{value:maps.afternoon},greySky:{value:maps.cloudy},goldenSky:{value:maps.sunset}
   }
   this.sky=new T.Mesh(new T.SphereGeometry(4000,40,22),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:this.U,vertexShader:skyVS,fragmentShader:skyFS}))
@@ -571,6 +586,7 @@ export class Environment{
   this.reflections=new PlanarReflection(this,geo)
   this.contacts=new ContactMap(this.U)
   this.mats=buildMats(this,geo)
+  this.windows=new ShopReflection(this)
   this.streetlights=new StreetLights(this)
   const count=3700,rr=random(2399),a=[]
   for(let j=0;j<count;j++){
@@ -624,6 +640,7 @@ export class Environment{
   const wet=U.xjWet.value=damp(U.xjWet.value,this.weather===2&&this.season!==3?1:0,1.4,dt)
   const snow=U.xjSnow.value=damp(U.xjSnow.value,this.season===3&&this.weather===2?1:0,1.03,dt)
   U.xjNight.value=this.night;U.xjCloud.value=this.cloud;U.xjGold.value=gold
+  U.xjEvening.value=this.hour>12?ease(.016,.349,this.night)*(1-ease(21.8,22.3,this.hour)):0
   // The sky follows the true direction. Fade direct light at the
   // horizon and bound the shadow frustum before the sun goes below it.
   this.sunDir.copy(U.xjSun.value)
@@ -694,7 +711,7 @@ export class Environment{
    pos.needsUpdate=true
   }
  }
- draw(){this.streetlights.draw();this.headlamps.draw();this.paintPass?.();this.reflections.draw();this.monitor?.();this.finish.render()}
+ draw(){this.streetlights.draw();this.headlamps.draw();this.paintPass?.();this.reflections.draw();this.monitor?.();this.windows.draw();this.finish.render()}
 }
 const tmpMoon=new T.Vector3()
 const C={warm:new T.Color(0xffbf83),moon:new T.Color(0xabcafa),dark:new T.Color(0x819bc7),black:new T.Color(0x404258),blue:new T.Color(0xc7d8ff),orange:new T.Color(0xe5bc97),horizon:new T.Color(0xffd6ae),overcast:new T.Color(0x99aab8),dusk:new T.Color(0x394561)}

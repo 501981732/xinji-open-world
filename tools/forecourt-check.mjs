@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {MeshBasicMaterial} from 'three'
 import {readWorld} from '../src/geo.js'
 import {Landmarks,Place} from '../src/landmarks.js'
+import {MALL} from '../src/mallSite.js'
 import {market,wanda} from '../src/commerce.js'
 import {layout} from '../src/forecourt.js'
 import {HOME,byId,placesFor} from '../src/places.js'
@@ -59,7 +60,7 @@ assert.equal(g.roads.filter(a=>a.name==='皮革城广场').length,0)
 land.collide=()=>{}
 assert.deepEqual(construct(),counts,'loaded geometry should be deterministic after clearing the previous chunk')
 land.collide=a=>g.addCollider(a)
-wanda(new Place(land,1399,-2044,-Math.PI/2+.009))
+wanda(new Place(land,MALL.x,MALL.z,MALL.a))
 for(const [a,b] of [[HOME,byId.mall],[byId.mall,byId.leather]]){
  const path=g.plan(a,b)
  assert(path&&!path.reverseFallback)

@@ -264,9 +264,9 @@ export class Traffic{
    }
   }
   if(fresh&&index<13){
-   if(hypot(p.x-1418,p.z+2044)<136&&(p.x<1463||index%3===0)){
+   if(hypot(p.x-1404,p.z+2015)<136&&(p.x<1463||index%3===0)){
     const cross=index%4===0
-    const x=cross?1418:1407+r()*8,z=cross?-2044+r()*6-3:-2041+74*(r()-.5)
+    const x=cross?1405:1394+r()*8,z=cross?-2015+r()*6-3:-2016+69*(r()-.5)
     this.walkLine(n,x,z,cross?PI*.5:.01,cross?22:28+46*r(),r);return
    }
    // Give each walker an unobstructed lane towards the middle entrance or a row of shops.

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {MALL,mallPhoto} from './mallSite.js'
 import {XY,xyPhoto} from './xinyuSite.js'
 import {byId,pinOf} from './places.js'
 import {clamp,rad,min,max,cos,sin,mod} from './math.js'
@@ -14,6 +15,8 @@ export const VISTAS=[
   ref:[1569.398,-1841.082,0],from:[0,52.276,0],to:[-8.96,-1.355,-254.251],hour:14.42,season:2,fov:24.34,size:292,roll:-0.01481},
  {id:'mall',title:'隔街相望',line:'左为万达广场，右为国际皮革城',credit:'万达项目资料',url:'https://m.winshang.com/news690408.html',
   ref:[1482,-2086,0],from:[-1,215,358],to:[-7,0,37],hour:8.55,season:0,fov:52,size:354},
+ {id:'mall-evening',place:'mall',title:'永安街 · 万达双塔',line:'从东南侧看东门，灯带参考 2022 年开业照',credit:'万达集团',url:mallPhoto,
+  ref:[MALL.x,MALL.z,MALL.a],from:[-93.1,29.8,114.2],to:[5.72,45.5,-12],hour:17.16,season:2,fov:52.1,size:192},
  {id:'express',title:'永安街口',line:'智选假日酒店在万达南侧',credit:'酒店外观',url:'https://jp.trip.com/hotels/xinji-hotel-detail-102397943/holiday-inn-express-xinji-city-center-by-ihg/',
   ref:[1401,-1886,-1.5617963267948967],from:[76,38,101],to:[-30.61,23.96,0],hour:19.86,season:0,fov:38,size:122},
  {id:'magnolia',title:'古城大街夜色',line:'白玉兰酒店面向交叉口',credit:'酒店外观',url:'https://hk.trip.com/hotels/xinji-hotel-detail-112101754/magnotel/',
@@ -92,6 +95,10 @@ export class Viewfinder{
   const e=this.game.env,s=this.original
   e.setSeason(s.season)
   e.hour=s.hour;e.weather=s.weather;e.cloud=s.cloud;e.U.xjWet.value=s.wet;e.U.xjSnow.value=s.snow
+  const g=this.game
+  g.traffic.clear();g.traffic.parked=g.motion.parked
+  for(const t of g.traffic.trains)t.jump=true
+  g.traffic.update(g.p,0,g.p.mode==='fly'?g.p.alt:0)
  }
  select(i){
   const g=this.game,e=g.env
@@ -108,7 +115,10 @@ export class Viewfinder{
   this.pitch=Math.atan2(q.y-eye.y,Math.hypot(q.x-eye.x,q.z-eye.z))
   this.dx=this.dy=0;this.zoom=1
   e.setSeason(v.season);e.hour=v.hour;e.weather=0;e.cloud=0;e.U.xjWet.value=0;e.U.xjSnow.value=0
-  this.warm=true;this.prev=0
+  this.warm=true;this.prev=0;this.pending=0
+  // Populate the street from the viewfinder's location. The actual driver,
+  // parked car, visits, trips and map position remain at their origin.
+  g.traffic.clear()
   this.hud()
   g.dirty=true
  }
@@ -191,6 +201,7 @@ export class Viewfinder{
  draw(dt,input){
   const g=this.game,e=g.env,c=e.camera,p=this.focus,v=this.v
   if(input.rx||input.ry)this.orbit(input.rx*690*dt,input.ry*690*dt)
+  this.pending+=dt
   const now=performance.now()
   if(!this.warm&&dt>0&&!g.dirty&&now-this.prev<30)return
   this.prev=now
@@ -204,7 +215,9 @@ export class Viewfinder{
   p.h=-c.rotation.y
   g.world.update(p,min(207,this.alt),this.warm)
   e.survey={x:p.x,z:p.z,y:this.look.y,size:v.size}
-  e.update(dt,p,this.alt)
+  const elapsed=min(this.pending,.088);this.pending=0
+  e.update(elapsed,p,this.alt)
+  g.traffic.update(p,elapsed,this.alt)
   e.draw()
   this.warm=false
  }

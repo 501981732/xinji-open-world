@@ -1,3 +1,4 @@
+import {MALL,mallLocal} from './mallSite.js'
 import {XY,xyDeck} from './xinyuSite.js'
 import {xinyulou} from './xinyu.js'
 import {STORE,shopFloor} from './pictureHouse.js'
@@ -158,7 +159,7 @@ export class Landmarks{
   this.add('东巴营村小游园',BAY.x,BAY.z,BAY.a,twinPonds,1910)
   this.add('辛集滑冰馆',RINK.x,RINK.z,0,iceHall,1580)
   this.add('辛集国际皮革城',1591,-2126,half,market,2350)
-  this.add('辛集万达广场',1399,-2044,-half+.009,wanda,2010)
+  this.add('辛集万达广场',MALL.x,MALL.z,MALL.a,wanda,2010)
   this.add('白玉兰酒店',1395,-2400,.01,magnotel,1920)
   this.add('辛集中心智选假日酒店',1401,-1886,-half+.009,express,2130)
   this.add('皮都国际酒店',1570,-1883,half+.009,pidu,2810)
@@ -213,6 +214,10 @@ export class Landmarks{
   }
   this.g.noWater=(x,z)=>abs(x+1006)<245&&abs(z+1104)<245||abs(x-4670)<455&&abs(z+1563)<255
   this.g.deck=(x,z)=>{
+   if(x>1157&&x<1430&&z> -2139&&z< -1948){
+    const {u,v}=mallLocal(x,z)
+    if((u> -65.6&&u<100.4&&v<44.28&&v> -221.7))return this.g.height(MALL.x,MALL.z)-this.g.height(x,z)+.107
+   }
    if(x>10&&x<83&&z>1728&&z<1821)return xyDeck(x,z)
    if(x< -51&&x> -90&&z>223&&z<314)return shopFloor(x,z)
    if(arcade(x,z))return .113
@@ -241,7 +246,7 @@ export class Landmarks{
   }
  }
  add(name,x,z,a,make,range){
-  const [w,d]=({'东巴营村小游园':[41,19],'清利寺':[30,116],'赵望云艺术馆':[59,101],'辛集市第一中学':[18,12],'辛集滑冰馆':[36,54],'和平公园':[50,52],'清河湾公园':[227,104],'河北辛集中学':[84,60],'河北一集市场':[137,28],'金鹿公园':[116,94],'辛集国际皮革城':[122,203],'皮都国际酒店':[62,40],'辛集中心智选假日酒店':[42,32],'白玉兰酒店':[54,49],'辛集万达广场':[48,96],'润泽湖公园':[243,245],'锦绣湿地':[413,286],'市府广场':[125,76],'辛集市政府':[115,112],'辛集站':[103,109],'辛集南站':[148,219],'澳森全民健身中心':[246,187],'浣溪园':[99,117]})[name]||[18,18]
+  const [w,d]=({'东巴营村小游园':[41,19],'清利寺':[30,116],'赵望云艺术馆':[59,101],'辛集市第一中学':[18,12],'辛集滑冰馆':[36,54],'和平公园':[50,52],'清河湾公园':[227,104],'河北辛集中学':[84,60],'河北一集市场':[137,28],'金鹿公园':[116,94],'辛集国际皮革城':[122,203],'皮都国际酒店':[62,40],'辛集中心智选假日酒店':[42,32],'白玉兰酒店':[54,49],'辛集万达广场':[52,76],'润泽湖公园':[243,245],'锦绣湿地':[413,286],'市府广场':[125,76],'辛集市政府':[115,112],'辛集站':[103,109],'辛集南站':[148,219],'澳森全民健身中心':[246,187],'浣溪园':[99,117]})[name]||[18,18]
   this.items.push({name,x,z,a,make,range,w,d})
  }
  collide(b){if(!this.known)this.g.addCollider(b)}
