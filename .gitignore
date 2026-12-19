@@ -18,3 +18,7 @@ playwright-report/
 *.sqlite*
 .vscode/
 .idea/
+
+# Personal progress, home coordinates and photos
+归途辛集-*.zip
+归途辛集-*.jpg

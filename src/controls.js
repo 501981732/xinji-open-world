@@ -20,6 +20,7 @@ export class Controls{
   document.addEventListener('wheel',wake,{passive:true,capture:true})
   window.addEventListener('keyup',e=>{this.keys.delete(e.code)})
   window.addEventListener('keydown',e=>{
+   if(game.saves?.open)return
    unlock()
    if(e.metaKey||e.altKey||e.ctrlKey&&e.code!=='ControlLeft'&&e.code!=='ControlRight'&&!this.keys.has('ControlLeft')&&!this.keys.has('ControlRight'))return
    const field=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
@@ -125,6 +126,7 @@ export class Controls{
  }
  run(cmd){
   const game=this.game,page=game.page
+  if(game.saves?.open){if(cmd==='escape')game.saves.requestClose?.();return}
   if(page==='bus'){game.bus.act(cmd);return}
   if(cmd==='escape'){
    if(page)game.back()

@@ -1450,3 +1450,41 @@ body:has(#hud:not([hidden]) :is(#tipCraft,#tipFilm,#tipPear):not([hidden])) #not
  #pearGrip:disabled b{font-size:14px}
 }
 
+
+#journeySaves{width:min(464px,calc(100vw - 26px));max-height:calc(100dvh - 30px);padding:24px 27px 16px;background:linear-gradient(145deg,#20373b,#102127 65%);color:var(--txt);border:1px solid #aac6c63d;border-radius:13px;box-shadow:0 30px 78px #020f18a6;overflow:auto;overscroll-behavior:contain}
+#journeySaves::backdrop{background:#030d13bb;backdrop-filter:blur(6px)}
+#journeySaves h2{font-size:25px;line-height:1.26;margin:6px 0 21px}
+.saveHead,.saveHead span,.localTrips,.saveOption,.saveCompare{display:flex;align-items:center;gap:8px}
+.saveHead{justify-content:space-between;margin:-6px -6px 0 0}
+.saveHead span{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:1px}
+.saveHead span svg{width:26px;height:20px}
+.saveHead button{width:35px;height:35px;border-radius:6px;color:#c3cecd;background:#d1f1eb0a}
+.saveTile{border:var(--line);border-radius:8px;background:#0816198c;padding:14px 17px 16px}
+.saveTile em,.saveCompare span{font-size:12px;color:#c2d1cd;font-style:normal}
+.saveStats{display:flex;align-items:baseline;justify-content:space-between;color:#d7dedb;font-size:12px;gap:5px}
+.saveStats b{font:italic 800 26px/1.16 Speed,sans-serif;color:#ffdc76}
+.saveTile strong{display:block;font-size:17px;margin-top:6px}
+.saveTile .saveStats{margin-top:9px}
+.saveTile p,.saveFoot{margin:12px 0 0;font-size:12px;color:#abbbba}
+.saveCompare{margin:13px 0;justify-content:space-between;flex-wrap:wrap}
+.saveCompare .saveStats{gap:13px}
+.saveCompare .saveStats b{font-size:18px;color:#edf3ef}
+.saveHint{font-size:13px;line-height:1.74;letter-spacing:.2px;color:#c7d1cf;margin:18px 0}
+.saveOption{font-size:13px;cursor:pointer;margin:-4px 0 17px}
+.saveOption input{width:17px;height:17px;accent-color:var(--gold);cursor:pointer;margin:0}
+.saveOption span{margin-left:auto;font-size:12px;color:var(--muted)}
+.saveActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.localTrips{justify-content:space-between;margin-top:14px;flex-wrap:wrap;color:#e3e9e6;font-size:13px}
+.localTrips select{min-height:36px;padding:4px 8px;font-size:12px;border:var(--line);background:#21373c;border-radius:6px}
+#saveStatus{color:var(--leaf);font-size:12px;margin:9px 0 0}
+#saveStatus.danger{color:#ffac94}
+#journeySaves :is(input,select):focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+@media(max-width:420px),(max-height:485px){
+ #journeySaves{padding:16px}
+ #journeySaves h2{font-size:22px;margin:3px 0 13px}
+ .saveTile{padding:12px}
+ .saveStats b{font-size:22px}
+ .saveHint{margin:12px 0}
+ .saveActions button{padding:9px}
+ .saveOption{flex-wrap:wrap;gap:6px}
+}

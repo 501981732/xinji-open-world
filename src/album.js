@@ -89,7 +89,7 @@ export class Album{
   env.sky.position.copy(cam.position)
  }
  async shoot(vista){
-  if(this.composing)return
+  if(this.composing||this.game.currentJourney?.()===false)return
   this.composing=true
   const game=this.game,{env}=game,canvas=env.renderer.domElement
   try{
@@ -126,7 +126,7 @@ export class Album{
     this.captured.set(id,blob)
     if(db)try{
      const store=db.transaction('frames','readwrite').objectStore('frames');store.put(blob,id)
-     if(old)store.delete(old.id)
+     if(old&&game.currentJourney?.()!==false)store.delete(old.id)
     }catch{}
    }
    if(old)this.captured.delete(old.id)

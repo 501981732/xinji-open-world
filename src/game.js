@@ -21,9 +21,9 @@ import {Navigation} from './navigation.js'
 import {Album} from './album.js'
 import {Controls} from './controls.js'
 import {UI} from './ui.js'
+import {fresh,KEY,sameSlot} from './profile.js'
 
-const KEY='xj.return.v1'
-export const fresh=()=>({pears:{},journal:0,pup:false,fetches:0,artisan:{},rides:{},sedan:false,rideBrake:true,basket:0,visited:{},towns:{},scores:{},album:[],home:null,last:null,distance:0,top:0,drift:0,paint:0,volume:.51,mute:false,autoTime:true,season:0,spring:false,quality:'auto',tour:0,recents:[],favorites:[]})
+export {fresh} from './profile.js'
 function profile(fallback){
  let data=fresh()
  try{
@@ -63,11 +63,12 @@ export class Game{
   if(old&&Number.isFinite(old.hour)&&old.hour>=0&&old.hour<24){
    env.hour=old.hour;env.weather=[0,1,2].includes(old.weather)?old.weather:0
   }
-  if(old&&geo.within(old.x,old.z)&&(dist(old,HOME)>105||old.hall!=null||old.parked&&old.mode!=='car')&&['car','fly','walk','bike'].includes(old.mode)){
+  if(old&&geo.within(old.x,old.z)&&(old.restored===true||dist(old,HOME)>105||old.hall!=null||old.parked&&old.mode!=='car')&&['car','fly','walk','bike'].includes(old.mode)){
    this.motion.locate(old,old.mode,true,old.alt||133)
    this.motion.restoreParking(old.parked)
    this.ui.toast('继续旅途  ·  '+this.location().name,3.7)
   }
+  window.addEventListener('storage',e=>{if(e.key===KEY)this.currentJourney()})
   window.addEventListener('resize',()=>this.resize())
   this.frame=this.frame.bind(this)
   this.saveCount=0;this.storage=true
@@ -75,8 +76,7 @@ export class Game{
  get restricted(){return this.active&&this.active.type!=='tour'}
  get p(){return this.motion.p}
  get target(){return this.active?.type==='tour'?byId[this.active.stops[this.active.stage]]:null}
- location(){
-  const p=this.p
+ location(p=this.p){
   if(inMall(p))return {name:'辛集万达广场',sub:mallLocation(p),poi:byId.mall,town:'辛集镇'}
   if(inRetail(p)){
    const {level,flight,y}=landing(this.geo,p)
@@ -96,8 +96,18 @@ export class Game{
   if(poi&&area===poi.name)area=loc.town
   return {name:poi?.name||loc.name,sub:poi&&area!==poi.name?area:loc.town,poi,town:loc.town}
  }
+ currentJourney(){
+  // An old tab can receive a delayed pagehide *after* another one has
+  // restored a save. Never put the outgoing world back in that slot.
+  if(this.outdated)return false
+  try{if(sameSlot(this.profile,localStorage.getItem(KEY)))return true}
+  catch{return true}
+  this.storage=false;this.outdated=true
+  this.ui.toast('另一窗口已载入新旅程，刷新后继续。此窗口已暂停保存。',12)
+  return false
+ }
  save(){
-  if(!this.motion||!this.loaded)return
+  if(!this.motion||!this.loaded||!this.currentJourney())return
   const p=this.page==='bus'&&this.bus.run?this.bus.safeFoot():this.p,q=this.profile,env=this.env
   const play=this.sky?.finder?.original||env
   q.last={x:p.x,z:p.z,h:p.h,mode:p.mode,hour:play.hour,weather:play.weather,alt:p.alt}

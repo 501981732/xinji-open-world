@@ -1,3 +1,4 @@
+import {saveDialog} from './saveDialog.js'
 import {collection} from './pearGame.js'
 import {mallEntry,nearScreen} from './mallWalk.js'
 import {xyPoint} from './xinyuSite.js'
@@ -52,6 +53,7 @@ export class Panel{
   const g=this.game,p=g.profile,u=this.selection
   switch(cmd){
    case 'back':g.back();break
+   case 'saves':saveDialog(g);break
    case 'aerial':g.sky.begin(u);break
    case 'vista':if(g.restricted)this.toast('挑战结束后可以取景');else g.sky.begin(u&&hasVista(u.id)?u:byId.leather,true);break
    case 'skyAction':g.sky.act(v);break
@@ -589,7 +591,7 @@ export class Panel{
      ${!g.active?btn('show','捎你一程','car','secondary','rides'):''}${g.active?btn('quit',g.active.type==='ride'?'结束行程':'结束挑战','close','secondary'):btn('toStart','回到皮革城','home','secondary')}
      ${!g.restricted?btn('bringPup',g.buddy.enabled?'让小麦回家':'带小麦散步','paw','secondary'):''}
      ${!g.restricted?btn('screenFilm','看《归途》','play','secondary'):''}
-     ${btn('show','地图与署名','info','secondary creditsBtn','credits')}
+     ${btn('saves','旅程存档','download','secondary')}${btn('show','地图与署名','info','secondary','credits')}
     </div>
     <small>${g.storage?'进度自动保存在当前设备':'当前窗口无法持久保存进度，请导出重要照片'}</small>
    </section>
