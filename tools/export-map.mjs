@@ -35,7 +35,7 @@ const ll=p=>{
  assert.ok(Math.hypot(test.x-p.x,test.z-p.z)<.01)
  return pair
 }
-const layers=Object.fromEntries(['教育路两侧与府北街','附近道路 · 开放底图','附近道路 · 游戏补绘','其他探索地标','城区公共设施和小区','十五个乡镇','居民点 · 含旧垒头共用点','街村目录 · 无独立坐标','辛中公园 · 设施估位','503 路北行 · 模拟线路与站牌','503 路南行 · 模拟线路与站牌','工业路以东 · 游戏补绘','游戏识别范围 · 非用地红线','全域有名道路 · 开放底图','全域补绘路段 · 位置推定','站前广场及支路','教育路与 307 国道 · 分层','路口 · 游戏导航点','教育路附近楼群 · 游戏体块','清河湾楼群 · 游戏体块','城东楼群 · 游戏体块','润泽湖南侧 · 游戏体块','教育路中段 · 游戏体块','推定水面 · 四期影像','徐家庄村南 · 底图差异'].map(key=>[key,[]]))
+const layers=Object.fromEntries(['教育路两侧与府北街','附近道路 · 开放底图','附近道路 · 游戏补绘','其他探索地标','城区公共设施和小区','十五个乡镇','居民点 · 含旧垒头共用点','街村目录 · 无独立坐标','辛中公园 · 设施估位','503 路北行 · 模拟线路与站牌','503 路南行 · 模拟线路与站牌','工业路以东 · 游戏补绘','游戏识别范围 · 非用地红线','全域有名道路 · 开放底图','全域补绘路段 · 位置推定','站前广场及支路','教育路与 307 国道 · 分层','路口 · 游戏导航点','教育路附近楼群 · 游戏体块','清河湾楼群 · 游戏体块','城东楼群 · 游戏体块','润泽湖南侧 · 游戏体块','教育路中段 · 游戏体块','推定水面 · 四期影像','徐家庄村南 · 底图差异','农贸街两侧 · 游戏体块'].map(key=>[key,[]]))
 const add=(index,geometry,name,source,description,more={})=>{
  const layer=Object.keys(layers)[index]
  layers[layer].push({type:'Feature',geometry,properties:{layer,name,source,description,...more}})
@@ -94,7 +94,7 @@ for(const a of g.roads){
   const coords=[ll(a.segs[0].a),...a.segs.map(s=>ll(s.b))]
   const idx=plaza?15:manual?14:13
   const attrs={game_width_m:a.w,...(a.id?{osm_way:a.id}:{}),inferred:manual,name_inferred:!!a.review||a.name.endsWith('辅路'),route_refs:(a.numbers||[]).join(';')}
-  const extra=a.name==='永安街'&&(a.id===785433046||a.flags&64)?' '+referenceText({id:'road-wenan'}):a.review==='oldTown'?' '+oldRef+' '+oldStory+' https://www.hbswwkg.com/2021-11/15/content_8667013.html https://xinji.hebccw.cn/system/2024/07/30/101357741.shtml https://www.sohu.com/a/1055840350_121123992 https://map.baidu.com/search/'+encodeURIComponent('辛集市'+a.name):a.review==='country'?' '+countrySources(a).join(' '):a.review==='brewery'?' https://m.thepaper.cn/newsDetail_forward_32563054 https://www.thepaper.cn/newsDetail_forward_5057385':''
+  const extra=a.review==='nongmao'?' '+referenceText({id:'road-'+a.name}):a.name==='永安街'&&(a.id===785433046||a.flags&64)?' '+referenceText({id:'road-wenan'}):a.review==='oldTown'?' '+oldRef+' '+oldStory+' https://www.hbswwkg.com/2021-11/15/content_8667013.html https://xinji.hebccw.cn/system/2024/07/30/101357741.shtml https://www.sohu.com/a/1055840350_121123992 https://map.baidu.com/search/'+encodeURIComponent('辛集市'+a.name):a.review==='country'?' '+countrySources(a).join(' '):a.review==='brewery'?' https://m.thepaper.cn/newsDetail_forward_32563054 https://www.thepaper.cn/newsDetail_forward_5057385':''
   const desc=roadNote(a)+extra+' 分车道、匝道分别表示。游戏简化了曲线，路宽和方向均不可用于现实导航。'
   add(idx,{type:'LineString',coordinates:coords},a.name||(plaza?'站前路段（未命名）':'补绘通道'),manual?'按公开资料和通行需求推定':'© OpenStreetMap contributors，部分路名调整',desc,attrs)
   if(a.review==='north'||a.numbers?.length===2&&a.numbers.includes('G307')){
@@ -150,7 +150,7 @@ const floors=[]
 for(const cell of g.tiles.values())for(const b of cell.buildings){
  if(!b.scheme)continue
  const corners=[[-1,-1],[-1,1],[1,1],[1,-1],[-1,-1]].map(([a,v])=>ll({x:b.x+a*b.hw*b.co-v*b.hd*b.si,z:b.z+a*b.hw*b.si+v*b.hd*b.co}))
- const t=b.scheme>=18?b.x<0?21:22:b.x<0?19:b.x>3000?20:18
+ const t=b.scheme>=28&&b.scheme<=31?25:b.scheme>=18?b.x<0?21:22:b.x<0?19:b.x>3000?20:18
  const title=b.stores?'临街商铺':b.scheme===8?'原辅料商铺':'楼体'
  const source='游戏建模 · 地址关系和遥感阴影估计（Copernicus Sentinel-2）。形体含程序生成部分。'
  const shape={type:'Polygon',coordinates:[corners]}

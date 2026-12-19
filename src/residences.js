@@ -6,6 +6,7 @@ import {fubeiYards,fubeiRoof,planted} from './fubeiYards.js'
 import {tradeFront} from './trade.js'
 import {inEast} from './citySlabs.js'
 import {inQing,qingCourt} from './qinghe.js'
+import {farmCourts} from './nongmao.js'
 import {inRevision} from './homeBlocks.js'
 
 // A bay comprises a strip of wall, a recessed window and a lower parapet.
@@ -150,7 +151,11 @@ const styles=[
  [0xe8d9bd,0xc4a281,0x91624c,0xf4dec1,0x805347,3],
  [0xe0d3bf,0xaba394,0x665446,0xf1e8d8,0x51545a,3],
  [0xd9c5ac,0xa97860,0x8d6050,0xf2dfcb,0x936655,1],
- [0xe2d0bb,0xb8a390,0x947464,0xf7e6d5,0x827560,6]
+ [0xe2d0bb,0xb8a390,0x947464,0xf7e6d5,0x827560,6],
+ [0xe7c78b,0xd6ad75,0x733b38,0xefdbaf,0x977152,2],
+ [0xd6c2ad,0xa48c7a,0x73625e,0xe9ded3,0x615c5a,6],
+ [0xe2c39b,0xb3896e,0x825045,0xeed5ba,0x836754,1],
+ [0xd9c7b0,0xb19582,0x7c6554,0xeee2cc,0x615248,3]
 ]
 export function residence(k,g,b,level){
  const {x,z,w,d,h,ang,si,co,floors,step,scheme,seed,stores}=b
@@ -159,7 +164,8 @@ export function residence(k,g,b,level){
  const [wall,accent,base,ivory,cap,balcony]=scheme===5&&x<1026?
   [0xd3bda4,0x846355,0x7e6050,0xe5d6bb,0x584a46,1]:styles[scheme]
  const blockRed=scheme===9&&floors>=18,band=scheme===10&&!stores
- const front=d*.5,edge=w*.5,roof=fubeiRoof(scheme,floors,stores,seed)
+ const ochre=scheme===28
+ const front=d*.5,edge=w*.5,roof=ochre?0xa7998c:fubeiRoof(scheme,floors,stores,seed)
  const X=(u,v)=>x+co*u-si*v,Z=(u,v)=>z+si*u+co*v
  function box(u,l,v,du,dh,dv,c,t=c,bottom=false){
   m.box(X(u,v),y+l,Z(u,v),du,dh,dv,c,a,t,bottom)
@@ -206,6 +212,11 @@ export function residence(k,g,b,level){
  const left=(seed%4),first=(seed>>4)%6
  const bay=(id,u,H,v,width,num,c,theta=a,n=floors,v0=0)=>{
   const start=id*128+left
+  if(ochre&&n===floors&&!v0){
+   const baseFloors=floors<10?2:3,bottom=baseFloors*H/n
+   surface.face(X(u,v),y,Z(u,v),width,bottom,theta,tint(base,.75),[start,first,start+num,first+baseFloors],base)
+   v0+=bottom;H-=bottom;n-=baseFloors
+  }
   surface.face(X(u,v),y+v0,Z(u,v),width,H,theta,tint(c,.68),[start,first,start+num,first+n],c)
  }
  const noise=R()*.1+.94
@@ -217,15 +228,15 @@ export function residence(k,g,b,level){
  // Stepped lift and stair cores make the two sides visibly different.
  for(let j=0;j<units;j++){
   const u=(j+.5)*span-edge,bays=max(4,round(span/3.41)),uw=span/bays
-  bay(scheme===3?7:0,u,body,front-.14,span,bays,light)
-  bay(scheme===3?2:5,u,body,-front+.33,span,bays,light,a+PI)
+  bay(scheme===3?7:ochre?2:0,u,body,front-.14,span,bays,light)
+  bay(scheme===3||ochre?2:5,u,body,-front+.33,span,bays,light,a+PI)
   const count=bays>=7?2:1
   for(let t=0;t<count;t++){
    const pos=u+(count===1?0:t===0?-1:1)*uw*(bays/2-1.4)
    const sw=uw*(count===1?2.2:1.91)
    const face=front+.75
    box(pos,body/2,face-.52,sw+.23,body,1,tint(dark,.56),dark)
-   bay(balcony,pos,body,face,sw,2,ivory)
+   bay(balcony,pos,body,face,sw,2,ochre?wall:ivory)
    if(rich){
     for(let i=1;i<floors;i++){
      const yf=i*body/floors
@@ -278,7 +289,20 @@ export function residence(k,g,b,level){
     }
    }
   }
-  if(scheme>=14&&floors>=14){
+  if(ochre){
+   // Photo reference: solid oxblood base, pale ochre walls and straight
+   // pairs of stair housings just above the horizontal cornice.
+   const skirt=step*(floors<10?2:3)
+   for(const dir of [-1,1]){
+    box(u,skirt,dir*(front+.218),span,.282,1.631,base,accent)
+    box(u,h-.092,dir*(front+.044),span+.31,.489,1.986,accent,ivory)
+    for(const side of [-1,1])box(u+side*(span*.5-.3),skirt*.5,dir*front,.69,skirt,.861,base)
+   }
+   box(u,h+shaft+.142,-front+1.94,core+1.96,.51,6.869,accent,ivory)
+   if(floors>10)for(const t of [-1,1]){
+    box(u+t*core*.5,h*.54,-front-1.074,.54,h*.94,.62,accent,ivory)
+   }
+  }else if(scheme>=14&&floors>=14){
    // Warm glazed bays, brown four-storey base and paired lift caps.
    const hi=scheme===16||scheme===18||scheme===19,hat=hi?0x504c54:0x806054
    const baseH=step*(hi?3:4)
@@ -333,6 +357,13 @@ export function residence(k,g,b,level){
   m.face(X(u,0),y-.21,Z(u,0),d-.23,h+.21,theta,tint(dark,.54),light)
   bay(4,u+s*.062,body,-front*.35,d*.196,1,dark,theta)
   for(const t of [-1,1])box(u-s*.25,h/2,t*(front-.36),.75,h,.94,tint(accent,.65),ivory)
+  if(ochre){
+   box(u+s*.055,step*(floors<10?1:1.5),0,.15,step*(floors<10?2:3),d,base)
+   bay(4,u+s*.137,body,front*.268,d*.196,1,wall,theta)
+   if(rich)for(let i=1;i<floors;i++)if(((i+seed)>>>0)%5<2){
+    box(u+s*.51,i*body/floors+.726,front*.34,.61,.591,.95,0xaba599,0xd8d2c5)
+   }
+  }
   if(rich){
    box(u+s*.22,body/2,front*.5,.42,body,1.44,tint(base,.86),dark)
    box(u+s*.18,body/2,-front*.74,.49,body,.67,dark,ivory)
@@ -442,6 +473,7 @@ const paths=[
 ]
 function withinCell(x,z,i,j){return floor(x/256)===i&&floor(z/256)===j}
 export function courtyard(k,g,tx,tz,rich){
+ if(tx>=2&&tx<=5&&tz>=9&&tz<=11)return farmCourts(k,g,tx,tz,rich,plane)
  if(tx<0||tx>=4&&tx<=8&&tz>=-3&&tz<=4)return qingCourt(k,g,tx,tz,rich,plane)
  if((tx<2||tx>7||tz< -11||tz> -6)&&(tx<13||tx>14||tz<1||tz>3))return
  if(tz<=-6&&tz>=-10)fubeiYards(k,g,tx,tz,rich,plane)

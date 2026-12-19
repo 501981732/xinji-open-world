@@ -1,3 +1,4 @@
+import {farmBlocks,farmInfill} from './nongmao.js'
 import {fubeiBlocks,fubeiInfill} from './fubei.js'
 import {eastBlocks,inEast} from './citySlabs.js'
 import {qingBlocks,inQing} from './qinghe.js'
@@ -29,6 +30,7 @@ export const blocks=[
  ...qingBlocks,
  [13,southRows()],
  ...fubeiBlocks,
+ ...farmBlocks,
  // Baihe east. Shadow lengths from multiple Sentinel-2 passes place
  // taller paired slabs around shorter central rows. Roof heights are
  // constrained by the published neighbourhood range, not floor plans.
@@ -105,7 +107,7 @@ export const blocks=[
  ...eastBlocks
 ]
 export function inRevision(x,z){
- if(inEast(x,z)||fubeiInfill(x,z))return true
+ if(inEast(x,z)||fubeiInfill(x,z)||farmInfill(x,z))return true
  if(x<0)return inQing(x,z)
  // Two old GBA sheds at the end of the Shulu road project intersect
  // the realigned carriageways. Clear them together with the old rows.

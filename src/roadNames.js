@@ -32,6 +32,10 @@ export function reviewedNames(data){
    r[0]='商场街';r[6]='oldTown'
    continue
   }
+  if(id===785433078||id===785433023){
+   r[0]=id===785433078?'农化街':'化工路';r[6]='nongmao'
+   continue
+  }
   if(id===785433058||id===785432845){
    r[0]=id===785433058?'顺城街':'皮店街';r[6]='oldTown'
    continue
@@ -72,6 +76,8 @@ export function roadInfo(r){
  r.corridor=r.name==='X002'?'故前线':r.name.endsWith('辅路')?r.name.slice(0,-2):r.name
 }
 export function roadNote(r){
+ if(r.name==='农化街')return '化工路以东、教育路以西，经过京州幸福城和澳森诚园南侧。根据路名和街区位置推定。'
+ if(r.name==='化工路')return '途经车站街东口、农化街西口，农贸街至农化街一段的路名按周边位置推定。'
  if(r.review==='country')return countryNote(r)
  if(r.review==='oldTown')return ({
   商场街:'兴华路向东到东华路，过路口接复康街。皮店街在它北面。街道按公开路名与开放底图对应，旧址和商古巷为估位。',

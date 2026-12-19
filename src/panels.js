@@ -5,6 +5,7 @@ import {portico} from './concourse.js'
 import {doorway} from './gallery.js'
 import {basinMark,walkToShore} from './basins.js'
 import {poolStart} from './pondSite.js'
+import {jingStart} from './nongmao.js'
 import {walkStart} from './blossom.js'
 import {coordinateSearch,earthLookAt} from './coordinates.js'
 import {evidence} from './siteEvidence.js'
@@ -150,6 +151,12 @@ export class Panel{
     t.review=true;$('mapReview').hidden=false;$('reviewMap').setAttribute('aria-pressed','true')
     t.survey.set(true);t.survey.shift(.5);this.choose(u)
     t.survey.choose(2)
+    break
+   }
+   case 'jingzhou':{
+    if(g.restricted)break
+    g.travel({name:'京州幸福城 · 门楼',...jingStart},'walk',true)
+    g.motion.camera.mode=0;g.motion.camera.extraPitch=-.157;g.dirty=true
     break
    }
    case 'walkPond':{
@@ -390,6 +397,7 @@ export class Panel{
    if(car&&!(n.needWalk&&q===n.dest))actions+=btn('takeMe','自动领航','car','secondary')
    if(ride)actions+=btn('rideRoute','骑行 '+asDist(ride.len),'bike','secondary')
    actions+=btn('travel','快速抵达','bolt',q.id==='shangchang'||q.id==='road-商场街'?'secondary':'primary')
+   if(q.id==='area-172')actions+=btn('jingzhou','走进门楼','walk','secondary')
    if(q.id==='area-baying'||q.id==='p104206')actions+=btn('walkPond','走小桥','walk','secondary')
    if(q.id==='area-qingli')actions+=btn('courtyard','游园','walk','secondary')
    if(q.id==='area-park6')actions+=btn('hoops','投篮','flag','secondary')
@@ -569,6 +577,7 @@ export class Panel{
    <p>按${url('https://www.xinji.gov.cn/html/zjxj_xzqh/62118.html','市政府行政区划')}和${url('https://www.xzqh.org/show/china/2023/13/130181.html','2023 年统计区划目录')}核对 8 镇、7 乡和 344 个村街的名称。330 个村庄各有地图点，旧垒头一至四村共用 1 点。老城十街只列名称，另可查看${url('https://www.sohu.com/a/1055840350_121123992','2026 年招生通告')}提到的学校。地图点不代表辖区或村委会地址。</p>
    <p>道路层级及街区配色参考${url('https://www.xinji.gov.cn/html/gggs/170925.html','市国土空间总体规划公开稿')}。万达周边民安街、和谐路、永安街部分路段和进出口为估算。府北街附近住宅参考十期卫星影像的楼顶和阴影，矮楼、楼层数和入口仍有偏差。</p>
    <p>孔雀城按${url('https://zjj.sjz.gov.cn/attachments/1/202502/19/%E9%99%84%E4%BB%B62%EF%BC%9A2024%E5%B9%B4%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E6%83%85%E5%86%B520250219135004209.pdf#page=16','地宝评估台账')}与${url('https://zjj.sjz.gov.cn/attachments/1/202411/21/%E9%99%84%E4%BB%B62.2024%E5%B9%B4%E6%88%BF%E5%9C%B0%E4%BA%A7%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E6%83%85%E5%86%B520241121114555716.pdf#page=16','城宇评估台账')}放在文昌路东、原平安街北。${url('https://www.thepaper.cn/newsDetail_forward_5057385','2019 年辛集发布名单')}写作路西，${url('https://zjj.sjz.gov.cn/attachments/1/202411/21/%E9%99%84%E4%BB%B62.2024%E5%B9%B4%E6%88%BF%E5%9C%B0%E4%BA%A7%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E6%83%85%E5%86%B520241121114555716.pdf#page=63','另一条评估记录')}把金碧花园记在路西。游戏标出推定位置。</p>
+   <p>京州幸福城与澳森诚园在农贸街南侧，门楼和住宅沿用公开的街区位置，京州幸福城的墙面与门楼参考${url('https://mfang.58.com/sjz/xinfang/xq100514457/','小区实景')}。保留开放地图的院内通道，门楼朝向、楼层与花园为游戏估算。农化街和化工路北段的路名按公开地图对照推定。</p>
    <p>从文昌路往东依次为九方文昌园、天润家园、万达、皮革城。文昌园和天润之间的界线按楼群分布估算。万达南侧部分地图写作文安街，按商户登记与高德地址保留永安街。搜「文安街」可以查看对应路段。在地点卡点「依据」可核对地址和来源。</p>
    <p>路网与地名来自 ${url('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')}，采用 ODbL 1.0。${url('https://www.openstreetmap.org/relation/3290463','辛集边界')}测算约 ${g.stats.osmKm2.toFixed(2)} km²，轮廓外扩约 ${g.stats.extra} 米，使可探索范围达到 960 km²。图中双幅道路分别计长。</p>
    <p>乡间路名结合道路连接关系与公开资料推定。参考市交通运输局的${url('https://oldszbz.hbfzb.com/images/2018-08/31/04/hbfzb2018083104.pdf#page=1','天王线施工公告')}、${url('https://xinji.hebccw.cn/system/2026/10/29/102238081.shtml','故前线工程')}、${url('https://xinji.hebccw.cn/system/2026/07/10/102202515.shtml','大宁线通车报道')}和${url('https://ggzyfw.beijing.gov.cn/xtgghbzbhxr/20250708/5180237.html','小辛庄线改造记录')}。西小线、贾大线、六前公路结合沿途村庄位置推定。地图核对文件附路段来源。大宁线路幅参考${url('https://xinji.hebccw.cn/system/2026/03/30/102166934.shtml','施工设计')}，故前线北段和贾大线南段参考工程资料。局部建筑按游戏路肩裁切。其余路宽、标线和电杆位置为模拟。沿途的蓝绿地名牌根据乡镇、村名与附近可行驶路段放置，方便认路，位置不代表村界。</p>

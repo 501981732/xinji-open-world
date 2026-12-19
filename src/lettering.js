@@ -33,9 +33,10 @@ const symbols=[
  ['清河湾','#e6c18b'],['清河湾C区','#e6c18b'],['清河湾D区','#f5d393'],['清河湾E区','#edc18d'],
  ['清河湾 北区','#fdedc3'],['清河湾 东区','#f1c990'],
  ['时代华府','#ffdd9a'],['时代华府·西美','#ebc89a'],['格林印象','#e9d2b8'],
- ['达沃斯小镇','#e7cfa5'],['鑫苑丽景','#f8db9b'],['尚璟公馆','#f7d186'],['天润家园','#f0d49d'],['九方文昌园','#efd49c'],['柳芳居','#efdda8'],['鑫瑞花园','#f5e1b2']
+ ['达沃斯小镇','#e7cfa5'],['鑫苑丽景','#f8db9b'],['尚璟公馆','#f7d186'],['天润家园','#f0d49d'],['九方文昌园','#efd49c'],['柳芳居','#efdda8'],['鑫瑞花园','#f5e1b2'],
+ ['京州幸福城','#ac2425'],['澳森诚园','#ecd2a6'],['和谐家园','#e3bf7a'],['华宇帝景','#f9dcac']
 ]
-const cols=5,rows=Math.ceil(symbols.length/cols)
+const cols=7,rows=Math.ceil(symbols.length/cols)
 const vertical=j=>[8,37,38,45,46,47,48].includes(j)
 const family='"PingFang SC","Microsoft YaHei",sans-serif'
 export function lettering(){

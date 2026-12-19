@@ -13,7 +13,15 @@ const street=['商场街的东西两头','西接兴华路，向东走到东华�
 const mall=['隔教育路相望','教育路西是辛集万达广场，路东是辛集国际皮革城。公交图将二者列为同一站。万达北临民安街、南临永安街。建筑按地块和照片重建，进出口、内街、停车位为近似布局。',['公交站序','https://xinji.hebccw.cn/system/2026/08/28/102217391.shtml'],['万达项目','https://m.winshang.com/news690408.html'],['皮革城实景','https://www.hebtv.com/2/2gfwz/xw/yw/10871105.shtml'],permit]
 const homes=['府北街南侧','辛集发布的名单将柳芳居列在文昌路西，阳光琥珀园列在路东。道路两侧能看到成排屋顶。建筑轮廓、层数和小区门楼按游戏比例估算。',register,publicMap('柳芳居')]
 const west=['文昌路西侧','鑫瑞花园有名单与地图双重参照。另有一条金碧花园评估记录，也写文昌路西、原平安街北。无法判定两者关系，金碧花园仅给出文昌路参照点。',register,jinbi,publicMap('鑫瑞花园')]
+const addressXf=['小区地址','https://m.fang.com/xiaoqu/xinji/1328811019.html']
+const photoXf=['小区实景','https://mfang.58.com/sjz/xinfang/xq100514457/']
+const addressAo=['澳森诚园评估台账','https://zjj.sjz.gov.cn/attachments/1/202509/30/%E9%99%84%E4%BB%B6%EF%BC%9A2.2025%E5%B9%B4%E6%88%BF%E5%9C%B0%E4%BA%A7%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E5%8F%B0%E8%B4%A620250930134731968.pdf#page=79']
+const localAo=['住宅区方位','https://www.xinjifangchan.com/house/view?id=795072']
+const xingfu=['从农贸街到农化街','京州幸福城与澳森诚园都在农贸街南侧。幸福城在西，诚园在东。农化街和化工路北段的名称是把公开地图上的路名与开放路网对应后的推定。',addressXf,localAo,publicMap('京州幸福城')]
 const refs={
+ 'area-172':['农贸街南的京州幸福城','地块与院路参考开放地图。对照十期卫星影像估计楼群高低。浅黄墙面、深红基座和三开间灰色门楼参考实景。门楼暂放东侧院路，位置与朝向待核。',addressXf,photoXf,publicMap('京州幸福城')],
+ 'area-chengyuan':['京州幸福城往东','公开登记地址在教育路西、农贸街南。地方房产信息把它记在京州幸福城东边。地块与楼层为估算，卫星影像不能确认的部分保留空地。',addressAo,localAo,publicMap('澳森诚园')],
+ 'road-农化街':xingfu,'road-化工路':xingfu,
  mall,leather:mall,
  'road-wenan':road,'road-永安街':road,
  'area-198':['孔雀城在文昌路哪一侧？','两份 2024 年评估台账和公开地图支持文昌路东、府北街北。2019 年的名单写作路西，游戏按较新的记录将这里标为孔雀城（推定）。小区四至、楼层和入口未经测绘。',['地宝评估台账','https://zjj.sjz.gov.cn/attachments/1/202502/19/%E9%99%84%E4%BB%B62%EF%BC%9A2024%E5%B9%B4%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E6%83%85%E5%86%B520250219135004209.pdf#page=16'],['城宇评估台账','https://zjj.sjz.gov.cn/attachments/1/202411/21/%E9%99%84%E4%BB%B62.2024%E5%B9%B4%E6%88%BF%E5%9C%B0%E4%BA%A7%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E6%83%85%E5%86%B520241121114555716.pdf#page=16'],register,publicMap('孔雀城')],
@@ -25,6 +33,7 @@ const refs={
 }
 export function evidence(q){
  if(!q)return null
+ if(q.names?.some(t=>t==='农化街'))return xingfu
  if(q.terms?.some(t=>t.includes('文安街')))return road
  return refs[q.siteId||q.id]||null
 }
