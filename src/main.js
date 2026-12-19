@@ -58,6 +58,10 @@ async function main(){
  stage('准备出发',93)
  await nextFrame()
  game.begin()
+ // Shared links open a map card or a guide. Travel and other actions
+ // still require the player's own click, including on a restored journey.
+ const link=location.hash.match(/^#go=([a-z][a-z0-9-]{0,31})$/)
+ if(link)game.ui.guide(link[1])
  stage('欢迎回家',100)
  $('game').addEventListener('webglcontextlost',e=>{e.preventDefault();game.save();game.suspended=true;error(new Error('图形设备暂停了工作'))})
  $('game').addEventListener('webglcontextrestored',()=>location.reload())

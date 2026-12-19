@@ -4,5 +4,6 @@
 *.jpg binary
 *.png binary
 *.woff2 binary
+*.mp4 binary
 *.geojson linguist-generated=true
 *.kml linguist-generated=true

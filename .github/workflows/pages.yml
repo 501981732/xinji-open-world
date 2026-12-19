@@ -61,7 +61,11 @@ jobs:
             if curl -fsS --max-time 12 -o "$RUNNER_TEMP/live.json" "${base}version.json${check}" &&
                cmp -s .cache/site/version.json "$RUNNER_TEMP/live.json" &&
                curl -fsS --compressed --max-time 55 -o "$RUNNER_TEMP/live.html" "${base}${check}" &&
-               cmp -s .cache/site/index.html "$RUNNER_TEMP/live.html"; then
+               cmp -s .cache/site/index.html "$RUNNER_TEMP/live.html" &&
+               curl -fsS --compressed --max-time 25 -o "$RUNNER_TEMP/movie.html" "${base}film/${check}" &&
+               cmp -s .cache/site/film/index.html "$RUNNER_TEMP/movie.html" &&
+               curl -fsS --range 0-63 --max-time 25 -o "$RUNNER_TEMP/mp4" "${base}film/xinji-day.mp4${check}" &&
+               cmp -n 64 .cache/site/film/xinji-day.mp4 "$RUNNER_TEMP/mp4"; then
               echo "Live at $base" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi

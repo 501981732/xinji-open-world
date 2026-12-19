@@ -32,7 +32,13 @@ const files={
  'credits.txt':credits,
  'map/osm.gz':osm
 }
-const version={release:Number(run),sha256:hash(page),bytes:Buffer.byteLength(page)}
+// The short film has a separate URL. It is never transferred on game load.
+for(const file of ['index.html','poster.jpg','xinji-day.mp4']){
+ files['film/'+file]=await readFile('docs/film/'+file)
+}
+const film=files['film/xinji-day.mp4']
+assert(film.subarray(4,8).toString()==='ftyp'&&film.indexOf('moov')<film.indexOf('mdat'))
+const version={release:Number(run),sha256:hash(page),bytes:Buffer.byteLength(page),filmSha256:hash(film)}
 files['version.json']=JSON.stringify(version)+'\n'
 for(const [name,data] of Object.entries(files)){
  const dest=out+name

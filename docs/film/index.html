@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>归途 · 辛集的一天｜游戏实机短片</title>
+<meta name="description" content="95 秒，18 个镜头。从辛集站的清晨到教育路的夜色。在开放世界里拍下家乡的一天。">
+<meta property="og:image" content="https://501981732.github.io/xinji-play/film/poster.jpg">
+<meta name="theme-color" content="#101113">
+<style>
+*{box-sizing:border-box}html{background:#101113;color:#ecebe7;font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color-scheme:dark}
+body{margin:0;padding:0 max(4.4vw,env(safe-area-inset-left)) env(safe-area-inset-bottom)}
+main{max-width:1520px;margin:auto}a{color:inherit;text-decoration:none}a:hover,button:hover{color:#ffce82}a:focus-visible,button:focus-visible{outline:2px solid #ffd397;outline-offset:3px}
+header,footer,.now,nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{margin:28px 0 5vh;border-bottom:1px solid #343538;padding-bottom:19px}header span{letter-spacing:.23em;font-weight:700}nav{font-size:14px;gap:24px}.play{padding:8px 17px;border-radius:3px;background:#f7c979;color:#17100a;font-weight:650}.play:hover{color:#3d2704;background:#ffe0a7}
+h1{margin:0;font-size:clamp(28px,3vw,50px);font-family:"Songti SC","Noto Serif CJK SC",serif;letter-spacing:.06em;font-weight:650;line-height:1.28}
+p{color:#abaeb3;margin:10px 0 25px;font-size:15px}small,.index,button span{font:12px ui-monospace,monospace;letter-spacing:.08em;color:#aaaeb6}
+section{display:grid;grid-template-columns:minmax(0,1fr) clamp(245px,21vw,338px);gap:3vw}
+video{background:#070709;display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+.now{padding:13px 0 10px}#here{color:#ffd390}aside{position:relative;min-height:0}
+#list{position:absolute;inset:0;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:2px 9px 0 3px;scrollbar-color:#514c46 transparent}
+button{display:flex;align-items:center;width:100%;gap:15px;border:0;border-bottom:1px solid #2a2b2f;padding:12px 10px;background:none;color:#d3d4d6;cursor:pointer;text-align:left;min-height:46px;font:inherit;font-size:14px}button[aria-current=true]{color:#ffd390;background:#28241e;box-shadow:inset 2px 0 #f4bc66}button[aria-current=true] span{color:inherit}
+footer{margin-top:4vh;flex-wrap:wrap;color:#a2a4a9;font-size:13px;border-top:1px solid #323338;padding:19px 0 24px}
+@media(max-width:850px){header{margin:16px 0 26px;padding-bottom:14px}section{display:block}p{font-size:14px;margin-bottom:19px}#list{display:grid;position:static;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;padding:0;column-gap:8px}button{font-size:13px;gap:9px;padding:11px 7px}button span{font-size:11px}footer{margin-top:18px}nav{gap:13px}header span{font-size:14px}.play{padding:6px 11px}.now{font-size:14px}}
+@media(max-width:365px){#list{grid-template-columns:1fr}nav{font-size:13px}header span{letter-spacing:.06em}}
+@media(max-height:540px) and (orientation:landscape){header{margin:0;padding:8px 0}h1,p{display:none}section{display:grid;grid-template-columns:minmax(0,1fr) 194px}#list{position:absolute;display:block;overflow-y:auto}video{height:calc(100svh - 112px)}}
+</style>
+</head>
+<body>
+<main>
+<header><span>归途　/　辛集</span><nav><a href="https://github.com/501981732/xinji-open-world#readme">玩法指南</a><a id="visit" class="play" href="../">去这里玩 ↗</a></nav></header>
+<h1>辛集的一天</h1>
+<p>从石德铁路的清晨，到教育路亮灯。18 个游戏镜头，点地名可以跳到那一站。</p>
+<section>
+<div>
+<video id="movie" playsinline controls preload="metadata" poster="poster.jpg" aria-label="归途 · 辛集的一天，实机画面和配乐，无对白" src="xinji-day.mp4">请<a href="xinji-day.mp4">直接打开影片</a>。</video>
+<div class="now"><span id="here">北国商城 · 五楼影厅</span><small>01:35　/　游戏实录</small></div>
+</div>
+<aside aria-label="选镜"><div id="list"></div></aside>
+</section>
+<footer><span>游戏中的辛集，场景包含估算和创作。片尾附数据署名。</span><nav><a href="../credits.txt">资料与署名</a><a href="xinji-day.mp4" download="归途·辛集的一天.mp4">下载短片 ↓</a></nav></footer>
+</main>
+<script>
+const names=['北国商城 · 五楼影厅','石德铁路','辛集站','京州幸福城','商古巷','河北一集','府北街','教育路 · 万达与皮革城','辛集国际皮革城','原辅料市场','东巴营村','清利寺','澳森全民健身中心','润泽湖','兴华路 · 电视塔','北国商城','永安街口','教育路夜色','片尾署名']
+const v=document.querySelector('video'),list=document.getElementById('list'),here=document.getElementById('here')
+const stamp=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
+const places=['beiguo','station','station','area-172','shangchang','yiji','sakura','mall','leather','area-furs','area-baying','area-qingli','aosen','lake','tower','beiguo','express','mall','help']
+let active=-1
+function choose(i){
+ const b=list.children[i]
+ if(!b||i===active)return
+ if(active>=0)list.children[active].removeAttribute('aria-current')
+ b.setAttribute('aria-current','true')
+ active=i;here.textContent=names[i]
+ const visit=document.getElementById('visit')
+ visit.href='../#go='+places[i];visit.textContent=i===18?'玩法指南 ↗':'去这里玩 ↗'
+ if(list.scrollHeight>list.clientHeight+1&&(b.offsetTop<list.scrollTop||b.offsetTop+b.clientHeight>list.scrollTop+list.clientHeight)){
+  list.scrollTop=Math.max(0,b.offsetTop-list.clientHeight*.31)
+ }
+}
+names.forEach((name,i)=>{
+ const b=document.createElement('button'),t=document.createElement('span')
+ t.textContent=stamp(i*5);b.append(t,name);b.onclick=()=>{
+  v.currentTime=i*5;choose(i)
+  if(v.getBoundingClientRect().top<0)v.scrollIntoView({block:'start'})
+  v.play().catch(()=>{})
+ }
+ list.append(b)
+})
+const sync=()=>choose(Math.min(18,Math.floor(v.currentTime/5)))
+v.addEventListener('timeupdate',sync);v.addEventListener('seeked',sync)
+function jump(){
+ const t=Number(location.hash.match(/^#t=(\d+)$/)?.[1])
+ if(t>0&&t<95)v.currentTime=t
+ sync()
+}
+if(v.readyState>0)jump()
+else v.addEventListener('loadedmetadata',jump,{once:true})
+window.addEventListener('hashchange',jump)
+choose(0)
+</script>
+</body>
+</html>

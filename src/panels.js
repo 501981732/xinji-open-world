@@ -58,6 +58,7 @@ export class Panel{
    case 'vista':if(g.restricted)this.toast('挑战结束后可以取景');else g.sky.begin(u&&hasVista(u.id)?u:byId.leather,true);break
    case 'skyAction':g.sky.act(v);break
    case 'show':g.open(v);break
+   case 'guide':this.guide(v);break
    case 'bringPup':g.open(null);g.buddy.toggle();break
    case 'resume':g.open(null);break
    case 'expand':this.fullscreen();break
@@ -585,7 +586,7 @@ export class Panel{
     <div class="stats"><div><b>${(p.distance/1000).toFixed(1)}</b> km<span>累计里程</span></div><div><b>${p.top}</b> km/h<span>最高时速</span></div><div><b>${p.drift}</b> 分<span>最佳漂移</span></div></div>
     ${btn('resume','继续游戏','play','primary wide')}
     <div class="pauseLinks">
-     ${btn('show','操作说明','help','secondary','help')}
+     ${btn('show','玩法指南','help','secondary','help')}
      ${btn('expand','切换全屏','expand','secondary')}
      ${btn('roadside','道路救援','refresh','secondary')}
      ${!g.active?btn('show','捎你一程','car','secondary','rides'):''}${g.active?btn('quit',g.active.type==='ride'?'结束行程':'结束挑战','close','secondary'):btn('toStart','回到皮革城','home','secondary')}
@@ -620,14 +621,43 @@ export class Panel{
    $('volText').textContent=e.target.value+'%';$('vol').previousElementSibling.innerHTML=icon('sound')
   }
  }
+ guide(id){
+  const g=this.game
+  const site=Object.hasOwn(byId,id)?byId[id]:id.startsWith('area-')&&g.places.find(q=>q.id===id)
+  if(site){
+   g.open('map',true)
+   this.choose(site)
+  }else if(id==='bus'){
+   g.open('map',true);this.action('tab','6')
+  }else if(['help','pause','rides','tasks','album','garage','map'].includes(id)){
+   g.open(id,true)
+  }
+ }
  help(){
+  const picks=[
+   ['mall','万达广场','二楼夹梨宝，三楼看电影','star'],
+   ['leather','皮革城','从西门进场，做皮贴画','leather'],
+   ['shangchang','逛老街','从老图书馆走到旧日杂','walk'],
+   ['rides','捎你一程','接送乘客，解锁四门轿车','car'],
+   ['bus','坐公交','2 路进老城，503 路去位伯','bus'],
+   ['art','我的影展','在赵望云艺术馆看相册上墙','photo'],
+   ['area-park6','辛中公园','五点投篮，绿区松手','flag'],
+   ['ice','滑冰馆','从北门进去，走上冰面','bolt'],
+   ['orchard','百年梨园','选赏梨花或看挂果','sun'],
+   ['sakura','府北街','沿樱花路走到教育路','pin'],
+   ['tasks','路书与挑战','送画、采风、滑冰、空中穿环','tasks'],
+   ['pause','带小麦散步','回到室外，在设置里找爪印','paw']
+  ]
+  const links=picks.map(([id,name,tip,mark])=>btn('guide',`<span><b>${name}</b><small>${tip}</small></span>${icon('chevronR')}`,mark,'',id,name+' · '+tip)).join('')
   const layouts=[
    ['在路上',[['W A S D','油门、刹车和转向'],['Shift','加速、跑步或骑行助力'],['空格','手刹漂移，步行或骑行时跳跃'],['E','开门上下车，行驶中会先停车。再按一次取消停车，离车较远可召回。地图上搜「我的车」可找回停车位。'],['B','骑车或步行'],['F','起飞或在附近降落'],['空格 / Q','飞行中升高或下降'],['R','回到道路，飞行中拉高'],['H / L','鸣笛 / 开关车灯'],['滑冰馆','步行上冰，W 蹬冰，A / D 压弯，空格刹停']]],
    ['皮都手作',[['3','看手作册和图案，已收集的皮料可以反复使用。'],['回车','在原辅材料市场挑选边角料，到皮革城一楼的皮艺手作店拼贴。'],['拖放','把每片皮料拖到对应轮廓，压印后缀在背包上。手作册里可以更换或导出作品。']]],
-   ['看世界',[['电影','在北国商城按回车，或在暂停菜单看《归途》。空格暂停，左右换镜，P 照相。'],['6','去万达二楼夹梨宝。WASD 或点按瞄准盘，白圈变绿时按空格下爪。车库可换挂件。'],['5','带小狗一起散步，再按一次送它回家。X 朝空地扔球，H 唤回或摸头。上车或进馆后它会暂时离开。'],['取景','地图选「取景」后用左右键切换机位，拖动调整，T 改时段，Y 换天气，空格拍照。'],['地图','粘贴 Google Earth 长链接，点「俯瞰」查看同一位置。按 G 或点「影像对照」左右比较。'],['公交','地图选 2 路或 503 路。V 换座，空格暂停，M 选站或换乘，X 倍速，E 下车。'],['投篮','地图搜辛中公园，选择「投篮」。按住空格或力度条，在绿区松开。'],['拖动','环绕观察，步行时控制朝向'],['滚轮','拉近或拉远镜头'],['V','切换视角，含第一人称'],['C','向后看'],['T / Y','切换时间 / 天气'],['画质','均衡、精细会按显卡能力启用近景阴影和柔光。画面卡顿时用流畅。'],['N','切换电台'],['U','显示或隐藏界面'],['P','取景或退出，空格拍照'],['O','打开相册与足迹']]],
+   ['看世界',[['电影','到万达三楼影城或北国商城售票大厅按回车，也可在暂停菜单看《归途》。空格暂停，左右换镜，P 照相。'],['6','去万达二楼夹梨宝。WASD 或点按瞄准盘，白圈变绿时按空格下爪。车库可换挂件。'],['5','带小狗一起散步，再按一次送它回家。X 朝空地扔球，H 唤回或摸头。上车或进馆后它会暂时离开。'],['取景','地图选「取景」后用左右键切换机位，拖动调整，T 改时段，Y 换天气，空格拍照。'],['地图','粘贴 Google Earth 长链接，点「俯瞰」查看同一位置。按 G 或点「影像对照」左右比较。'],['公交','地图选 2 路或 503 路。V 换座，空格暂停，M 选站或换乘，X 倍速，E 下车。'],['投篮','地图搜辛中公园，选择「投篮」。按住空格或力度条，在绿区松开。'],['拖动','环绕观察，步行时控制朝向'],['滚轮','拉近或拉远镜头'],['V','切换视角，含第一人称'],['C','向后看'],['T / Y','切换时间 / 天气'],['画质','均衡、精细会按显卡能力启用近景阴影和柔光。画面卡顿时用流畅。'],['N','切换电台'],['U','显示或隐藏界面'],['P','取景或退出，空格拍照'],['O','打开相册与足迹']]],
    ['找回家乡',[['M','地图选点、搜索村街或核对坐标'],['G','跟随导航自动驾驶，再按接管'],['X','切换领航速度'],['J','路书与挑战'],['2','车库换车与换色'],['4','捎你一程 · 驶入黄框停稳，接送乘客，收集留言。'],['Esc / K','暂停、返回和设置'],['公交','2 路进老城，503 路往位伯。车上按 M 可选站，停在共同站点时可以换乘。'],['地图','拖动平移，滚轮或双指缩放'],['小房子','把选中的地方标为我家'],['星标','把地点放进收藏']]]
   ]
-  $('menuContent').innerHTML=`<div class="manual">${headline('XINJI　/　指南','操作说明')}
+  $('menuContent').innerHTML=`<div class="manual">${headline('XINJI　/　玩法指南','今天去哪儿？')}
+  ${this.game.restricted?'<p>当前行程结束后可从这里挑选玩法。</p>':`<div class="guideTrips">${links}</div>`}
+  ${section('操作说明')}
   <div class="manualGrid">${layouts.map(([name,rows])=>`<div>${section(name)}${rows.map(([a,b])=>`<p>${key(a)}${b}</p>`).join('')}</div>`).join('')}</div>
   <p>触屏按住左下方向键，左右拖动微调转向。步行时还可以前后滑动。右侧黄色键前进，闪电键加速。标准手柄可用左摇杆转向、右摇杆观察、扳机加减速。计时挑战禁用传送和领航。</p>
   <div class="actionRow">${btn('back','返回','chevronL','secondary')}${btn('show','查看地图','map','primary','map')}</div></div>`
