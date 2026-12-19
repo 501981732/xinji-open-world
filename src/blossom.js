@@ -20,6 +20,9 @@ const trunk=(x,side,i)=>[x+dx*.5+sin(i*724+side)*.134,streetZ(x+dx*.5)+side*6.28
 const gates=[
  ...qingGates,...eastGates,
  [1250.4,-2402.56,axis,72,0x413c37,0xd3cbc0,1.21],
+ [962.8,-1946.65,axis,117,0x453e33,0xd8be9e,.955],
+ [781,-1812.5,axis-PI*.5,119,0x495354,0xd9d2c6,.876],
+ [780,-1588.4,axis-PI*.5,118,0x664539,0xe9cead,.851],
  [1110.5,-2013.5,axis-PI*.5,116,0x57443b,0xdfc9ab,.891],
  [971.4,-1675.6,axis,50,0x645041,0xddd0b5,1.04],
  [1403.6,-1801.9,axis-PI*.5,51,0x4b3d34,0xe4d2ac,1.24],
@@ -83,12 +86,36 @@ function entry(k,g,gate,rich){
  box(0,5.579,2.06,7.241,.037,.092,0xc4ae76)
  box(0,4.409,2.06,7.241,.037,.092,0xc4ae76)
  const [X,Z]=pos(0,2.126)
- if(id!==50)letters({k},id,X,Y+4.597*s,Z,4.11*s,.756*s,a,.058*s)
+ letters({k},id,X,Y+4.597*s,Z,4.11*s,.756*s,a,.058*s)
  box(0,1.055,0,2.086,2.31,3.57,stone)
  box(0,1.8,0,2.136,1.26,3.6,0x3c5869,'glass')
  for(const side of [-1,1])for(const f of [-1,1])box(1.049*side,1.81,1.782*f,.089,1.31,.089,0x393a3a)
  box(0,2.512,0,2.43,.231,3.89,frame)
  box(0,2.651,0,2.63,.041,4.001,0xbba775)
+ if(!rich)return
+ const trim=0x3b3933
+ box(0,.193,0,2.147,.36,3.631,frame)
+ box(0,1.16,0,2.231,.111,3.71,trim)
+ box(0,2.396,0,2.216,.122,3.68,trim)
+ for(const side of [-1,1]){
+  for(let j=-1;j<=1;j++)box(1.068*side,1.762,j*.87,.064,1.188,.058,trim,'detail')
+  box(.125*side,1.762,side*1.807,.066,1.18,.046,trim,'detail')
+  box(-.492*side,2.23,side*1.818,.968,.038,.04,trim,'detail')
+  box(.467*side,1.347,side*1.825,.877,.051,.038,trim,'detail')
+  box(side*5.124,1.372,.351,.22,.289,.264,0x232829)
+  box(side*5.124,1.382,.491,.14,.126,.017,0x99d7bc,'light')
+  box(side*5.124,1.531,.388,.311,.031,.349,trim)
+  // Split bollard with reflective collar and a short stop bar.
+  box(side*5.128,.928,.34,.208,.126,.325,0xf3ce63)
+  box(side*4.689,4.307,.962,.39,.06,.423,0xffda89,'light')
+  box(side*2.211,4.307,.962,.39,.06,.423,0xffda89,'light')
+  box(side*1.771,4.134,.015,1.076,.418,.152,trim)
+  box(side*1.77,4.134,.098,.924,.289,.042,0x478675)
+  for(let i=0;i<3;i++)box(side*1.77,4.066+i*.064,.127+i*.001,.088+i*.117,.063,.039,0xdde8cc,'detail')
+  for(let i=1;i<=3;i++)box(side*7.02,.177+i*.223,-1.692,2.36,.018,.034,0xa18768,'detail')
+ }
+ box(0,.927,1.814,.856,.313,.06,0x1e526b)
+ for(let j=0;j<4;j++)box(-.247+j*.164,.94,1.85,.099,.109,.021,0xb8d4dc,'detail')
 }
 export function blossomStreet(k,g,tx,tz,rich){
  for(const gate of gates)if(inTile(gate[0],gate[1],tx,tz))entry(k,g,gate,rich)

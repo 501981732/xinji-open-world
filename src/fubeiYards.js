@@ -16,14 +16,18 @@ const patches=[
  [966,-1791,298,231,0xb4bfc9],[964,-1606,290,77,0xb2bbc3],
  [858,-1539,77,64,0xbababd],[1273,-1787,273,230,0xb4bec8],
  [1273,-1569,269,146,0xa4b0b6],[1265,-2252,243,167,0xb1b9bb],
- [970,-2034,292,181,0xacb7bb]
+ [923,-2034,198,181,0xbfb6ad],[1075,-2034,86,181,0xacb7bb]
 ]
 const yards=[
  // x,z, length of south and west edge, local tint.
  [932,-1861,34,39,0x98a667],[999,-1857,41,27,0xa8ad72],
  [1185,-1826,62,53,0x9cac63],[1334,-1828,60,51,0x8aa455],
  [1197,-1605,54,23,0xabb86d],[1278,-1597,51,27,0x9fac66],
- [1340,-2255,53,31,0xafaf6a],[951,-2081,34,13.2,0xa4b069]
+ [1340,-2255,53,31,0xafaf6a],[951,-2081,34,13.2,0xa4b069],
+ [863,-2009,51,37,0xa4b473],[850,-2069,31,19,0x95a860],
+ [938,-2031,39,15,0xa0a75d],[995,-2030,32,17,0x9baa61],
+ [868,-1950,57,10,0x91a758],[1077,-2059,43,24,0x9caa63],
+ [1080,-1998,36,15,0x96ab65],[935,-1950,28,10,0x9ea759]
 ]
 function lamp(k,x,y,z,full){
  const m=k.get('solid'),c=0x4c4640
@@ -65,12 +69,15 @@ function stroll(k,g,x,z,w,d,full){
  }
 }
 // The general courtyard planter must not grow a tree on a path.
-export const planted=(x,z)=>x>883&&x<1380&&z< -1550&&z> -2280&&yards.some(([u,v,w,d])=>abs(x-u)<w*.5+1.6&&abs(z-v)<d*.5+1.6)
+export const planted=(x,z)=>x>821&&x<1380&&z< -1550&&z> -2280&&yards.some(([u,v,w,d])=>abs(x-u)<w*.5+1.6&&abs(z-v)<d*.5+1.6)
 export function fubeiYards(k,g,tx,tz,rich,plane){
  const inside=(x,z)=>Math.floor(x/256)===tx&&Math.floor(z/256)===tz
  const paving=k.get('paving')
  for(const [x,z,w,d,c] of patches){
   if(inside(x,z))plane(paving,g,x,z,w,d,.024,c,.012,.173)
+ }
+ for(const [x,z,w,d] of [[789,-1812.31,16,16],[789,-1588.28,15,15.8]])if(inside(x,z)){
+  plane(paving,g,x,z,w,d,.069,0xbebbb3,.012,.173)
  }
  for(const [x,z,w,d,c] of yards){
   if(!inside(x,z))continue

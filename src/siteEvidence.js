@@ -1,0 +1,34 @@
+// Human-readable place checks. Keep URLs separate from search strings and
+// from geometry. Nothing in this module is fetched while the game runs.
+const register=['辛集发布名单','https://www.thepaper.cn/newsDetail_forward_5057385']
+const permit=['商户许可公示转载','https://www.arrbid.com/njxmdetail/2026-94C4A18145A149D099E4C38EF766884C.html']
+const estate=['天润家园评估台账','https://zjj.sjz.gov.cn/attachments/1/202509/30/%E9%99%84%E4%BB%B6%EF%BC%9A2.2025%E5%B9%B4%E6%88%BF%E5%9C%B0%E4%BA%A7%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E5%8F%B0%E8%B4%A620250930134731968.pdf#page=50']
+const estate2=['文昌园登记地址','https://www.arrbid.com/njxmdetail/2026-F266332E5D4B4E97A942BA0901AA0762.html']
+const listing=['九方文昌园地址','https://m.fang.com/esf/sjz/autogeneration/lplist_4698179.html']
+const jinbi=['金碧花园评估台账','https://zjj.sjz.gov.cn/attachments/1/202411/21/%E9%99%84%E4%BB%B62.2024%E5%B9%B4%E6%88%BF%E5%9C%B0%E4%BA%A7%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E6%83%85%E5%86%B520241121114555716.pdf#page=63']
+const publicMap=q=>['地图对照','https://map.baidu.com/search/'+encodeURIComponent('辛集市'+q)]
+const baseMap=['万达地址','https://www.amap.com/place/B0H3M7A6YG']
+const road=['永安街还是文安街？','万达南侧的百度底图用“文安街”，同页商户地址、高德和经营许可公示用“永安街”。游戏采用永安街，文安街只检索文昌路至教育路这段。',permit,baseMap,publicMap('万达广场')]
+const street=['商场街的东西两头','西接兴华路，向东走到东华路，再向东是复康街。路名结合公开报道、地图检索和开放路网推定。巷口与七处老景为游戏重构。',['辛集信用网','https://xy.xinji.gov.cn/article-details/qhddt/a08b4467-f1e8-4fec-abd2-201697915a60'],['皮店街走访','https://www.hbswwkg.com/2021-11/15/content_8667013.html'],publicMap('商场街')]
+const mall=['隔教育路相望','教育路西是辛集万达广场，路东是辛集国际皮革城。公交图将二者列为同一站。万达北临民安街、南临永安街。建筑按地块和照片重建，进出口、内街、停车位为近似布局。',['公交站序','https://xinji.hebccw.cn/system/2026/08/28/102217391.shtml'],['万达项目','https://m.winshang.com/news690408.html'],['皮革城实景','https://www.hebtv.com/2/2gfwz/xw/yw/10871105.shtml'],permit]
+const homes=['府北街南侧','辛集发布的名单将柳芳居列在文昌路西，阳光琥珀园列在路东。道路两侧能看到成排屋顶。建筑轮廓、层数和小区门楼按游戏比例估算。',register,publicMap('柳芳居')]
+const west=['文昌路西侧','鑫瑞花园有名单与地图双重参照。另有一条金碧花园评估记录，也写文昌路西、原平安街北。无法判定两者关系，金碧花园仅给出文昌路参照点。',register,jinbi,publicMap('鑫瑞花园')]
+const refs={
+ mall,leather:mall,
+ 'road-wenan':road,'road-永安街':road,
+ 'area-198':['孔雀城在文昌路哪一侧？','两份 2024 年评估台账和公开地图支持文昌路东、府北街北。2019 年的名单写作路西，游戏按较新的记录将这里标为孔雀城（推定）。小区四至、楼层和入口未经测绘。',['地宝评估台账','https://zjj.sjz.gov.cn/attachments/1/202502/19/%E9%99%84%E4%BB%B62%EF%BC%9A2024%E5%B9%B4%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E6%83%85%E5%86%B520250219135004209.pdf#page=16'],['城宇评估台账','https://zjj.sjz.gov.cn/attachments/1/202411/21/%E9%99%84%E4%BB%B62.2024%E5%B9%B4%E6%88%BF%E5%9C%B0%E4%BA%A7%E4%BC%B0%E4%BB%B7%E4%B8%9A%E7%BB%A9%E6%83%85%E5%86%B520241121114555716.pdf#page=16'],register,publicMap('孔雀城')],
+ 'area-jiufang':['文昌路往东第一片','九方文昌园在文昌路东侧，民安街和永安街之间。向东是天润家园，再过和谐路到万达。两小区之间的分界、入口和配色按楼群推定。',estate2,listing,estate,publicMap('九方文昌园')],
+ 'area-tianrun':['和谐路西，永安街北','评估台账把天润家园记在和谐路西。对照附近小区的地址，靠文昌路这一片应为九方文昌园，游戏将两个院子分开表示。边界和门楼为估计位置。',estate,listing,publicMap('天润家园')],
+ 'area-jinbi':west,'area-xinrui':west,'area-amber':homes,'area-liufang':homes,
+ 'area-baying':['东巴营的小桥','辛集发布的照片提供了桥、亭与水岸的外形。村北侧两处疑似水面来自不同时期的卫星影像。水位随季节变化，桥位为估算。',['辛集发布村景','https://www.thepaper.cn/newsDetail_forward_19897105']],
+ shangchang:street,'road-商场街':street,'road-复康街':street
+}
+export function evidence(q){
+ if(!q)return null
+ if(q.terms?.some(t=>t.includes('文安街')))return road
+ return refs[q.siteId||q.id]||null
+}
+export function referenceText(q){
+ const e=evidence(q)
+ return e?[e[1],...e.slice(2).map(a=>a.join(' '))].join(' '):''
+}

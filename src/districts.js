@@ -86,8 +86,8 @@ export function districts(g){
     g.nearest(anchor.x,anchor.z,390,s=>s.r.name&&s.a.comp===g.connected&&s.r.grade>0&&!s.r.bridge&&!(s.r.flags&4))||g.snap(anchor)
   if(!q||!g.within(q.x,q.z))return
   const curb=q.s.r.name||(drop?.road===q.s.r.id?drop.label:'')
-  const note=location+(curb?'游戏停靠点在'+curb+'。':'')+(areas.length?'色块标出地图范围，楼体为近似模型。':'图钉标出大致方位，未还原建筑外观。')
-  out.push({id:'area-'+id,name,mapLabel:[198,'jinbi','amber'].includes(id)?name+'（推定）':null,x:q.x,z:q.z,h:q.s.h,view:bearing(q,anchor),anchor,subtitle:sub,aliases,note,radius:8.4,kind:7,areas})
+  const note=location+(curb?'游戏停靠点在'+curb+'。':'')+(areas.length?'色块为估计范围，楼体为近似模型。':id==='jinbi'?'':'图钉只标出大致方位。')
+  out.push({id:'area-'+id,name,searchOnly:id==='jinbi',mapLabel:id==='jinbi'?'金碧花园（仅路段）':[198,'amber','xinrui','jiufang','liufang','tianrun'].includes(id)?name+'（推定）':null,x:q.x,z:q.z,h:q.s.h,view:bearing(q,anchor),anchor,subtitle:sub,aliases,note,radius:8.4,kind:7,areas})
  }
  for(const [id,src,name,road,aliases,loc,extra=[]] of sites){
   const park=typeof id==='string'
@@ -106,8 +106,11 @@ export function districts(g){
  add('qhe','清河湾东区',{x:-589,z:-2417},'古城大街','小区',['清河湾小区东区'],'古城大街北、朝阳路东。结合公开地址和长短季节阴影推定，具体界线与门楼位置待核。',[rectOf([-692,-2725,-398,-2722,-401,-2404,-695,-2406])])
  // West and east of Wenchang are distinguished by the 2024 public address
  // tables. Only use the street side and an estimated footprint, never units.
- add('tianrun','天润家园',{x:1110.5,z:-2013.5},'和谐路','小区',['天润家园小区','辛集天润家园'],'从万达广场往西，和谐路西侧、永安街北侧。车停东边，入口位置按楼间空隙估计。',[rectOf([835,-2137,1119,-2133,1116,-1942,832,-1948])])
- add('jinbi','金碧花园',{x:771,z:-1744},'文昌路','小区 · 位置推定',['金碧花园小区'],'登记地址在文昌路西、原平安街北。以路西南北排列的低层楼群作参照，未核定小区四至。')
+ add('jiufang','九方文昌园',{x:962.8,z:-1946.65},'永安街','小区 · 位置推定',['文昌园','九方文昌苑'],'文昌路东、永安街北，东邻天润家园。小区之间的分界和南侧入口为估算。',[rectOf([835,-2137,1025,-2134,1022,-1944,832,-1948])])
+ add('tianrun','天润家园',{x:1110.5,z:-2013.5},'和谐路','小区 · 位置推定',['天润家园小区','辛集天润家园'],'万达广场往西，隔和谐路就是天润家园，再往西是九方文昌园。分界和东侧入口为估算。',[rectOf([1033,-2134,1119,-2133,1116,-1942,1030,-1943])])
+ add('liufang','柳芳居',{x:780,z:-1588.4},'文昌路','小区 · 位置推定',['柳芳居小区'],'府北街南、文昌路西。隔文昌路与阳光琥珀园相望。入口按住宅间隙估算。')
+ add('xinrui','鑫瑞花园',{x:781,z:-1812.5},'文昌路','小区 · 位置推定',['鑫瑞花园小区','鑫瑞'],'文昌路西、府北街北，隔文昌路与孔雀城相望。大门为估算。',[rectOf([695,-1919,787,-1918,785,-1675,692,-1676])])
+ add('jinbi','金碧花园',{x:803,z:-1788},'文昌路','只能定位到路段',['金碧花园小区'],'仅查到文昌路西、原平安街北的记录，与鑫瑞花园的地址范围重合。未确认独立位置，图钉指向文昌路。')
  add('amber','阳光琥珀园',{x:825,z:-1583},'文昌路','小区 · 位置推定',['琥珀园','阳光琥珀园小区'],'名单记为市府北街南、文昌路东，地图取靠近文昌路的住宅作参照，范围和入口待核。')
  // Quadrant from published addresses, envelope estimated from block shadows.
  add('baiheeast','百合御景城东区',{x:1250,z:-2429.6},'古城大街','小区',['百合御景城','百合御景城东','百合东区'],'古城大街以北、教育路以西。东区范围为游戏估计，不含西区。',[rectOf([1144,-2714,1383,-2710,1379,-2452,1341,-2415,1340,-2385,1145,-2388])])
@@ -198,6 +201,10 @@ export function crossings(g){
    q.subtitle='交叉口 · '+qualifier
   }
   if(q.names.some(k=>g.streetNames.get(k)?.some(r=>r.review==='country'||r.review==='oldTown')))q.note+=' 部分路名按公开资料推定。'
+  if(q.names.includes('永安街')&&q.x>799&&q.x<1500){
+   q.terms[q.names.indexOf('永安街')].push('文安街')
+   q.note+=' 万达一带也能搜到“文安街”，游戏沿用登记地址的“永安街”。'
+  }
   const numbers=[...new Set(q.terms.flat().filter(a=>/^[GSXY]\d+$/.test(a)))]
   if(numbers.length)q.note+=' 途经 '+numbers.join(' / ')+'。'
  }

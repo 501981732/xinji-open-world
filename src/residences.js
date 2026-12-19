@@ -156,7 +156,8 @@ export function residence(k,g,b,level){
  const {x,z,w,d,h,ang,si,co,floors,step,scheme,seed,stores}=b
  if(stores===3||stores===2)return tradeFront(k,g,b,level)
  const y=g.height(x,z),a=ang,m=k.get(level?'solid':'distant'),R=random(seed),rich=level===2
- const [wall,accent,base,ivory,cap,balcony]=styles[scheme]
+ const [wall,accent,base,ivory,cap,balcony]=scheme===5&&x<1026?
+  [0xd3bda4,0x846355,0x7e6050,0xe5d6bb,0x584a46,1]:styles[scheme]
  const blockRed=scheme===9&&floors>=18,band=scheme===10&&!stores
  const front=d*.5,edge=w*.5,roof=fubeiRoof(scheme,floors,stores,seed)
  const X=(u,v)=>x+co*u-si*v,Z=(u,v)=>z+si*u+co*v
@@ -433,6 +434,8 @@ const paths=[
  [1277,-1575,269,4.2],[1231,-1588,4,61],[1328,-1557,4.8,136],
  [1266,-2253,238,4.1],[1268,-2202,235,4.5],[1269,-2239,4.4,139],
  [903,-2028,4.3,142],[1031,-2038,5.3,179],[983,-1989,199,4.4],[981,-2077,171,4.4],
+ [963,-1969,12.8,58],[1085,-2013.5,56,10.7],
+ [779,-1588.4,23,10.8],[778,-1812.5,22,10.8],[972,-1674,22,13.3],
  [970,-2035,4.61,99],[1066,-2013.5,88,4.76],
  [1418,-1790,12.2,235],[1416,-1542,14.5,24],[1417,-2256,18.8,176],
  [1106,-1794,21,12],[972,-1680,24,22],[1262,-1901,30,28]

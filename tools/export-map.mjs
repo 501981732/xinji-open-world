@@ -11,6 +11,7 @@ import {placesFor,POIS,byId,pinOf} from '../src/places.js'
 import {countrySources} from '../src/countryRoads.js'
 import {canalTargets,roadNote} from '../src/roadNames.js'
 import {inPoly} from '../src/math.js'
+import {referenceText} from '../src/siteEvidence.js'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 globalThis.XJ_FILES=Object.fromEntries(['osm','cover','gba','dem','green','furrows','shape','fill','roof'].map(k=>['map/'+k+'.gz',readFileSync('map/'+k+'.gz').toString('base64')]))
 const g=await readWorld(),all=placesFor(g)
@@ -45,15 +46,15 @@ const credit='© OpenStreetMap contributors · https://www.openstreetmap.org/cop
 const bayRef='辛集发布 2022 年村景与 Sentinel-2 水色、村路及屋顶间隙推定。https://www.thepaper.cn/newsDetail_forward_19897105'
 const oldStory='https://www.fanshouji.com/zou-jin-xin-ji-shang-chang-jie-xun-bai-nian-shi-jing-bian/'
 const oldRef='https://xy.xinji.gov.cn/article-details/qhddt/a08b4467-f1e8-4fec-abd2-201697915a60'
-const location=p=>p.id==='shangchang'?'老城街道与旧址推定，图钉在游戏里的商古巷口。'+oldRef+' '+oldStory:p.id==='area-baying'?bayRef:p.id==='area-coach'?'OpenStreetMap 785439009，图钉落在站场内。https://www.openstreetmap.org/way/785439009':
+const location=p=>referenceText(p)||(p.id==='area-baying'?bayRef:p.id==='area-coach'?'OpenStreetMap 785439009，图钉落在站场内。https://www.openstreetmap.org/way/785439009':
  p.id==='area-railhotel'?'酒店公开地址与沿街照片估位。https://m.ctrip.com/html5/hotel/hoteldetail/19586627.html':
  p.id==='area-first'?'辛集发布 2020 年图片与开放建筑数据，近似点位。https://www.thepaper.cn/newsDetail_forward_8962252':
  p.id==='area-newhospital'?'迁建位置参考项目设计资料与卫星屋顶，启用状态待核。https://www.sdjzsj5y.com/news/717.html':
- p.id==='area-198'||p.id==='area-192'?'公开地址推定地块':p.kind===4?origin:'开放地图或地址推定'
+ p.id==='area-198'||p.id==='area-192'?'公开地址推定地块':p.kind===4?origin:'开放地图或地址推定')
 const reference=g.fromLonLat(115.22068637,37.94542483)
-point(0,reference,'府北街 · 分享视角中心','分享的相机参数','中心北纬 37.94542483，东经 115.22068637。向北约 400 米是民安街。')
+point(0,reference,'府北街 · 分享视角中心','分享的相机参数。'+referenceText({id:'area-198'}),'北纬 37.94542483，东经 115.22068637。在游戏中文昌路以东、府北街以北，向北约 220 米是永安街。')
 for(const p of [...POIS,...g.districts]){
- const focus=['mall','leather','hotel','express','magnolia','area-baiheeast','sakura','area-198','area-199','area-216','area-80'].includes(p.id)
+ const focus=['mall','leather','hotel','express','magnolia','area-baiheeast','sakura','area-198','area-199','area-216','area-80','area-xinrui','area-liufang','area-jiufang','area-tianrun','area-amber','area-jinbi'].includes(p.id)
  point(focus?0:p.kind===4?3:4,pinOf(p),p.mapLabel||p.name,location(p),p.note,{game_id:p.id})
  for(const a of p.areas||[]){
   const ring=[]
@@ -93,7 +94,7 @@ for(const a of g.roads){
   const coords=[ll(a.segs[0].a),...a.segs.map(s=>ll(s.b))]
   const idx=plaza?15:manual?14:13
   const attrs={game_width_m:a.w,...(a.id?{osm_way:a.id}:{}),inferred:manual,name_inferred:!!a.review||a.name.endsWith('辅路'),route_refs:(a.numbers||[]).join(';')}
-  const extra=a.review==='oldTown'?' '+oldRef+' '+oldStory+' https://www.hbswwkg.com/2021-11/15/content_8667013.html https://xinji.hebccw.cn/system/2024/07/30/101357741.shtml https://www.sohu.com/a/1055840350_121123992 https://map.baidu.com/search/'+encodeURIComponent('辛集市'+a.name):a.review==='country'?' '+countrySources(a).join(' '):a.review==='brewery'?' https://m.thepaper.cn/newsDetail_forward_32563054 https://www.thepaper.cn/newsDetail_forward_5057385':''
+  const extra=a.name==='永安街'&&(a.id===785433046||a.flags&64)?' '+referenceText({id:'road-wenan'}):a.review==='oldTown'?' '+oldRef+' '+oldStory+' https://www.hbswwkg.com/2021-11/15/content_8667013.html https://xinji.hebccw.cn/system/2024/07/30/101357741.shtml https://www.sohu.com/a/1055840350_121123992 https://map.baidu.com/search/'+encodeURIComponent('辛集市'+a.name):a.review==='country'?' '+countrySources(a).join(' '):a.review==='brewery'?' https://m.thepaper.cn/newsDetail_forward_32563054 https://www.thepaper.cn/newsDetail_forward_5057385':''
   const desc=roadNote(a)+extra+' 分车道、匝道分别表示。游戏简化了曲线，路宽和方向均不可用于现实导航。'
   add(idx,{type:'LineString',coordinates:coords},a.name||(plaza?'站前路段（未命名）':'补绘通道'),manual?'按公开资料和通行需求推定':'© OpenStreetMap contributors，部分路名调整',desc,attrs)
   if(a.review==='north'||a.numbers?.length===2&&a.numbers.includes('G307')){

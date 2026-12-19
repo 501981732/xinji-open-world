@@ -97,7 +97,7 @@ export function siteAt(g,p){
  if(onFlowerWalk(x,z))return {poi:byId.sakura,road:'府北街'}
  if(x>5047&&x<5156&&z>-1993&&z< -1911)return {poi:byId.art}
  if(key==='road'){
-  const nearby=g.districts.find(t=>dist2(p,t)<10.6**2)
+  const nearby=g.districts.find(t=>!t.searchOnly&&dist2(p,t)<10.6**2)
   return {road:'教育路',nearby}
  }
  if(key==='jianshe')return {road:'建设大街'}
@@ -130,7 +130,7 @@ export function siteAt(g,p){
  }
  // A roadside pull-off is intentionally small. A projected point such as a
  // terminal has no inferred parcel boundaries.
- for(const t of g.districts)if(dist2(p,t)<10.6**2||!t.areas.length&&dist2(p,t.anchor)<32**2)return {district:t}
+ for(const t of g.districts)if(!t.searchOnly&&(dist2(p,t)<10.6**2||!t.areas.length&&dist2(p,t.anchor)<32**2))return {district:t}
  return {}
 }
 const keys={
@@ -180,6 +180,9 @@ export function placesFor(g){
   if(!seg||!g.within(seg.x,seg.z))seg=road.segs.find(s=>g.within(s.x,s.z))
   if(seg)streets.push({id:'road-'+name,aliases:streetAliases[name],name,subtitle:name==='故前线'?'县道 X002':name==='X002'?'故前线北段':name==='小辛庄线'?'乡道 Y206':undefined,x:seg.x,z:seg.z,kind:5,h:seg.h,note:roadNote(road)})
  }
+ // Limit this conflicting label to the segment where it appeared.
+ const local=g.nearest(1283,-1927.57,14,s=>s.r.name==='永安街')
+ if(local)streets.push({id:'road-wenan',name:'永安街 · 万达段',subtitle:'文安街 · 地图异名',aliases:['文安街','万达文安街','文安街万达','万达永安街','永安街万达','万达南侧'],x:local.s.x,z:local.s.z,h:local.s.h,kind:5,note:'万达广场南侧。百度底图这里写作文安街，同页地址、高德和商户登记资料使用永安街。游戏沿用永安街。'})
  g.districts=districts(g);g.crossings=crossings(g)
  bindSites(g)
  return [...POIS,...directory(g),...streets,...canalTargets,...g.districts]

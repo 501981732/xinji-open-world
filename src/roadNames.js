@@ -111,6 +111,7 @@ export const canalTargets=[
 // A staggered connection does not colour the intervening main road.
 export function selectedWays(g,q){
  if(!q?.id?.startsWith('road-')||q.kind!==5)return []
+ if(q.id==='road-wenan')return (g.streetNames.get('永安街')||[]).filter(r=>r.id===785433046||r.flags&64)
  const code=q.name==='通武线'?'G230':q.name==='故前线'?'X002':q.name==='衡井线'?'S392':/^[SGXY]\d+$/.test(q.name)?q.name:null
  if(!code)return g.streetNames.get(q.name)||[]
  return g.roads.filter(r=>r.name===q.name||r.numbers?.includes(code))

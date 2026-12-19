@@ -1,3 +1,4 @@
+import {earthLookAt} from './coordinates.js'
 import {basinAt,basinMark} from './basins.js'
 import {roadNote} from './roadNames.js'
 import {inRetail,RETAIL,landing,stairs,decks} from './concourse.js'
@@ -430,7 +431,8 @@ export class Atlas{
    document.getElementById('positionPair').textContent=pair
    document.getElementById('positionRole').textContent=q?.basin?'估算水面':q?.kind===8?'估算站位':q?.ref?'学校参照':q?.shared?'共用图钉':q?'图钉位置':'地图中心'
    const link=document.getElementById('reviewEarth')
-   link.href='https://earth.google.com/web/@'+lat.toFixed(8)+','+lon.toFixed(8)+','+(q?.viewpoint?.elevation??g.height(u.x,u.z)+32).toFixed(3)+'a,'+(q?.viewpoint?.range||clamp(h/k*1.08,350,35000)).toFixed(1)+'d,35y,0h,0t,0r?hl=zh-cn'
+   const view=q?.viewpoint
+   link.href=earthLookAt(lon,lat,view?.elevation??g.height(u.x,u.z)+32,view?.range||clamp(h/k*1.08,350,35000),view?.fov??35,view?.bearing??0,view?.tilt??0)
    link.title='在 Google Earth 查看 WGS84 坐标 '+pair
    if(!q){
     ct.save();ct.beginPath()
@@ -532,7 +534,7 @@ export class Atlas{
    }
    ct.textAlign='left'
   }
-  if(k>.224)for(const q of g.districts)if(show(q))stamp(q)
+  if(k>.224)for(const q of g.districts)if(!q.searchOnly&&show(q))stamp(q)
   const [a,b]=pos(p)
   if(a>0&&b>0&&a<w&&b<h){
    ct.beginPath();ct.arc(a,b,18,0,TAU);ct.fillStyle='rgba(255,202,76,.18)';ct.fill();arrow(ct,a,b,p.h,11)

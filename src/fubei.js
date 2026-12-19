@@ -44,7 +44,8 @@ export const fubeiBlocks=[
   [1398,-2294,72,16,3,1,east],[1396.6,-2194,54,16,3,1,east]
  ]],
  [5,[
-  // Tianrun Jiayuan, west of Hexie Road and north of Yong'an.
+  // Jiufang Wenchangyuan to the west, Tianrun Jiayuan facing Hexie Road.
+  // The blocks share an address band, not a known cadastral divide.
   [870,-2042,38,15.2,14],[869,-1973,41,15.9,14],[934,-1972,42,16,11],
   [990,-1967,39,15,7],[1072,-1964,52,17.5,25],
   [1070,-2029,55,16.8,25],[1077,-2098,46,17.8,28],

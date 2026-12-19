@@ -1239,3 +1239,24 @@ body:has(#hud:not([hidden]) #tipCraft:not([hidden])) #notification.show{bottom:a
  #streetPanel .streetToggle{font-size:11px;padding:6px 9px}
  #streetPanel small{margin-bottom:0}
 }
+
+/* The check stays in the map. Source links open only on request. */
+#selection .whyPlace{width:auto;padding:0 6px;border:1px solid #edcf8259;border-radius:5px;color:var(--gold);font-size:12px;letter-spacing:.06em;white-space:nowrap}
+#selection .whyPlace:hover{background:#edcf8224}
+.sourceText{color:#d7e4e7;line-height:1.72;font-size:14px;margin:10px 0}
+.sourceLinks,.sourceBar{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}
+.sourceBar{margin-top:13px;justify-content:space-between;gap:7px}
+.sourceLinks a,.sourceBar a{color:#86d3e7;text-decoration:none;font-size:13px;line-height:1.9}
+.sourceLinks a:hover,.sourceBar a:hover{text-decoration:underline}
+.sourceBar button{padding:9px 16px}
+#selection:has(.sourceText){max-height:calc(100% - 64px);overflow:auto;overscroll-behavior:contain}
+@media(max-width:640px),(max-height:550px){
+ #selection .selectInfo .whyPlace{padding:0 4px;width:auto;font-size:11px}
+ .sourceLinks,.sourceBar{gap:3px 9px}.sourceBar{margin-top:7px}
+ .sourceText{font-size:13px;line-height:1.53;margin:6px 0}.sourceLinks a,.sourceBar a{font-size:12px}
+ .sourceBar button{min-height:32px;padding:6px 10px;font-size:12px}
+}
+@media(max-height:415px){
+ #selection:has(.sourceText){max-height:calc(100% - 35px)}
+ .sourceText{font-size:12px;line-height:1.46}.sourceBar{margin-top:4px}
+}

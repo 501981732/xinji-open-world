@@ -38,7 +38,7 @@ export function coordinateSearch(input,geo){
  const area=geo.districts?.find(d=>d.areas.some(a=>matchesSite(a,p.x,p.z)))
  const nearby=area?.mapLabel||area?.name||street||geo.locality(p).name
  const name=source?nearby+'附近':'坐标位置'
- return {...p,id:'ll',kind:6,name,subtitle:source?source+' · 视图中心':'WGS84',viewpoint:view,
+ return {...p,id:'ll',kind:6,name,subtitle:source?source+' · 视图中心':'WGS84',siteId:area?.id,viewpoint:view,
    note:ref+(source?'。俯瞰可按链接的中心和角度查看游戏场景。':'。快速抵达会停在附近道路上。')}
 }
 
