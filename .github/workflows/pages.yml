@@ -1,0 +1,71 @@
+name: Publish Xinji game
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xinji-play-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.repository == '501981732/xinji-open-world'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install and check game
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Build static website
+        run: npm run build:pages
+      - name: Push only compiled website to xinji-play
+        shell: bash
+        env:
+          PAGES_KEY: ${{ secrets.XINJI_PAGES_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${PAGES_KEY:?Missing Pages deploy key}"
+          keydir="$(mktemp -d)"
+          trap 'rm -f "$keydir/key" "$keydir/hosts"' EXIT
+          printf '%s\n' "$PAGES_KEY" > "$keydir/key"
+          unset PAGES_KEY
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$keydir/hosts"
+          export GIT_SSH_COMMAND="ssh -F /dev/null -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$keydir/hosts -i $keydir/key"
+          web="$RUNNER_TEMP/public-game"
+          git clone --branch main --depth 1 --no-checkout git@github.com:501981732/xinji-play.git "$web"
+          cp -R .cache/site/. "$web/"
+          cd "$web"
+          git add -f --all -- .
+          git -c user.name=501981732 -c user.email=20636097+501981732@users.noreply.github.com commit -m "归途 · 辛集 | 网页更新 $GITHUB_RUN_NUMBER"
+          git push origin HEAD:main
+      - name: Verify served release over HTTPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://501981732.github.io/xinji-play/
+          for i in {1..30}; do
+            check="?release=$GITHUB_RUN_NUMBER&attempt=$i"
+            if curl -fsS --max-time 12 -o "$RUNNER_TEMP/live.json" "${base}version.json${check}" &&
+               cmp -s .cache/site/version.json "$RUNNER_TEMP/live.json" &&
+               curl -fsS --compressed --max-time 55 -o "$RUNNER_TEMP/live.html" "${base}${check}" &&
+               cmp -s .cache/site/index.html "$RUNNER_TEMP/live.html"; then
+              echo "Live at $base" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::The Pages response does not match this build"
+          exit 1

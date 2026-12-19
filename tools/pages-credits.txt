@@ -1,0 +1,34 @@
+归途 · 辛集
+原创单人网页游戏，供个人非商业体验。场景中有估算的路段、建筑和模拟室内，只供游戏使用，不能用于现实导航或测量。
+存档和照片保留在当前浏览器。换设备可在设置中选择「旅程存档」，导出 ZIP 后在另一设备上载入。请勿公开自己的存档。
+游戏内「设置 → 地图与署名」列出了具体地标的参考资料。
+
+道路、水系、地名、地块与范围
+© OpenStreetMap contributors · https://www.openstreetmap.org/copyright
+经裁切、简化、投影和补绘。对应的衍生数据库单独按 ODbL 1.0 提供。
+https://opendatacommons.org/licenses/odbl/1-0/
+https://501981732.github.io/xinji-play/map/osm.gz
+解压后为 UTF-8 JSON。origin 为 [原点经度,原点纬度,一度经度对应米数,一度纬度对应米数]，坐标以东为 x 正向，以南为 z 正向，单位为米。道路记录的第 5 项为按 x、z 交错排列的折线点列。
+
+建筑
+GlobalBuildingAtlas / Yang et al. · https://github.com/zhu-xlab/GlobalBuildingAtlas
+经 TGE Labs 分发，提取部分轮廓及估算高度，压缩、简化，移除重叠，并用卫星影像估计部分屋顶颜色。
+https://source.coop/tge-labs/globalbuildingatlas-lod1
+CC BY-NC 4.0 · https://creativecommons.org/licenses/by-nc/4.0/
+CMAB / Zhang, Zhao & Long · https://doi.org/10.17632/b4t2wxhn2y.1
+参考建筑几何，对照并补充部分城区轮廓。
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+
+影像、土地覆盖与地形
+© ESA WorldCover project 2021 · https://esa-worldcover.org/
+地表覆盖分类经重采样、裁切和局部调整。CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+Contains modified Copernicus DEM data 2021. Contains modified Copernicus Sentinel data 2024, 2025 and 2026.
+https://dataspace.copernicus.eu/
+高程和 Sentinel-2 数据经拼接、重投影、裁切、色彩调整及植被分析。来源方不为游戏内容背书。
+
+画面、字体、软件与音乐
+天空和地面材质使用 Poly Haven 的 CC0 素材。https://polyhaven.com/license
+Barlow & Barlow Condensed · SIL Open Font License
+Three.js 和 fflate · MIT
+完整软件和字体许可附在游戏 HTML 的 third-party 区段中。
+游戏人物、剧情、配乐及音效为本作设计。以上各层沿用各自的授权，其他内容未作统一开放授权。

@@ -1,5 +1,7 @@
 # 归途 · 辛集
 
+[直接打开游戏 · 手机与电脑](https://501981732.github.io/xinji-play/)
+
 在河北辛集开车回家。从教育路出发，东边是国际皮革城，西边是万达广场。可以开车捎一位老乡、乘公交去老城，或沿乡道去王下村送画。
 
 [下载离线游戏](https://github.com/501981732/xinji-open-world/blob/archive/playable/index.html) · [版本记录](docs/versions.md) · [地理核对](docs/geography.md) · [历史试玩版](https://github.com/501981732/xinji-open-world/commits/archive/playable/)
@@ -30,6 +32,15 @@
 | 二楼中庭 | 驾驶舱与梨宝 |
 | --- | --- |
 | ![万达二楼中庭模拟](docs/images/atrium.jpg) | ![第一人称驾驶舱后视镜与金秋挂件](docs/images/cabin.jpg) |
+
+## 网页发布
+
+[私有仓库的发布任务](https://github.com/501981732/xinji-open-world/actions/workflows/pages.yml)在每次推送到 `main` 后运行。测试通过才构建网站并发布到独立的 [xinji-play](https://github.com/501981732/xinji-play) 仓库。公开站点提供可运行的客户端、开放路网衍生文件、许可和版本信息。完整工程与开发历史保留在此私有仓库。客户端内容可以被浏览器下载。
+
+- 网址固定为 [501981732.github.io/xinji-play/](https://501981732.github.io/xinji-play/)。已打开的游戏保留当前会话，重新打开或刷新可加载新版本。短时间连续推送只发布最新提交。
+- 本地构建使用 `npm run build:pages`。仅 `.cache/site/` 进入公开仓库。发布任务末尾从实际 HTTPS 地址逐字节核对 HTML 和版本文件。
+- 部署密钥仅授予公开仓库写权限，私钥放在当前仓库的 Actions Secret `XINJI_PAGES_DEPLOY_KEY` 中。无需个人访问令牌。公开仓库开启 Pages 并选择 `main` 的根目录。请勿在公开仓库中放入其他文件。
+- 如需重试，在 Actions 的 Publish Xinji game 中选择主分支重新运行。要回滚游戏，在私有仓库撤销对应的源码变更并推送到 `main`。站点和离线版分开保留存档，迁移前请先导出 ZIP。
 
 ## 从源码运行
 
