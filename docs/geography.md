@@ -19,6 +19,8 @@
 3. 用 Google Earth 导入 [KML](../survey/辛集地理核对.kml)，或用 QGIS 打开 [GeoJSON](../survey/辛集地理核对.geojson)。数据包含游戏轮廓、模拟出入口、路口、公交线路、推定水面和部分建筑体块。打开「依据」可查具体位置采用的资料和取舍。
 4. 修改地点后运行 `npm run export:map`。核对导出变化，确认地名、中心、入口、导航目标及模拟标识都符合预期。配套文件不读取个人存档。
 
+如需独立验证两个导出文件，运行 `python3 tools/verify-survey.py`。它按 [KML 规则](https://developers.google.com/kml/documentation/kmlreference#polygon)和 [GeoJSON 规范](https://www.rfc-editor.org/rfc/rfc7946#section-3.1.6)逐个检查图形、外环方向与楼高。GeoJSON 保存地面轮廓和 `game_height_m` 属性，KML 把相同高度写入第三个坐标，使用相对地面的模型拉伸。
+
 [坐标解析](../src/coordinates.js)只在本地提取中心、距离、角度等参数。渲染使用独立数据，未下载 Google Earth 的影像、瓦片或模型。外部链接由玩家手动打开。Google Earth 的画幅、地表高程和倾斜相机可能与本游戏略有差异。请提供 WGS84 坐标，其他地图的 GCJ-02 或 BD-09 坐标会有偏移。
 
 ### 局部坐标
