@@ -82,34 +82,42 @@ function read(db,cb){
 }
 export async function localCheckpoints(db){
  if(!db)return []
+ if(db.list)return db.list()
  const keys=await read(db,s=>s.getAllKeys(IDBKeyRange.bound(prefix,prefix+'\uffff')))
  return keys.sort().reverse()
 }
 export async function openCheckpoint(db,key){
  if(!key.startsWith(prefix))throw Error('找不到本地备份。')
- const {profile,when}=await read(db,s=>s.get(key))
+ const t=Number(key.slice(prefix.length))
+ const {profile,when}=db.previous?{profile:await db.previous(t),when:t}:await read(db,s=>s.get(key))
  const next=readProfile(profile),photos=new Map()
  for(const [i,shot] of next.album.entries()){
-  const blob=await read(db,s=>s.get(shot.id))
+  const blob=db.photo?await db.photo(shot.id):await read(db,s=>s.get(shot.id))
   if(blob)photos.set(i,blob)
  }
  return {profile:next,when,photos}
 }
 export async function installJourney(game,source){
- const db=await game.album.db
- if(!db)throw Error('当前窗口不能建立本机备份。请用普通浏览器窗口打开游戏后重试。')
+ const db=await game.album.db,store=game.localTools?.store
+ if(game.outdated)throw Error('请刷新后再载入。')
+ if(!db&&!store)throw Error('当前窗口不能建立本机备份。请用普通浏览器窗口打开游戏后重试。')
  if(game.active)throw Error('请先结束正在进行的路书或接送任务。')
  if(game.album.composing)throw Error('照片还在保存，请稍后重试。')
  const before=readProfile(game.profile),after=readProfile(source.profile)
  if(after.last&&!game.geo.within(after.last.x,after.last.z))throw Error('存档的起点超出探索范围。')
- const current=localStorage.getItem(KEY)
- if(!sameSlot(game.profile,current))throw Error('另一窗口已载入新旅程，请先刷新此窗口。')
  // Always assign different photo keys, including when importing a backup
  // from this device. Evicting a photo in one album must not affect another.
  const when=Date.now(),base=when*1000,token=prefix+when
  for(const [i,e] of after.album.entries())e.id=base+i
  after.slot=token
  if(after.last)after.last.restored=true
+ if(store){
+  await store.install(before,after,when,source.photos)
+  game.loaded=false;game.suspended=true
+  return
+ }
+ const current=localStorage.getItem(KEY)
+ if(!sameSlot(game.profile,current))throw Error('另一窗口已载入新旅程，请先刷新此窗口。')
  const value=JSON.stringify(after)
  // Commit the backup and all imported originals together before switching.
  await new Promise((resolve,reject)=>{

@@ -72,6 +72,7 @@ export class Game{
   window.addEventListener('resize',()=>this.resize())
   this.frame=this.frame.bind(this)
   this.saveCount=0;this.storage=true
+  this.localTools.store?.watch(()=>this.journeyChanged())
  }
  get restricted(){return this.active&&this.active.type!=='tour'}
  get p(){return this.motion.p}
@@ -102,12 +103,15 @@ export class Game{
   if(this.outdated)return false
   try{if(sameSlot(this.profile,localStorage.getItem(KEY)))return true}
   catch{return true}
+  return this.journeyChanged()
+ }
+ journeyChanged(){
   this.storage=false;this.outdated=true
   this.ui.toast('另一窗口已载入新旅程，刷新后继续。此窗口已暂停保存。',12)
   return false
  }
  save(){
-  if(!this.motion||!this.loaded||!this.currentJourney())return
+  if(!this.motion||!this.loaded||this.localTools.store?.loading||!this.currentJourney())return
   const p=this.page==='bus'&&this.bus.run?this.bus.safeFoot():this.p,q=this.profile,env=this.env
   const play=this.sky?.finder?.original||env
   q.last={x:p.x,z:p.z,h:p.h,mode:p.mode,hour:play.hour,weather:play.weather,alt:p.alt}
@@ -129,13 +133,13 @@ export class Game{
    try{
     localStorage.setItem(KEY,JSON.stringify({...q,album:q.album.slice(0,8)}))
    }catch{
-    this.storage=!!this.localTools.db
-    if(this.storage){
-     const data={...q,album:q.album.slice(0,12)}
-     const json=JSON.stringify(data)
+    const store=this.localTools.store
+    this.storage=!!store
+    if(store){
+     const json=JSON.stringify(q)
      if(this.lastSent!==json){
       this.lastSent=json
-      this.localTools.db.set(JSON.parse(json)).catch(()=>{this.storage=false;this.lastSent=null})
+      store.save(q).catch(()=>{this.storage=false;this.lastSent=null})
      }
     }
    }

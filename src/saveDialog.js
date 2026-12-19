@@ -18,6 +18,7 @@ async function download(g,bytes){
  const blob=new Blob([bytes],{type:'application/zip'})
  const filename='归途辛集-'+new Date().toISOString().slice(0,19).replace('T','-').replace(/:/g,'')+'.zip'
  if(g.localTools.downloads){
+  if(blob.size>64*1048576)throw Error('此窗口的下载上限为 64 MB，请取消包含照片原图后导出。')
   await g.localTools.downloads.save({filename,data:blob})
   return
  }
@@ -70,10 +71,12 @@ export function saveDialog(g){
    </div>
    <div class="saveCompare"><span>当前旅程　·　${place(g,g.profile.last)}</span>${stats(g.profile)}</div>
    <p class="saveHint">确认后将备份当前旅程，再载入所选进度并重新打开游戏。可以从「本机备份」找回此前的旅程。</p>
+   ${incoming.photos.size&&g.localTools.store?'<label class="saveOption"><input type="checkbox" id="restorePhotos" checked>载入照片原图<span>取消后只带缩略图</span></label>':''}
    <div class="saveActions">${action('saveBack','返回','chevronL')}${action('saveApply','备份并载入','check',true)}</div>`)
   get('saveBack').onclick=start
   get('saveApply').onclick=()=>task('正在备份当前旅程…',async()=>{
-   await installJourney(g,incoming)
+   const choice=get('restorePhotos')?.checked===false?{...incoming,photos:new Map()}:incoming
+   await installJourney(g,choice)
    msg('已载入，正在重新打开游戏…')
    location.reload()
   })
@@ -88,6 +91,7 @@ export function saveDialog(g){
     <label class="localTrips" hidden>本机备份<select id="localTrips" aria-label="选择本机备份"></select></label>
     <p class="saveFoot">${g.outdated?'另一窗口已载入新旅程。此窗口仅可导出，请刷新后继续。':g.active?'当前任务未结束，载入前请先结束任务。':'文件只在本机处理。未结束的任务不会随存档转移。'}</p>`)
   get('saveExport').onclick=()=>task('正在整理存档…',async()=>{
+   if(g.album.composing)throw Error('照片正在保存，请稍后再导出。')
    const {bytes,count}=await packJourney(g.profile,e=>g.album.file(e),!!get('fullPhotos')?.checked)
    await download(g,bytes)
    msg('已生成 ZIP　·　'+(bytes.length/1048576).toFixed(2)+' MB'+(n?'　·　'+count+' 张原图':''),false)
@@ -109,7 +113,7 @@ export function saveDialog(g){
   }
   const menu=get('localTrips')
   try{
-   const db=await g.album.db,keys=await localCheckpoints(db)
+   const db=(await g.album.db)||g.localTools.store,keys=await localCheckpoints(db)
    if(!db||g.outdated||!keys.length||!el.open||menu!==get('localTrips'))return
    menu.append(new Option('选择时间查看旅程',''))
    for(const [i,k] of keys.entries())menu.append(new Option(date(Number(k.split(':').at(-1)))+(i===0?'　最近':''),k))

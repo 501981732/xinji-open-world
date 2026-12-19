@@ -7,10 +7,12 @@ import {readFile,mkdir} from 'node:fs/promises'
 import {pathToFileURL} from 'node:url'
 import {unpackJourney} from '../src/journeyFile.js'
 import {KEY} from '../src/profile.js'
+import {fixture,sandbox} from './viewer-fixture.mjs'
 
 const server=await serve(0)
 const origin=process.argv.includes('--file')?pathToFileURL('dist/index.html').href:'http://127.0.0.1:'+server.address().port
 const issues=[]
+const viewer=process.argv.includes('--viewer')
 const capture=process.argv.includes('--screens')
 if(capture)await mkdir('.cache/transfer',{recursive:true})
 let browser
@@ -21,7 +23,8 @@ try{
  browser=await chromium.launch({...bin,args,headless:true})
  async function device(phone){
   const ctx=await browser.newContext({viewport:phone?{width:390,height:844}:{width:1390,height:800},hasTouch:phone,acceptDownloads:true})
-  await ctx.route(/^https?:/,r=>new URL(r.request().url()).origin===origin?r.continue():(issues.push('External fetch'),r.abort()))
+  const snapshot=viewer?await fixture(ctx):null
+  await ctx.route(/^https?:/,r=>new URL(r.request().url()).origin===origin?(viewer?sandbox(r):r.continue()):(issues.push('External fetch'),r.abort()))
   const page=await ctx.newPage()
   page.setDefaultTimeout(16000)
   page.on('pageerror',e=>issues.push(String(e)))
@@ -38,6 +41,7 @@ try{
   const open=async ()=>{
    await press('k');await action('saves')
    await page.locator('#journeySaves').waitFor({state:'visible'})
+   if(viewer)await page.waitForTimeout(220)
   }
   const close=async ()=>{
    await press('Escape');await page.locator('#journeySaves').waitFor({state:'hidden'})
@@ -54,24 +58,33 @@ try{
    return {bytes,data:await unpackJourney(bytes)}
   }
   const choose=bytes=>page.locator('#chooseJourney').setInputFiles({name:'test.zip',mimeType:'application/zip',buffer:bytes})
-  const profile=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY)
+  const profile=()=>viewer?snapshot():page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY)
   const load=async name=>{
    await Promise.all([page.waitForEvent('load',{timeout:35000}),click('#saveApply')])
    await ready(name)
   }
   await page.goto(origin)
   await ready(/国际皮革城/)
+  if(viewer)assert.deepEqual(await page.evaluate(()=>{
+   let denied=false
+   try{localStorage.getItem('a')}catch{denied=true}
+   return [denied,!!globalThis.crypto?.subtle]
+  }),[true,true])
   return {ctx,page,key,press,click,action,open,close,exportFile,choose,snap,profile,start,load}
  }
  const a=await device(false)
  await a.start('百年梨园','orchard',1)
  await a.press('p');await a.page.locator('#fov').waitFor({state:'visible'})
  await a.press('Space')
- await a.page.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.album?.length===1,KEY)
+ if(viewer){
+  for(let i=0;i<64&&!(await a.profile())?.album?.length;i++)await a.page.waitForTimeout(150)
+  assert.equal((await a.profile())?.album?.length,1)
+ }else await a.page.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.album?.length===1,KEY)
  await a.press('p');await a.open()
  await a.snap('export')
  const save=await a.exportFile()
  assert.equal(save.data.photos.size,1)
+ if(viewer)assert.equal(save.data.profile.distance,2195)
  assert.equal(save.data.profile.season,1)
  await a.page.locator('#fullPhotos').uncheck()
  const lite=await a.exportFile()
@@ -133,7 +146,7 @@ try{
  assert.equal((await b.exportFile()).data.photos.size,1)
  await b.close()
  assert.deepEqual(issues,[])
- console.log('OK',origin.split(':')[0],'desktop export, full JPEG and thumbnail, phone import, damaged file, preview, simultaneous tab, 2F, two local restores, no external requests')
+ console.log('OK',viewer?'sandbox':origin.split(':')[0],'desktop export, full JPEG and thumbnail, phone import, damaged file, preview, simultaneous tab, 2F, two local restores, no external requests')
 }finally{
  await browser?.close()
  server.closeAllConnections()

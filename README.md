@@ -52,7 +52,7 @@ npm start
 | `npm run build:scene` | 生成独立机位预览器 `.cache/scene/index.html`，用于检查光线与模型 |
 | `npm run check` | 测试、正式构建、桌面 Chrome 实机验收 |
 | `npm run test:browser -- --phone` | 在 390 × 844 触摸视口复测已构建的正式版 |
-| `npm run test:transfer` | 在两个独立的浏览器环境中核对跨设备迁移、照片和恢复。加 `-- --file` 可直接检查下载的 HTML |
+| `npm run test:transfer` | 在两个独立的浏览器环境中核对跨设备迁移、照片和恢复。加 `-- --file` 检查独立 HTML，或 `-- --viewer` 模拟受限窗口和本机数据库 |
 | `npm run verify:history -- --current` | 在完整克隆中核对标签、历版可玩文件和当前生成的 HTML |
 
 浏览器检查通过 Playwright Core 调用已安装的 Chrome。可用 `CHROME_BIN` 指定 Chromium 可执行文件。测试使用临时浏览器配置和独立的本机端口，拒绝外部 HTTP 请求。完整离线版的日常运行不需要安装 Node.js。

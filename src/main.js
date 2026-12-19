@@ -1,6 +1,7 @@
 import {readWorld} from './geo.js'
 import {Environment} from './env.js'
 import {Game} from './game.js'
+import {PageStore} from './pageStore.js'
 import {nextFrame} from './math.js'
 
 const $=id=>document.getElementById(id)
@@ -24,14 +25,16 @@ async function fonts(){
  }))
 }
 async function localTools(){
- const tools={db:null,downloads:null}
+ const tools={store:null,downloads:null}
  if(!window.claude?.use)return tools
  try{
   const [db,user,downloads]=await Promise.all(['db','user','downloads'].map(k=>window.claude.use(k).catch(()=>null)))
   tools.downloads=downloads
   if(db&&(await user?.isOwner())){
-   tools.db=db.doc('profiles/player')
-   tools.data=(await tools.db.get()).data()
+   try{localStorage.getItem('xj.return.v1');return tools}catch{}
+   const store=new PageStore(db)
+   tools.data=await store.open()
+   tools.store=store
   }
  }catch{}
  return tools
@@ -49,7 +52,7 @@ async function main(){
  await fontTask
  stage('点亮城市',70)
  await nextFrame();await nextFrame()
- const local=await Promise.race([client,new Promise(res=>setTimeout(()=>res({}),1600))])
+ const local=await Promise.race([client,new Promise(res=>setTimeout(()=>res({}),7000))])
  const game=new Game(g,env,local)
  if(__TEST__||location.hash==='#test')window.__game=game
  stage('准备出发',93)

@@ -124,13 +124,17 @@ export class Album{
    const db=await this.db
    if(blob){
     this.captured.set(id,blob)
+    if(!db&&game.localTools.store){
+     try{await game.localTools.store.putPhoto(id,blob);game.lastSent=null}
+     catch{game.ui.toast('原图暂时只在本窗口，请导出照片留存。',5)}
+    }
     if(db)try{
      const store=db.transaction('frames','readwrite').objectStore('frames');store.put(blob,id)
      if(old&&game.currentJourney?.()!==false)store.delete(old.id)
     }catch{}
    }
    if(old)this.captured.delete(old.id)
-   if(this.captured.size>10&&db)this.captured.delete(this.captured.keys().next().value)
+   if(this.captured.size>10&&(db||game.localTools.store?.originals.has(this.captured.keys().next().value)))this.captured.delete(this.captured.keys().next().value)
    game.audio.chime('camera');game.ui.flash();game.onPhoto(entry)
    game.save()
   }catch(e){game.ui.toast('没有保存成功，请稍后重试');console.error(e)}
@@ -140,6 +144,7 @@ export class Album{
   const blob=this.captured.get(entry.id)
   if(blob)return blob
   const db=await this.db
+  if(!db&&this.game.localTools.store)return this.game.localTools.store.photo(entry.id).catch(()=>null)
   if(db)return new Promise(resolve=>{
    try{
     const r=db.transaction('frames').objectStore('frames').get(entry.id)
