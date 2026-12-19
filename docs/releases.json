@@ -1,0 +1,458 @@
+[
+  {
+    "version": 1,
+    "description": "初版，开放地图、驾车、骑行、步行与飞行",
+    "source": null,
+    "playable": "dbf3aeaa49abc46a77bcadc1575f363e6a3f8f61",
+    "sha256": "f93d309a631b0f19a44f3c8cf6bccbaf56f03063a6c5dfd8c08e6bac579f0a70",
+    "bytes": 9836877
+  },
+  {
+    "version": 2,
+    "description": "调整首次体验与本地存储",
+    "source": null,
+    "playable": "7352ddf519184a46ff720b898b2f78a3a666b4d9",
+    "sha256": "589a6e5ffab9631a43b0bdb898269b370b689e93c59bd4b33510a68ad082684d",
+    "bytes": 9837102
+  },
+  {
+    "version": 3,
+    "description": "分离正式旅途与早期试玩存档",
+    "source": null,
+    "playable": "4e0eba0eebe755bee0c915896f5c34e6adc9b453",
+    "sha256": "9ef55219f0f48758810d389825a8e25551f4a4b36a4fdcc8c812f7b3b87e2db4",
+    "bytes": 9837102
+  },
+  {
+    "version": 4,
+    "description": "驾驶舱仪表、实时后视镜与长途行驶",
+    "source": null,
+    "playable": "cde796ddd46c075f26438b7ab2ffd1b9a93abbef",
+    "sha256": "b57d20cfefff9cf5dfe4d7bedeba53d3da19095a950347a442fb8967affc1298",
+    "bytes": 9845232
+  },
+  {
+    "version": 5,
+    "description": "校正教育路两侧的万达广场和国际皮革城",
+    "source": null,
+    "playable": "1e4e82e82eb5e0bd142539a08cf115407192dc65",
+    "sha256": "cbd660293c93cc79e46fac5a9957d2b6f2e49d3a11da53e37a361618ca583d79",
+    "bytes": 9867419
+  },
+  {
+    "version": 6,
+    "description": "完善商圈街景与皮都国际酒店",
+    "source": null,
+    "playable": "801264e8542bc871b01768b368d7b99edb75ede5",
+    "sha256": "fdcf202b39bc10a474b260c7e951fa79dd94017b28860ce6bb28c506a743cfe3",
+    "bytes": 9875811
+  },
+  {
+    "version": 7,
+    "description": "补绘体育场馆、润泽湖和公园水面",
+    "source": null,
+    "playable": "07c530bc057dabe01f1a80e39fd115bb2ddf497e",
+    "sha256": "fab5c3c1db4320cf510836e8bf0d7c7f831e0cb8a3333763a47022ddce58babe",
+    "bytes": 9902180
+  },
+  {
+    "version": 8,
+    "description": "两个火车站、列车、河北一集与辛集中学",
+    "source": null,
+    "playable": "bd7c90472a06be9699f78b47d3e9934d57a7de35",
+    "sha256": "55105e79f4b7875e327729b03a8d0bbcddbda518048d82193f475ab149c4b232",
+    "bytes": 9933916
+  },
+  {
+    "version": 9,
+    "description": "滑冰馆与离开公路后的步行导航",
+    "source": null,
+    "playable": "78e572c7bb181aaacd42f53b47f13a77709b0c78",
+    "sha256": "71e1e1de1930a1cedb5a03737b1468f630ab569c27e4f07473d4dec9bfa04fb6",
+    "bytes": 9964800
+  },
+  {
+    "version": 10,
+    "description": "七种道路车辆和停车场",
+    "source": null,
+    "playable": "a4b23942b86f775460ec0062ad6897d8eb34e25a",
+    "sha256": "7669efbe1be8d14d539e751e4b73a0b08e88e789f0b4b7d833073e87eb1cf2b0",
+    "bytes": 10003796
+  },
+  {
+    "version": 11,
+    "description": "区分市第一中学和河北辛集中学，校订城区路名",
+    "source": null,
+    "playable": "034929ed4833c607069033305407fa2ecb34cd44",
+    "sha256": "06807e92df9a37dc117d6214d3bc442f7808b579105fcf1d17801b45db03f57e",
+    "bytes": 10023407
+  },
+  {
+    "version": 12,
+    "description": "府北街附近的视点、树木、村庄和农田纹理",
+    "source": null,
+    "playable": "035424e4ceaeebdbdb31184c3a6d9cdfc907da0c",
+    "sha256": "48bad1e0c484ee09cd950c8e987b7e04af5b11e8c3c08bb3e0acbc25bd6dc08a",
+    "bytes": 12116734
+  },
+  {
+    "version": 13,
+    "description": "核对乡镇及 344 个村街，标记估算道路",
+    "source": null,
+    "playable": "219a56360182dfd457b99a44cec8d2daa1319201",
+    "sha256": "f48612077840556a9177111c7868f8f6016c17ea3e2e74e9d81069857275ee49",
+    "bytes": 12140185
+  },
+  {
+    "version": 14,
+    "description": "府北街赏樱、步道和季节切换",
+    "source": null,
+    "playable": "b76dd688da7167bc9c774d1a5f0caafa76d5401c",
+    "sha256": "b07c86108a2b14786328595fefb56999cad289bf6567610dec9b7c24ba5a9bed",
+    "bytes": 12153137
+  },
+  {
+    "version": 15,
+    "description": "细化建筑外轮廓、内院与通勤车流",
+    "source": null,
+    "playable": "83e1ab8620cea39f5042ac1b38a6b96bcbaa0738",
+    "sha256": "180b31d47687299d2debb94717c12bc29bef75088c14fc0f433e2f08eb953aa1",
+    "bytes": 13332980
+  },
+  {
+    "version": 16,
+    "description": "金鹿腾飞和空闲时的节能渲染",
+    "source": null,
+    "playable": "36c45dcb5c90280aabe8c6a453b6f7957c1c0472",
+    "sha256": "1768fecb0b3b24a86cde98cf8abc4156ba9dcc47ff99ff5b8ef725c2662ac117",
+    "bytes": 13339143
+  },
+  {
+    "version": 17,
+    "description": "赵望云艺术馆与个人影展",
+    "source": null,
+    "playable": "d87f86f4d2274120949e2e3dda4c76fd3d89a701",
+    "sha256": "dbc7e9df54dbb0e56397ca7526c7569ff5b54c0f72070b18a09f2b46ad553d97",
+    "bytes": 13978018
+  },
+  {
+    "version": 18,
+    "description": "两期卫星影像的卷帘对照",
+    "source": null,
+    "playable": "4ef205ac3752409929ac7817c948bd8408c0e97c",
+    "sha256": "8772a243bf2a1e5936d1d90a09049a49def24f293b5681471874eb54f44b4c72",
+    "bytes": 15079285
+  },
+  {
+    "version": 19,
+    "description": "辛中公园球场与投篮挑战",
+    "source": null,
+    "playable": "8a46b97e5e33fd36dde78fe8668bf0f937e0f5b1",
+    "sha256": "42cfee6fb80d9eeb3786ad0fe5ce405916a16669e9ab7d50d90350b33dd0f121",
+    "bytes": 15113425
+  },
+  {
+    "version": 20,
+    "description": "辛中桥、校园骑行与桥下通行",
+    "source": null,
+    "playable": "f9746ec77dc27f3c5a3bfea0939635772f56f183",
+    "sha256": "952102b2885510f0cc6f808252b77c96513e08caacdcb97682a10b89cf914e7b",
+    "bytes": 15116482
+  },
+  {
+    "version": 21,
+    "description": "清利寺、院落、放生池和金水桥",
+    "source": null,
+    "playable": "ca6daa95a55b76cd5e0a30ee8fbf39f66c1af5bf",
+    "sha256": "2a4b13188c5399783e2afb04d0470dad98fb7b32e23248a4bf19d6d45b517e09",
+    "bytes": 15134630
+  },
+  {
+    "version": 22,
+    "description": "503 路乡村公交旅程",
+    "source": null,
+    "playable": "4ed59492c2fa35be4a6f2217f81a739024c89147",
+    "sha256": "73a605634371dede61fe88fb37578cbb55790f7cf56e365ecc6b636b51d1f1f1",
+    "bytes": 15183997
+  },
+  {
+    "version": 23,
+    "description": "国际皮革城西门、四层中庭与扶梯",
+    "source": null,
+    "playable": "3368314fd9c5ac25d4f7020da8f3a59a3d26a9ea",
+    "sha256": "39f26995769edc6fdf10d4cc35c564203499487a802920f96e66a44776760f78",
+    "bytes": 15213219
+  },
+  {
+    "version": 24,
+    "description": "西广场停车场及引道，修正领航到达点",
+    "source": null,
+    "playable": "51fe42c2260c65d475533b5d95b8659debab8b4f",
+    "sha256": "10127377450e4c0ac3d57f26269284b6ec88bd6823fbccaab30db784fce2a4b9",
+    "bytes": 15217716
+  },
+  {
+    "version": 25,
+    "description": "教育路与永安街西南角的智选假日酒店",
+    "source": null,
+    "playable": "ebc4a553aebaa3db95e666c46b7e0518096a52ba",
+    "sha256": "8051471a4b85da829aa3fc88bab4a0f995477c652f04adb1d677ed0a9b32e20c",
+    "bytes": 15230537
+  },
+  {
+    "version": 26,
+    "description": "白玉兰酒店、百合 SOHO 和百合御景城",
+    "source": null,
+    "playable": "d41bd67d7844dcf73f3cfe35225a3d68d60899ba",
+    "sha256": "4eba9902c9d0c73e886ee9265a4538b6b9e75d28b62f033c837dfe063fc59ddd",
+    "bytes": 15240808
+  },
+  {
+    "version": 27,
+    "description": "取景与地标角度对照",
+    "source": null,
+    "playable": "ada316abfe21889edf94f95e092df5664acafe51",
+    "sha256": "4901864650bbc9b8dfafb0dbf24c3f66c11b274903ea8f96c416659d0b8f7a11",
+    "bytes": 15266458
+  },
+  {
+    "version": 28,
+    "description": "原辅材料市场和皮革城附近的住宅群",
+    "source": null,
+    "playable": "49427b648af9b00a6066ffdcd420531c011ebeed",
+    "sha256": "a616f804cfe51ebb654b948899f72433a8648207e0bfa79f370af1696b550430",
+    "bytes": 15278422
+  },
+  {
+    "version": 29,
+    "description": "皮革城外立面、夜间灯光与周边塔楼",
+    "source": null,
+    "playable": "ded09483323fc0c81389acfe55eea7d41738efbe",
+    "sha256": "8e0b029bf300e1d07377efbf3cda4c11f72dca2820a280820fd84fb8deac11f1",
+    "bytes": 15287939
+  },
+  {
+    "version": 30,
+    "description": "收集皮料和制作背包皮贴画",
+    "source": null,
+    "playable": "8b5d1dc7edf55614995b9a7daa7fce2e56cea8e3",
+    "sha256": "d64d593b8809215dc41c54527ecf5b85f7165c5b9e27c59487ee464ec83af362",
+    "bytes": 15331374
+  },
+  {
+    "version": 31,
+    "description": "城东路网与市一院新旧院址",
+    "source": null,
+    "playable": "5ff4ee594fed46e848578a78405abd8f63410ee8",
+    "sha256": "9c72053da97f2bfdbcaf1d0e47e1f4017f4560f5a4fe44c9c33391f3fb093aa4",
+    "bytes": 15358094
+  },
+  {
+    "version": 32,
+    "description": "客运站和兴华路站前街景",
+    "source": null,
+    "playable": "64bda75f61cf1356de5945d28d6fe1aecd722ccc",
+    "sha256": "95edb401d29e27c1adc6e4c0210bbaeed8f7c61ef6ce01ea52b99af84ce47d8c",
+    "bytes": 15376648
+  },
+  {
+    "version": 33,
+    "description": "沿街建筑轮廓补绘及屋面颜色",
+    "source": null,
+    "playable": "f06fe4577ed6a2704dd17f35fabe701f5ede7fad",
+    "sha256": "a0a1be70194859079d41c7451363f03b333c18c347b7374a879031963a25acc1",
+    "bytes": 15728896
+  },
+  {
+    "version": 34,
+    "description": "地图数据无损重排、压缩及回读校验",
+    "source": null,
+    "playable": "96819875aa0668011513faa81a4be73edaf7e448",
+    "sha256": "4eb52154af0cf94ace626ba8e1d4678b0077b20a6930209a79a57aa86d206af9",
+    "bytes": 12949190
+  },
+  {
+    "version": 35,
+    "description": "分层路网、三〇七国道和教育路上跨桥",
+    "source": null,
+    "playable": "f4c0d88bd7e0df53a89060ba3f778cca24ead8c5",
+    "sha256": "fd11b7402124a12692fe34405e341f4d3c6944329dd62db8e1f85b0132866354",
+    "bytes": 12959952
+  },
+  {
+    "version": 36,
+    "description": "清河湾片区住宅楼与院落通道",
+    "source": null,
+    "playable": "157f4c435ad1e2d15f74207f3913f15c9bf8a343",
+    "sha256": "15dbdf3f6318ee18e80257b04f2db549c2527541989951e69a9c3d641f1ef4e5",
+    "bytes": 12971411
+  },
+  {
+    "version": 37,
+    "description": "润泽湖周边楼群与多期影像复核",
+    "source": null,
+    "playable": "1cd3f60c020dd69773480b79b45720c0ff5af851",
+    "sha256": "e696808330f70a9beac6b692ce6cd49937fe0cd4fd4f77d96e68ed691b6ce161",
+    "bytes": 12979838
+  },
+  {
+    "version": 38,
+    "description": "全域两期卫星对照和地物变化查看",
+    "source": null,
+    "playable": "9de13450c892f1b8532fdb2e17c2fe5f51f4fbcc",
+    "sha256": "435907c5c893d833dee107f7969cbce8ae9c807d70995198f898561bc079d1a4",
+    "bytes": 15162447
+  },
+  {
+    "version": 39,
+    "description": "乡道、村路宽度与沿线场景",
+    "source": null,
+    "playable": "59dead9ab3a1d3b17c7e72515c8165f43c35e220",
+    "sha256": "7b89933b67c858b3aba15431933a16814978682a3ecd96f5e80c18b4baa1c014",
+    "bytes": 15190951
+  },
+  {
+    "version": 40,
+    "description": "东巴营村小游园、双塘和小桥",
+    "source": null,
+    "playable": "d5f08e074b45a8862f80755274f012f1293ad65d",
+    "sha256": "ce1cb145ab973bc93d9a0e606e54e653338a1770081d3e576d265bf365297f50",
+    "bytes": 15200643
+  },
+  {
+    "version": 41,
+    "description": "多期遥感估计水面与岸边通行",
+    "source": null,
+    "playable": "bddd82381fbbb469763b5d977e5feb70964453e6",
+    "sha256": "8d8c0f79aa686fafbf2d65afb3a1b9ce4d1186938c85d9f098da61f0eda72915",
+    "bytes": 15239836
+  },
+  {
+    "version": 42,
+    "description": "捎你一程，十段接送和四门轿车",
+    "source": null,
+    "playable": "5ebea873db79cceae694466a86e00b210b148318",
+    "sha256": "22c38e319001c1644a9124d95d3f40778ad598d3e868ad62ec6ac1f32507aa51",
+    "bytes": 15287136
+  },
+  {
+    "version": 43,
+    "description": "近景光照、柔光与遮挡处理",
+    "source": "61babffb6331a48e19dc8ffc6433b389a5f48758",
+    "playable": "86309ada89afb48a4100371a329e2334717396c3",
+    "sha256": "59b13cd62dc5cd30f6df7c9e0dc95cef63506b0bb4cd86f2540bed61fbdb24ab",
+    "bytes": 15299040
+  },
+  {
+    "version": 44,
+    "description": "GT 960 跑车、车轮转向与灯光",
+    "source": "0ccf06bab62957d781083def0e7336f47d90ecae",
+    "playable": "65168a70b8d4758b348c0c4f990dc1b713beec8b",
+    "sha256": "4b8217c057a3537c38a87f710beee3274a23bf6a23dd67487411f2e03b3e0b92",
+    "bytes": 15314097
+  },
+  {
+    "version": 45,
+    "description": "按多期影像校准府北街周围楼群",
+    "source": "20810a41a95d0f3303aa947cf85efc0584fb5689",
+    "playable": "1ff0f86aa5ac7f5c725d9815b510021f6ab6c6b0",
+    "sha256": "5ffbee8400d90f66ebe276ff964b3c9fc85ea204bcf6f5edcbb19b049896f4fb",
+    "bytes": 15320888
+  },
+  {
+    "version": 46,
+    "description": "用同一相机对照三维场景与卫星图",
+    "source": "0764fa12a24c2f1380ac6b9ca1bbc3960a84cdec",
+    "playable": "8191869323c9bc4b9427f4dd090dbef802fbadef",
+    "sha256": "a327512dbe813480cf61fcfe349aa4b310b5d3211b309839ca4e0079e0d80026",
+    "bytes": 15331315
+  },
+  {
+    "version": 47,
+    "description": "和小狗小麦一起散步、接球和互动",
+    "source": "21f57fb74653f4bde62f74e315cc4ed1b9ee6730",
+    "playable": "fd490df919db888784d2df0b9b8952a2eb46de73",
+    "sha256": "07c84ff04e681baa6b3dffba1ff85908cf91b1f8dd9158db300bbf65f8e4ae7d",
+    "bytes": 15368853
+  },
+  {
+    "version": 48,
+    "description": "商场街、皮店街和老城步行路线",
+    "source": "a7a68b80d5aa652900cdf8d4a9a1944df6a9350d",
+    "playable": "dada2aa61de9fca86b95b44e81a353ca22bb233c",
+    "sha256": "945afc78e31bdb01b6f77077d0e8594f839a016afc81f3eb2997c5ae49977259",
+    "bytes": 15399482
+  },
+  {
+    "version": 49,
+    "description": "万达周边街区、地名依据和俯瞰视角",
+    "source": "99c19b0da2356895bbec5d805fcdcfdd6f3f8956",
+    "playable": "e3bbf5b45e4a2490153cc328a5de76663c3e92bc",
+    "sha256": "dac7c6377c3f06dadd2625a31d6bc08a357a637d40ff68afefabba29697d3408",
+    "bytes": 15409789
+  },
+  {
+    "version": 50,
+    "description": "农贸街住宅、门楼与院内通行",
+    "source": "a8f8e7cd77b9d784cd6246563ab992311f783436",
+    "playable": "a5f82a9fc4083b68a26a224dbcb329ac8baf3da6",
+    "sha256": "8551e881acef7b66e6862d591ce2bcbabd5296772dc7a3b40805724e11ab044c",
+    "bytes": 15423924
+  },
+  {
+    "version": 51,
+    "description": "北国商城五楼影院与游戏短片《归途》",
+    "source": "334e0957829dec33513beb78fc68a41d183f3001",
+    "playable": "72a4afc312a10a8788eda5097f18352301b22726",
+    "sha256": "11f9439166f197c7cd7c9fa7fece4dfcb31f2db131f66c1990c0ef3dd25c78e3",
+    "bytes": 15461134
+  },
+  {
+    "version": 52,
+    "description": "驾驶门上下车和停车位置存档",
+    "source": "bb056d2224c2b00861f9be865ed3ee11e9ff5700",
+    "playable": "42ca6baff7601a5a7b443b1de328a7a4a76bbfad",
+    "sha256": "01163fc86cbbcc3ac2bf16eef2f67731d3056d0b78fd8b9be792af70fbbecb32",
+    "bytes": 15475340
+  },
+  {
+    "version": 53,
+    "description": "2 路公交及沿途换乘",
+    "source": "3655cf9d24e53af4248f2e257ffb91119c27f69c",
+    "playable": "c2cb26dfc5695d95408dc677ccdaa0cae8916e4d",
+    "sha256": "60d87e8dc60721ad1a6eef9fcd0d2bdd13b1856dfb71e6147df30d79f9e125ac",
+    "bytes": 15489457
+  },
+  {
+    "version": 54,
+    "description": "新开街信誉楼商厦与步行入口",
+    "source": "d1e295c264ff4d5ae3915b763f72109dfbf7131f",
+    "playable": "7ab87c5cb694e821698f2f24f8c98d5ecabf9f84",
+    "sha256": "2abe567decf0252cc33394a665fc639558bd10afdaba2f57fbeff2b5c0a01f50",
+    "bytes": 15510428
+  },
+  {
+    "version": 55,
+    "description": "校准万达双塔、裙楼与教育路出入口",
+    "source": "ec2d92e8deffc0eb06174d01050b53e649a74cc4",
+    "playable": "48c5305f25092021f31b0a20043429c910c51b0a",
+    "sha256": "961c6ed99db73b884543e1e7d5c4c755ffb85d58dd3ba4dc9fd49654881a8190",
+    "bytes": 15526652
+  },
+  {
+    "version": 56,
+    "description": "万达三层中庭、扶梯和影城",
+    "source": "be8bae9246e5c5466a51efb77dd96221075531ad",
+    "playable": "93890de8ac9e6841fe7d91f31fbd278cc973b455",
+    "sha256": "649c5b6b4d1f81a009dc00c0e49e61b0c19c9ea2fcdc338ea4148221c52f7ad4",
+    "bytes": 15560397
+  },
+  {
+    "version": 57,
+    "description": "二楼夹梨宝及六款车内挂件",
+    "source": "06be0886d3352d671ebca14314cb32c690f3bd89",
+    "playable": "2eb47c02df1fd6b9fc8725f19ee673c480a33794",
+    "sha256": "8f479cbbbbf0e9624e0586a959bca1b89cf6937ec8beef1293243ead2c972e35",
+    "bytes": 15594756
+  }
+]

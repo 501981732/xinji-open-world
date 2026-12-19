@@ -2,7 +2,7 @@
 
 在河北辛集开车回家。从教育路出发，东边是国际皮革城，西边是万达广场。可以开车捎一位老乡、乘公交去老城，或沿乡道去王下村送画。
 
-[下载离线游戏](https://github.com/501981732/xinji-open-world/blob/archive/playable/index.html) · [查看源码历史](https://github.com/501981732/xinji-open-world/commits/main/) · [历史试玩版](https://github.com/501981732/xinji-open-world/commits/archive/playable/)
+[下载离线游戏](https://github.com/501981732/xinji-open-world/blob/archive/playable/index.html) · [版本记录](docs/versions.md) · [地理核对](docs/geography.md) · [历史试玩版](https://github.com/501981732/xinji-open-world/commits/archive/playable/)
 
 ![游戏中俯瞰教育路，左侧万达广场，右侧辛集国际皮革城](docs/images/jiaoyu-road.jpg)
 
@@ -40,6 +40,20 @@ npm start
 ```
 
 `src/` 为游戏代码，`map/` 和 `media/` 是运行所需的输入。`node tools/export-map.mjs` 根据同一套坐标和模型生成 [KML](survey/辛集地理核对.kml) 与 [GeoJSON](survey/辛集地理核对.geojson)。不需要下载原始卫星产品或配置地图密钥。
+
+### 开发与验收
+
+| 命令 | 功能 |
+| --- | --- |
+| `npm run build:dev` | 生成未压缩的 `.cache/preview/index.html`，可在控制台访问 `window.__game` |
+| `npm run build:scene` | 生成独立机位预览器 `.cache/scene/index.html`，用于检查光线与模型 |
+| `npm run check` | 测试、正式构建、桌面 Chrome 实机验收 |
+| `npm run test:browser -- --phone` | 在 390 × 844 触摸视口复测已构建的正式版 |
+| `npm run verify:history -- --current` | 在完整克隆中核对标签、历版可玩文件和当前生成的 HTML |
+
+浏览器检查通过 Playwright Core 调用已安装的 Chrome。可用 `CHROME_BIN` 指定 Chromium 可执行文件。测试使用临时浏览器配置和独立的本机端口，拒绝外部 HTTP 请求。完整离线版的日常运行不需要安装 Node.js。
+
+[完整版本记录](docs/versions.md)列出每版可玩文件及源码的固定链接。第 1–42 版保留可玩文件，第 43 版起含可构建源码。第 57 版以前的 Git 记录为补录。
 
 ## 地理核对
 
