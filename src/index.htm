@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#11191b">
+<title>归途 · 辛集</title>
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23192325'/%3E%3Cpath d='M4 27 21 8H35L18 28h-8L23 12l-3 1L8 27Z' fill='%23ffd05c'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<canvas id="game" aria-label="辛集三维世界。WASD 移动，M 地图，J 路书，I 操作说明"></canvas>
+<div class="shade"></div>
+<div id="hud">
+ <div class="topline">
+  <button class="location" data-act="map" title="打开大地图 (M)">
+   <i id="emblem"></i>
+   <span><small id="district">河北　/　辛集</small><strong id="location">辛集国际皮革城</strong></span>
+  </button>
+  <div class="toptabs">
+   <button class="clock" data-act="time" title="切换时段 (T)"><b id="weathericon"></b><span id="clock">16:55</span></button>
+   <div id="hudTools"></div>
+  </div>
+ </div>
+ <div id="compass" hidden></div>
+ <div id="instruction" hidden><i id="turnIcon"></i><div><b id="turnAt"></b><span id="turnText"></span></div></div>
+ <div id="goal" hidden></div>
+ <div id="words" hidden></div><div id="kerb" hidden></div>
+ <div id="job" hidden><div id="jobLabel"></div><div id="jobValue"></div><div id="jobInfo"></div></div>
+ <div id="miniwrap">
+  <button class="minibtn" data-act="map" title="打开地图 (M)"><canvas id="mini"></canvas><span class="mbadge" id="mbadge"></span></button>
+  <button id="navdist" hidden data-act="map"></button>
+ </div>
+ <div id="gauge">
+  <canvas id="tach"></canvas>
+  <div id="meter"><div id="gear">1</div><div class="speedline"><span id="zero">00</span><span id="velocity">0</span></div>
+   <div id="units">KM/H</div>
+   <div class="boost"><i id="chargeIcon"></i><div><div id="charge"></div></div></div>
+  </div>
+  <div id="altitude" hidden></div>
+ </div>
+ <div id="drift" hidden></div>
+ <div id="count" hidden></div>
+ <button id="tipBus" hidden data-act="nearbyBus"><kbd>回车</kbd><i data-icon="bus"></i><span id="closeStop"></span></button>
+ <button id="tipCraft" hidden data-act="craftUse"><kbd>回车</kbd><i data-icon="leather"></i><span id="craftInvite"></span></button>
+ <button id="tipHoops" hidden data-act="hoops"><kbd>回车</kbd> 投篮挑战</button>
+ <div id="hints"></div>
+ <div id="touch">
+  <div class="touchLeft"><button data-hold="KeyA" aria-label="向左" data-icon="chevronL"></button><button data-hold="KeyD" aria-label="向右" data-icon="chevronR"></button></div>
+  <div class="touchRight">
+   <button data-hold="ShiftLeft" aria-label="加速" data-icon="bolt"></button><button data-hold="Space" id="touchSpace">手刹</button>
+   <button data-hold="KeyQ" id="touchQ" hidden>下降</button>
+   <button data-hold="KeyS" aria-label="刹车和后退" data-icon="brake"></button><button data-hold="KeyW" aria-label="前进" data-icon="gas"></button>
+  </div>
+  <div class="touchModes" id="touchModes"></div>
+ </div>
+</div>
+<div id="panel" hidden>
+ <header id="head"></header>
+ <div id="mapPanel" hidden>
+  <aside id="places">
+   <div class="find"><i data-icon="find"></i><input id="search" type="search" placeholder="地点、坐标或地球链接" autocomplete="off" spellcheck="false" maxlength="8192" title="搜地名、路口、WGS84 坐标，或粘贴带坐标的 Google Earth 长链接" aria-label="搜索地点"></div>
+   <div id="tabs"></div>
+   <div id="results"></div>
+  </aside>
+  <div id="mapSpace">
+   <canvas id="chart"></canvas>
+   <canvas id="rawScene" aria-hidden="true" hidden></canvas>
+   <div id="swipe" role="slider" aria-label="拖动对照卫星影像与游戏地图" aria-orientation="horizontal" aria-valuemin="3" aria-valuemax="97" aria-valuenow="48" tabindex="0" hidden>
+    <div class="thumb"><svg viewBox="0 0 40 32" width="38" height="32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="m14 10-6 6 6 6m12-12 6 6-6 6M20 7v18"/></svg></div>
+   </div>
+   <div id="mapTools"></div>
+   <div id="mapMeta">
+    <div class="mapTop"><b>市域 951 km²　<span>探索 960 km²</span></b><button id="reviewMap" data-act="reviewMap" aria-pressed="false" title="核对图钉坐标和补绘路段"><i data-icon="gps"></i>地理核对</button></div>
+    <div id="mapReview" hidden>
+     <div class="reviewLegend"><div><i></i>补绘路段　<span id="positionRole">地图中心</span></div>
+      <button data-act="vista" title="切换家乡取景机位">取景</button><button data-act="reference" title="查看府北街的参考视角">府北街俯瞰</button></div>
+     <div class="reviewLegend"><a id="reviewEarth" target="_blank" rel="noopener noreferrer" title="用 Google Earth 查看此位置"><b id="positionPair"></b> Earth ↗</a>
+      <button id="compareBtn" data-act="compare" aria-pressed="false" title="拖动白线对照卫星图与复原场景">卫星对照</button></div>
+     <div id="surveyDates" hidden>
+      <div><b>左侧 · 哨兵 2</b><b>右侧 · 游戏地图</b></div>
+      <div><button data-act="setSurvey" data-val="0" title="全域，2025 年 6 月 10 日" aria-pressed="true">2025.06.10</button>
+       <button data-act="setSurvey" data-val="1" title="全域，2026 年 11 月 22 日" aria-pressed="false">2026.11.22</button>
+       <button data-act="setSurvey" data-val="2" title="左侧是 2025 年麦收，右侧是 2026 年秋末" aria-pressed="false">两期</button></div>
+     </div>
+    </div>
+   </div>
+   <div id="mapSource"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>　<span>游戏地图 · 不作出行依据</span></div>
+   <div id="selection" hidden></div>
+  </div>
+ </div>
+ <div id="menuContent"></div>
+</div>
+<div id="photo" hidden></div>
+<div id="flyover" hidden></div>
+<div id="riding" hidden>
+ <div class="transitHUD">
+  <button class="routePlate" data-act="onBus" data-val="map" title="查看沿途站点 (M)">
+   <div class="routeBadge"><b id="busNumber">503</b><small id="busHeading"></small></div>
+   <div class="routeState">
+    <div class="routeCol"><strong id="busState"></strong><span id="busDistance"></span><em id="busCount"></em></div>
+    <span id="busStation"></span>
+    <div id="busProgress"><i id="busFill"></i></div>
+   </div>
+  </button>
+  <div class="busStats">
+   <button data-act="onBus" data-val="time" title="切换时段 (T)"><i data-icon="time"></i><span id="busTime"></span></button>
+   <span class="busVelocity"><b id="busSpeed"></b> km/h</span>
+   <button data-act="onBus" data-val="pause" id="busPause"></button>
+  </div>
+ </div>
+ <div class="busBottom">
+  <span id="rideNotice"></span>
+  <div id="busTools"></div>
+ </div>
+ <div id="routePaper" hidden>
+  <section>
+   <header><div><small>辛集段　/　按试运行站序模拟</small><h2 id="paperLabel"></h2></div><button data-act="onBus" data-val="map" title="返回车厢 (Esc)"><i data-icon="close"></i></button></header>
+   <div id="paperList"></div>
+   <footer><small>站位为估算。跳站不计入行程。</small>
+    <div><button data-act="onBus" data-val="end" class="secondary">结束乘车</button><button data-act="onBus" data-val="map" class="primary">回到车厢</button></div>
+   </footer>
+  </section>
+ </div>
+</div>
+<div id="hoops" hidden>
+ <div class="ballBar">
+  <button class="leaveCourt" data-act="resume" aria-label="离开球场"><i data-icon="chevronL"></i>回到公园</button>
+  <div class="ballTitle"><small>辛中公园　/　五点投篮</small><strong id="hoopWhere"></strong></div>
+ </div>
+ <div class="ballScore"><div><small id="hoopIndex"></small><div id="shotPips"></div></div>
+  <div class="bestBall"><div><b id="hoopScore">0</b> 分</div><small id="hoopRecord"></small></div>
+ </div>
+ <div id="basketReply" role="status"></div>
+ <button id="courtPower" aria-label="按住蓄力，在绿区松开">
+  <div class="ruler"><div id="shotBand"></div><i id="shotMarker"></i></div>
+  <div><kbd>空格</kbd><span id="powerTip">按住蓄力，在绿区松开</span></div>
+ </button>
+ <div id="ballSummary" hidden>
+  <small id="roundTitle"></small><strong id="roundDetail"></strong>
+  <div><button class="secondary" data-act="resume">回到公园</button><button class="primary" data-act="moreShots">再来一轮</button></div>
+ </div>
+</div>
+<div id="notification" role="status"></div>
+<div id="flash"></div>
+<div id="boot">
+ <div id="logo"><svg viewBox="0 0 72 50" aria-hidden="true"><path fill="#ffcc46" d="M0 35 29 5H46L16 35Zm23 0L53 5H72L34 45H16L54 9H52Z"/></svg>
+ <b>归途<span>辛集</span></b><p>HEBEI &nbsp; / &nbsp; XINJI</p></div>
+ <div class="progress"><div><span id="phase">准备出发</span><span><span id="percentage">0</span>%</span></div><div class="track"><div id="bar"></div></div>
+ <p id="problem"></p><button id="restart" hidden>重新加载</button></div>
+</div>
+<script>/*PACKED*/</script>
+</body></html>

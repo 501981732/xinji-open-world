@@ -1,0 +1,1 @@
+{"name":"xinji-returns","private":true,"version":"1.0.0","type":"module","scripts":{"test":"node tools/verify.mjs","build":"node build.mjs","start":"node serve.mjs"},"dependencies":{"three":"0.180.0","fflate":"0.8.2"},"devDependencies":{"esbuild":"0.25.11"}}
