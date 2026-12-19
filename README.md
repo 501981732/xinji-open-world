@@ -1,50 +1,179 @@
 # 归途 · 辛集
 
-[直接打开游戏 · 手机与电脑](https://501981732.github.io/xinji-play/)
+**[打开游戏](https://501981732.github.io/xinji-play/)　·　[看 95 秒实机短片](https://501981732.github.io/xinji-play/film/)　·　[挑一个地方去玩](https://501981732.github.io/xinji-play/#go=help)　·　[下载离线版](https://github.com/501981732/xinji-open-world/blob/archive/playable/index.html)**
 
-在河北辛集开车回家。从教育路出发，东边是国际皮革城，西边是万达广场。可以开车捎一位老乡、乘公交去老城，或沿乡道去王下村送画。
+把河北辛集做成一个能自己走进去的家乡。你从教育路出发，东边是国际皮革城，西边是万达广场。可以过马路夹个娃娃，也可以把车开到辛集站，捎一个刚下火车的人回家。
 
-[下载离线游戏](https://github.com/501981732/xinji-open-world/blob/archive/playable/index.html) · [版本记录](docs/versions.md) · [地理核对](docs/geography.md) · [历史试玩版](https://github.com/501981732/xinji-open-world/commits/archive/playable/)
+游戏约有 **960 平方公里**可探索。单人游玩，无需登录，手机和电脑都能打开。游戏进度留在当前浏览器。
 
-![游戏中俯瞰教育路，左侧万达广场，右侧辛集国际皮革城](docs/images/jiaoyu-road.jpg)
+[![俯瞰教育路，西侧双塔下是万达广场，东侧是国际皮革城。点图打开游戏。](docs/images/jiaoyu-road.jpg)](https://501981732.github.io/xinji-play/)
 
-## 开始游戏
+[第一次玩](#第一次玩) · [商场和电影](#商场和电影) · [小麦和运动](#小麦和运动) · [坐车与飞行](#坐车与飞行) · [路书挑战](#路书挑战) · [拍照和布展](#拍照和布展) · [地标地图](#地标地图) · [操作与存档](#操作与存档) · [项目与源码](#项目与源码)
 
-登录有权访问本仓库的 GitHub 账号。打开上面的离线游戏链接，点击 **Download raw file**，保存为 `index.html`，用启用了图形加速的 Chrome 或 Edge 打开。这个文件包含模型、贴图、字体和地图，游戏无需联网。浏览器预览页无法直接运行大型 HTML。
+## 第一次玩
 
-进度保存在浏览器本地。换电脑、换浏览器或移动游戏文件前，按 **K → 旅程存档 → 导出存档**，得到一个 ZIP。到新设备选择「旅程存档 → 选择存档」，核对地点、里程和相册，再点「备份并载入」。切换前的进度可在「本机备份」里找回。历史版本建议用独立的浏览器个人资料打开。
+**手机**建议横屏。按住右下角黄色踏板前进，左侧方向键转向，拖动画面环顾四周。点左下角小地图找地点，点右上角暂停键打开「设置 → 玩法指南」。
 
-存档可能包含「我家」的游戏坐标和相册。取消包含原图时仍保留缩略图。请自行保管 ZIP，无需上传至 GitHub。正在进行的接送和计时挑战需先结束。本机备份随浏览器数据清理而丢失，建议另存一份 ZIP。
+**电脑**用 `W A S D` 或方向键移动，`E` 上下车，`V` 换视角，`M` 找地点。按 `I` 就能打开「今天去哪儿？」。
 
-| 想做什么 | 操作 |
+打开下面的地点链接会先看到一张地图卡片。点卡片上的玩法按钮开始。想自己开过去就选「导航」，想跳过路程就选「快速抵达」。有些玩法要走到门口才能触发。
+
+| 带谁玩 | 推荐的第一趟 |
 | --- | --- |
-| 驾车和下车 | WASD 或方向键，Shift 加速，空格手刹，E 上下车，V 切换驾驶舱 |
-| 找家乡 | M 搜索村、街、交叉路口、地标和坐标。选导航后按 G 领航，X 调速 |
-| 逛商圈 | M 搜「万达广场」或「国际皮革城」，在地点卡片进入商场 |
-| 骑车、飞行和拍照 | B 骑行，F 起降，飞行时空格升高、Q 降低，P 拍照，O 看相册 |
-| 跑任务 | J 打开路书，4 接送乘客，3 做皮贴画，5 带小狗散步 |
-| 去苗家营看梨花 | M 搜「百年梨园」，选「赏梨花」或「看挂果」。入口及步道为推定场景 |
-| 逛万达二楼 | 6 直达娃娃机。点按瞄准盘，白圈变绿后按空格下爪。2 进车库更换挂件 |
-| 看电影和调整画面 | K 打开菜单，T 切换时段，Y 切换天气，I 打开完整说明，R 回到道路 |
+| 家里人 | [搜村名或学校](https://501981732.github.io/xinji-play/#go=map)，标上「我家」。从辛集站出发沿熟悉的路往回开，看在哪个路口认出家乡。 |
+| 小朋友 | [去万达](https://501981732.github.io/xinji-play/#go=mall)夹只梨宝，挂到车里，再到[润泽湖](https://501981732.github.io/xinji-play/#go=lake)找块空地，带小狗接球。 |
+| 很久没回来的人 | [坐 2 路公交](https://501981732.github.io/xinji-play/#go=bus)到商场街，走进商古巷，逛完河北一集再到电视塔看夜景。 |
+| 想先看风景 | [短片选镜](https://501981732.github.io/xinji-play/film/)里点地名，看到喜欢的地方就点「去这里玩」。 |
 
-![傍晚的万达广场和双塔，灯光为游戏模拟](docs/images/wanda.jpg)
+## 商场和电影
 
-| 二楼中庭 | 驾驶舱与梨宝 |
+### [辛集万达广场](https://501981732.github.io/xinji-play/#go=mall) · 二楼夹娃娃，三楼看《归途》
+
+1. 选「逛万达」来到东门。进门后走到中庭，左手边是上行扶梯。站上去可以松开方向键。
+2. **二楼**出扶梯找娃娃机，按回车或点现场提示。也可以从地图卡片选「夹娃娃」，电脑在自由探索时按 `6` 直达。
+3. 点瞄准盘或用 `W A S D` 移动抓爪。停一下，等钢索不再晃、白圈变绿再按空格或点「下爪」。夹中的梨宝会挂进车里。到[车库](https://501981732.github.io/xinji-play/#go=garage)点「驾驶舱查看」，可更换或取下。六款分别是金秋、初雪、春芽、花信、星夜和晴空。
+4. **三楼**向商场深处走，看到售票区，点「在万达看《归途》」或按回车。下楼走另一侧扶梯，回到一楼也能从南门离场。
+
+| 万达二楼 · 抓爪稳了再下手 | 回车里 · 从后视镜下看看战利品 |
 | --- | --- |
-| ![万达二楼中庭模拟](docs/images/atrium.jpg) | ![第一人称驾驶舱后视镜与金秋挂件](docs/images/cabin.jpg) |
+| [![万达二楼夹梨宝](docs/images/arcade.jpg)](https://501981732.github.io/xinji-play/#go=mall) | [![驾驶舱里的梨宝挂件](docs/images/cabin.jpg)](https://501981732.github.io/xinji-play/#go=garage) |
 
-## 网页发布
+### [辛集国际皮革城](https://501981732.github.io/xinji-play/#go=leather) · 带一幅自己拼的皮贴画出门
 
-[私有仓库的发布任务](https://github.com/501981732/xinji-open-world/actions/workflows/pages.yml)在每次推送到 `main` 后运行。测试通过才构建网站并发布到独立的 [xinji-play](https://github.com/501981732/xinji-play) 仓库。公开站点提供可运行的客户端、开放路网衍生文件、许可和版本信息。完整工程与开发历史保留在此私有仓库。客户端内容可以被浏览器下载。
+选「逛皮革城」，从西侧中门进。开放的是西门中庭一带，左边扶梯上、右边下。一楼逛箱包与皮艺，二楼看皮衣，三楼看皮草，四楼是休闲与小吃区。
 
-- 网址固定为 [501981732.github.io/xinji-play/](https://501981732.github.io/xinji-play/)。已打开的游戏保留当前会话，重新打开或刷新可加载新版本。短时间连续推送只发布最新提交。
-- 本地构建使用 `npm run build:pages`。仅 `.cache/site/` 进入公开仓库。发布任务末尾从实际 HTTPS 地址逐字节核对 HTML 和版本文件。
-- 部署密钥仅授予公开仓库写权限，私钥放在当前仓库的 Actions Secret `XINJI_PAGES_DEPLOY_KEY` 中。无需个人访问令牌。公开仓库开启 Pages 并选择 `main` 的根目录。请勿在公开仓库中放入其他文件。
-- 如需重试，在 Actions 的 Publish Xinji game 中选择主分支重新运行。要回滚游戏，在私有仓库撤销对应的源码变更并推送到 `main`。站点和离线版分开保留存档，迁移前请先导出 ZIP。
+**做皮贴画**可以在地图卡片点「皮贴画」，或按 `3` 打开手作册。
 
-## 从源码运行
+1. 选「到市场选料」去[原辅材料市场](https://501981732.github.io/xinji-play/#go=area-furs)。挑枣红、松柏、靛蓝或焦糖色的一套边角料，点「收好」。选好的皮料可以反复用。
+2. 选「到一楼手作店」，决定做《梨园春早》《金鹿迎风》还是《湖上掠影》。点「开始拼贴」，把七块皮料拖到对应轮廓。卡住就点「亮出位置」。
+3. 点「压印收工」。出门步行能看见贴画缀在背包上。回手作册能换图案、取下或导出贴画。
 
-使用 Node.js 22 或 24 和 npm。在仓库根目录执行以下命令，打开终端输出的本机地址。默认端口为 4173，已占用时会自动另选空闲端口。
+### [另一家影院在北国商城](https://501981732.github.io/xinji-play/#go=beiguo)
+
+在地图上选「进大厅」，走到售票处上五楼。也能点「看电影」或从设置里直接看《归途》。**留意电影的第一个镜头**，从万达进去会看见万达，从北国进去则从北国开场。
+
+游戏里正片 90 秒。空格暂停，左右键换镜，`P` 把这一幕拍进相册，点屏幕上的地点可以回地图找它。下方网页短片多了 5 秒片尾，点图播放，不必先加载游戏。
+
+[![播放《归途 · 辛集的一天》，画面为游戏中的润泽湖](docs/film/poster.jpg)](https://501981732.github.io/xinji-play/film/)
+
+[00:05 石德铁路](https://501981732.github.io/xinji-play/film/#t=5)　·　[00:20 商古巷](https://501981732.github.io/xinji-play/film/#t=20)　·　[00:35 教育路两侧](https://501981732.github.io/xinji-play/film/#t=35)　·　[01:05 润泽湖](https://501981732.github.io/xinji-play/film/#t=65)　·　[01:25 教育路夜色](https://501981732.github.io/xinji-play/film/#t=85)　·　[MP4](https://501981732.github.io/xinji-play/film/xinji-day.mp4)
+
+## 小麦和运动
+
+| 想玩什么 | 去哪儿，怎么玩 |
+| --- | --- |
+| [和小狗小麦散步](https://501981732.github.io/xinji-play/#go=pause) | 在室外自由探索，设置里点「带小麦散步」，也可以步行时点爪印或按 `5`。站稳，朝空地按 `X` 扔球，等它追上球、叼回来。`H` 远处喊回来，靠近摸摸头。上车或进馆时小麦会暂时离开，再按 `5` 送它回家。 |
+| [辛中公园五点投篮](https://501981732.github.io/xinji-play/#go=area-park6) | 点「投篮」，或从公园西门经过水景，去中心广场东南的球场。按住空格或屏幕力度条，进入绿区时松手。五个位置各投一球，距离会变。 |
+| [辛集滑冰馆](https://501981732.github.io/xinji-play/#go=ice) | 点「入馆」，或在橙色门廊下车，从北门走上冰面。`W` 蹬冰，`A / D` 压弯，`Shift` 冲刺，空格刹停。先练转弯，再去路书试「冰上两圈」。 |
+| [老城散步](https://501981732.github.io/xinji-play/#go=shangchang) | 选「逛老街」，按七处旧址的顺序慢慢走。老图书馆、红屋顶、卖梯子和板凳的铺子、商古巷口、凉亭、老百货、旧日杂。回车停留或继续，自己按方向键就接管步行。旧址位置与外观为推测。 |
+
+## 坐车与飞行
+
+### [捎你一程](https://501981732.github.io/xinji-play/#go=rides) · 把车开到乘客身边
+
+按 `4` 或在设置里点「捎你一程」。第一次推荐选《一块样皮》，从皮革城西门把小满送到国际皮革城北。车头顺着停车区方向，整车驶入黄色框，松油门停稳。等乘客上车，再沿导航去终点停车。
+
+乘客有人赶时间，有人希望坐得稳。**送完第一位乘客就能在车库换 S 960 四门轿车**。一共十段故事，完成后可以回看乘客的留言。
+
+<details>
+<summary>十段接送，按出发地找故事</summary>
+
+| 故事 | 乘客 | 从哪里到哪里 |
+| --- | --- | --- |
+| 一块样皮 | 小满 | 皮革城西门 → 国际皮革城北 |
+| 一盒蛋糕 | 梁姐 | 万达东门 → 府北街东口 |
+| 球场见 | 阿远 | 辛集中学 → 辛中公园西门 |
+| 老地方 | 周叔 | 辛集站北 → 电视塔旁 |
+| 留一盏灯 | 小青 | 澳森南广场 → 清河湾公园 |
+| 一集找布 | 许姨 | 浣溪园北门 → 河北一集 |
+| 冰上第一步 | 大川 | 滑冰馆东侧 → 润泽湖公园 |
+| 给爸的皮衣 | 阿宁 | 辛集站北 → 皮革城西门 |
+| 还差一站 | 老冯 | 金鹿腾飞南 → 小白店站附近 |
+| 赶上这场电影 | 晓禾 | 辛集南站北 → 万达东门 |
+
+</details>
+
+### [公交](https://501981732.github.io/xinji-play/#go=bus) · 靠窗坐一站
+
+打开地图的「公交」，选线路、上车站和方向。**2 路**从高铁站往范家庄，途经火车站、商场街、信誉楼和河北一集。**503 路**从高铁站往小章村，经过辛中公园、国际皮革城、新垒头和位伯。部分站只停一个方向。
+
+车上点「选站」或按 `M` 预约下车。想换车，可以在两条线都停的辛集中学或学府花园，等车停稳再选换乘。`V` 换座，`X` 调倍速，空格暂停，`E` 下车或预约下一站。线路与停靠仅供游戏体验。
+
+### [换个角度看辛集](https://501981732.github.io/xinji-play/#go=map) · 驾驶、骑行、动力伞
+
+- **自己开车**。`V` 切到驾驶舱，看仪表和后视镜。`H` 鸣笛，`L` 开关车灯，`N` 换电台。按 `E` 开门下车。走远后可以搜「我的车」找停车位，也能再按上车键把车叫来。
+- **自动领航**。地图选目的地，点「自动领航」，或导航后按 `G`。`X` 换速度，再按 `G` 或手动转向、踩踏板就能接管。目的地离公路较远时，最后一段按步行提示走。
+- **骑行**。室外按 `B` 切换自行车和步行，按住 `Shift` 助力，空格跳起。可以从河北辛集中学一路骑上辛中桥，看石德铁路从桥下穿过。
+- **飞行**。点动力伞或按 `F` 起飞，空格升高，`Q` 或 `Ctrl` 下降，再按 `F` 降落。想从某个村庄上空开始，点地点卡片的伞形按钮。想在空中比赛，去路书选「俯瞰冀中」。
+
+## 路书挑战
+
+点[路书](https://501981732.github.io/xinji-play/#go=tasks)或按 `J`。赛前会显示路线、目标和奖励。完成后到车库换上新车漆。想随时停下来逛街，回路书结束挑战即可。计时途中不能快速抵达或自动领航。
+
+| 挑战 | 怎么完成 | 车漆 |
+| --- | --- | --- |
+| 古城街冲刺 | 从皮革城西门沿教育路北上，过古城大街，38 秒内到澳森大街南口。 | 梨花白 |
+| 赶上末班车 | 从电视塔南侧沿兴华路往南，112 秒内送旅客到辛集站。碰撞会扣时间。 | 湖水蓝 |
+| 一卷辛集 | 在皮革城、市府广场、润泽湖、电视塔和辛集南站附近各拍一张。可用快速抵达和领航。 | 月光银 |
+| 一封皮都来信 | 从教育路转上市府大街，99 秒内把皮样送到润泽湖北门。 | 石榴红 |
+| 穿城而过 | 沿教育路南下，228 秒内到辛中桥南。留意路口的横向车流。 | 松柏绿 |
+| 给王下村送画 | 从皮革城送一幅农民画到天宫营乡王下村，限时 26 分钟。进村前减速。 | 鎏金黄 |
+| 俯瞰冀中 | 从皮革城上空起飞，133 秒内依次穿过 7 个光圈。对准下一环前要提前转向。 | 曜石黑 |
+| 冰上两圈 | 68 秒内逆时针滑两圈，按顺序过 24 个标记。弯前松开蹬冰键。 | 冰川青 |
+
+## 拍照和布展
+
+按 `P` 取景，调视野、滤镜和地名，空格拍照。按 `O` 打开[相册与足迹](https://501981732.github.io/xinji-play/#go=album)下载照片或重访拍摄点。相册保留最近 36 张，喜欢的及时下载。
+
+**带上照片去[赵望云艺术馆](https://501981732.github.io/xinji-play/#go=art)**。点「看展」，沿中央通道进馆。墙上展示你最近拍的 8 张照片。可以先拍一张教育路夜景，再回来看它挂在哪面墙。
+
+- [府北街](https://501981732.github.io/xinji-play/#go=sakura)选「赏樱」，从和谐路往教育路走。[苗家营百年梨园](https://501981732.github.io/xinji-play/#go=orchard)可以在「赏梨花」和「看挂果」之间选择。游园入口和步道为推定场景。
+- 设置里有花期、麦收、金秋、寒冬。`T` 换时段，`Y` 换天气，也可以拖动北京时间，等夕阳照进同一条街。
+- 地点卡点「取景」，左右换机位。点「俯瞰 → 影像对照」，拖动分界线看卫星影像和游戏有哪里不同。
+
+[![苗家营百年梨园，游戏模拟的春季花期](docs/images/orchard.jpg)](https://501981732.github.io/xinji-play/#go=orchard)
+
+## 地标地图
+
+| 想找什么 | 值得停下来的地方 |
+| --- | --- |
+| 教育路 | [万达](https://501981732.github.io/xinji-play/#go=mall)与[国际皮革城](https://501981732.github.io/xinji-play/#go=leather)隔路相望。万达以南是[智选假日酒店](https://501981732.github.io/xinji-play/#go=express)，对面是[皮都国际酒店](https://501981732.github.io/xinji-play/#go=hotel)。 |
+| 老城和市场 | [商场街](https://501981732.github.io/xinji-play/#go=shangchang)、[信誉楼商厦](https://501981732.github.io/xinji-play/#go=xinyulou)、[河北一集](https://501981732.github.io/xinji-play/#go=yiji)。从一集钟楼过街，到[金鹿公园](https://501981732.github.io/xinji-play/#go=jinlu)找喷泉。 |
+| 车站和桥 | [辛集站](https://501981732.github.io/xinji-play/#go=station)看石德铁路，[辛集南站](https://501981732.github.io/xinji-play/#go=south)看石济客专。还有[客运站](https://501981732.github.io/xinji-play/#go=area-coach)和[辛中桥](https://501981732.github.io/xinji-play/#go=bridge)。 |
+| 城市坐标 | [市府广场](https://501981732.github.io/xinji-play/#go=square)、[辛集电视塔](https://501981732.github.io/xinji-play/#go=tower)、[和平公园](https://501981732.github.io/xinji-play/#go=peace)、城北的[金鹿腾飞](https://501981732.github.io/xinji-play/#go=stag)。 |
+| 学校与球场 | 市府大街的[辛集市第一中学](https://501981732.github.io/xinji-play/#go=yizhong)和教育南路的[河北辛集中学](https://501981732.github.io/xinji-play/#go=school)是两所学校。城北还有[澳森全民健身中心](https://501981732.github.io/xinji-play/#go=aosen)和[足球场](https://501981732.github.io/xinji-play/#go=football)。 |
+| 公园和水面 | [润泽湖](https://501981732.github.io/xinji-play/#go=lake)找白石桥，[锦绣湿地](https://501981732.github.io/xinji-play/#go=wetland)走栈道，[浣溪园](https://501981732.github.io/xinji-play/#go=garden)看水榭，[清河湾](https://501981732.github.io/xinji-play/#go=north)看树影。 |
+| 出城走走 | [王下村](https://501981732.github.io/xinji-play/#go=painting)看墙画，[清利寺](https://501981732.github.io/xinji-play/#go=area-qingli)点「游园」，[东巴营村小游园](https://501981732.github.io/xinji-play/#go=area-baying)点「走小桥」。部分院落、入口和岸线为推定。 |
+
+地图可搜乡镇、村街、道路、路口、地标和经纬度。星标收藏，房子图标标记「我家」。相册里能看已到过的地标和乡镇。
+
+## 操作与存档
+
+| 动作 | 电脑 | 手机 |
+| --- | --- | --- |
+| 移动与观察 | WASD / 方向键，拖动环顾，滚轮缩放，V 换视角，C 后看 | 左侧转向，右侧前进或刹车，拖动画面看四周 |
+| 加速与制动 | Shift 加速，空格手刹或跳跃 | 闪电键和当前模式的动作键 |
+| 换交通方式 | E 上下车，B 骑车，F 起降 | 小地图附近的步行、车、单车和动力伞图标 |
+| 找玩法 | I 指南，M 地图，J 路书，K 设置，Esc 返回 | 点小地图、路书或暂停键，设置里有「玩法指南」 |
+| 常用入口 | 2 车库，3 皮贴画，4 接送，5 小麦，6 夹娃娃 | 菜单上方选车库，设置进接送或带小麦散步，地图卡上选其他玩法 |
+| 拍摄 | P 相机，空格快门，O 相册，U 隐藏或显示界面 | 右上角相机，拍完进相册 |
+| 卡住时 | R 道路救援 | 设置 → 道路救援，或回到皮革城 |
+
+**换手机、换浏览器、从网页版换离线版**，先在旧设备打开「设置 → 旅程存档 → 导出存档」。把 ZIP 交给新设备，在「旅程存档 → 选择存档」核对地点、里程和照片，点「备份并载入」。可从「本机备份」恢复。正在接送或计时时先结束行程。
+
+存档含游戏中标记的「我家」和照片。即使不导出原图也有缩略图。请自己保管 ZIP，不要上传到公开仓库。清除浏览器数据会丢失本机进度。
+
+画面卡顿可在设置里选「流畅」。若内置浏览器无法启动，请复制链接到支持 WebGL 2 的 Chrome、Edge 或 Safari。桌面离线版在[归档页](https://github.com/501981732/xinji-open-world/blob/archive/playable/index.html)点 **Download raw file**，保存为 `index.html` 后打开。
+
+## 项目与源码
+
+灵感来自 Bartosz Kotrys [把波兰家乡做成 144 平方公里开放世界的经历](https://quesma.com/blog/i-talked-my-hometown-into-a-3d-game-with-an-old-echo-dot/)。这个项目用 Three.js 在浏览器里渲染辛集。道路、水面、地形、建筑轮廓各有数据来源，玩家附近才展开高细节场景。人物、商场内景、故事和小游戏为原创。
+
+[辛集市政府公布的 2025 年市域面积](https://www.xinji.gov.cn/html/zjxj_xjjs/135580.html)为 **951 km²**。游戏按近似边界保留约 **960 km²** 的探索范围，整理了 8 镇、7 乡、344 个村街的名称。部分村街共用位置或仅可查名称。建筑记录约 19.6 万条，包含拆分和估算。游戏不能用于现实导航、界址确认或判断商户营业情况。
+
+想核对自己熟悉的街区，可把 WGS84 坐标或 Google Earth 长链接贴进地图。试试 `37.94542483,115.22068637`。打开「地理核对」，珊瑚色虚线是补绘路段。卫星对照可切换 2025 年 6 月 10 日和 2026 年 11 月 22 日。发现偏差欢迎[提交地点、朝向和公开参考资料](https://github.com/501981732/xinji-open-world/issues)，请勿附个人住址、存档或他人隐私。
+
+**本地开发**需要 Node.js 22 或 24。克隆仓库后在根目录运行以下命令，打开终端输出的地址。
 
 ```sh
 npm ci
@@ -53,49 +182,10 @@ npm run build
 npm start
 ```
 
-`src/` 为游戏代码，`map/` 和 `media/` 是运行所需的输入。`node tools/export-map.mjs` 根据同一套坐标和模型生成 [KML](survey/辛集地理核对.kml) 与 [GeoJSON](survey/辛集地理核对.geojson)。不需要下载原始卫星产品或配置地图密钥。
+- [构建、浏览器验收、电影导出与持续发布](docs/development.md) · [GitHub Actions](https://github.com/501981732/xinji-open-world/actions/workflows/pages.yml)。每次推送到 `main`，检查通过后自动更新[游戏站点](https://501981732.github.io/xinji-play/)。
+- [历次可玩版本](docs/versions.md) · [可玩文件分支](https://github.com/501981732/xinji-open-world/commits/archive/playable/)。早期版本为补录，索引标明可用的源码与可玩文件。
+- [地理资料与还原范围](docs/geography.md) · [Google Earth 用 KML](survey/辛集地理核对.kml) · [GeoJSON](survey/辛集地理核对.geojson)。
 
-### 开发与验收
+**原创程序代码按 [MIT](LICENSE) 开源。完整游戏含非商业使用的建筑数据。** 复用时请分开核对[数据、字体和其他素材的许可与署名](NOTICE.md)。
 
-| 命令 | 功能 |
-| --- | --- |
-| `npm run build:dev` | 生成未压缩的 `.cache/preview/index.html`，可在控制台访问 `window.__game` |
-| `npm run build:scene` | 生成独立机位预览器 `.cache/scene/index.html`，用于检查光线与模型 |
-| `npm run check` | 测试、正式构建、桌面 Chrome 实机验收 |
-| `npm run export:film -- --1080p` | 从正式版输出 95 秒影片《归途 · 辛集的一天》，含原声和片尾署名 |
-| `npm run test:browser -- --phone` | 在 390 × 844 触摸视口复测已构建的正式版 |
-| `npm run test:transfer` | 在两个独立的浏览器环境中核对跨设备迁移、照片和恢复。加 `-- --file` 检查独立 HTML，或 `-- --viewer` 模拟受限窗口和本机数据库 |
-| `npm run verify:history -- --current` | 在完整克隆中核对标签、历版可玩文件和当前生成的 HTML |
-
-浏览器检查通过 Playwright Core 调用已安装的 Chrome。可用 `CHROME_BIN` 指定 Chromium 可执行文件。测试使用临时浏览器配置和独立的本机端口，拒绝外部 HTTP 请求。完整离线版的日常运行不需要安装 Node.js。
-
-导出影片需要 Chrome 和包含 libx264 的 FFmpeg。先运行 `npm run build`，再运行 `npm run export:film` 输出 720p 版本，或加 `-- --1080p` 生成 `dist/辛集的一天-1080p.mp4`。可通过 `FFMPEG_PATH` 指定可执行文件。加 `-- --check` 可以在 `.cache/film/` 快速检查全部机位和音轨。影片从临时浏览器的新旅程拍摄，个人存档不会进入影片。
-
-[完整版本记录](docs/versions.md)列出每版可玩文件及源码的固定链接。第 1–42 版保留可玩文件，第 43 版起含可构建源码。第 57 版以前的 Git 记录为补录。
-
-### 记录新的可玩版本
-
-先在 `main` 提交已通过验收的游戏源码，并确认工作区干净。普通文档和开发工具的修改直接提交即可。为避免覆盖历史，脚本只接受下一个版号和有变化的游戏文件。以下用第 58 版举例。
-
-```sh
-npm run record:version -- 58 "本次更新摘要"
-npm run verify:history -- --current
-git diff -- docs/versions.md docs/releases.json
-git add docs/versions.md docs/releases.json
-git commit -m "记录第 58 版的可玩文件和校验值"
-git push --atomic origin main archive/playable refs/tags/v58
-```
-
-第一步会重新构建游戏、在本地创建源码标签、将 HTML 追加到独立的 `archive/playable` 分支，并更新两个索引文件。最后一步才会推送到私有仓库。遇到分支版本冲突时先核对历史，避免强制推送。
-
-## 地理核对
-
-地图的「地理核对」可对照两期 Sentinel-2 影像。搜索支持 WGS84 经纬度和带 `@纬度,经度` 的 Google Earth 长链接。可试 `37.94542483,115.22068637`，再选「俯瞰」「影像对照」。外部地图只用于核对位置，游戏没有内嵌 Google Earth 的影像或三维模型。
-
-[辛集市政府](https://www.xinji.gov.cn/html/zjxj_xjjs/135580.html)公布的 2025 年市域面积为 951 km²，游戏沿近似边界保留 960 km² 的探索范围。地标、道路和普通建筑的还原精度不同。室内、人物、剧情、灯光和部分地形为游戏模拟。仅供娱乐，不能用作现实导航或界址依据。
-
-## 项目与授权
-
-这是原创的单人 WebGL 游戏，家乡建模思路受 [Quesma 的库多瓦项目](https://quesma.com/blog/i-talked-my-hometown-into-a-3d-game-with-an-old-echo-dot/)启发。项目包含非商业许可的数据。请保持私人、非商业使用，发布或商用前逐项核对原始许可。
-
-© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL） · [GlobalBuildingAtlas](https://github.com/zhu-xlab/GlobalBuildingAtlas)（CC BY-NC 4.0） · [CMAB](https://doi.org/10.17632/b4t2wxhn2y.1)（CC BY 4.0） · © ESA WorldCover project 2021。Contains modified Copernicus Sentinel data 2025 and 2026. Contains modified Copernicus DEM data 2021. 其他来源和授权见游戏资料页及 [licenses](licenses/)。
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL） · [GlobalBuildingAtlas](https://github.com/zhu-xlab/GlobalBuildingAtlas)（含 CC BY-NC 4.0） · [CMAB](https://doi.org/10.17632/b4t2wxhn2y.1)（CC BY 4.0） · © ESA WorldCover project 2021。Contains modified Copernicus DEM data 2021 and Sentinel data 2024, 2025 and 2026.
