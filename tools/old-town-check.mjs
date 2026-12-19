@@ -61,7 +61,9 @@ for(const [rate,fast] of [[15,true],[60,false],[93,true]]){
  tour.begin()
  const dt=1/rate
  let frames=0,D=0
- while(tour.active&&frames<rate*260){
+ // About 380 m at 1.66 m/s plus seven 7.75 s readings and short bends.
+ const limit=fast?160:322
+ while(tour.active&&frames<rate*limit){
   const p=game.p,from={...p},input=tour.update(dt,{...blank,fast})
   const steps=Math.ceil(dt/.021)
   for(let i=0;i<steps;i++)Motion.prototype.walk.call(avatar,dt/steps,input)

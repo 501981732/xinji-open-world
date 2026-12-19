@@ -241,6 +241,9 @@ export class Sound{
   const {env,motion}=game,p=motion.p,t=this.ctx.currentTime,speed=abs(p.speed),car=p.mode==='car'
   this.value(this.master.gain,this.muted?0:this.volume,.03)
   this.value(this.bus.gain,1,.057)
+  const gait=motion.walker.gait
+  const footfall=gait.strikes!==(this.heard??0)
+  this.heard=gait.strikes
   if(this.muted)return
   const rpm=car?clamp(p.rpm):p.mode==='fly'?.32+speed*.003:0
   const throttle=game.navigation.auto?.42:input.gas>0?input.gas:0
@@ -268,8 +271,12 @@ export class Sound{
    this.burst(2160+speed*84,.361,(.073+.018*speed)*(.48+p.skatePush*.46))
    if(input.stop)this.burst(3300,.29,.44)
   }
-  if(!p.skating&&p.mode==='walk'&&speed>.51&&this.step<=0&&p.zJump===0){
-   this.step=speed<3.2?.419:.273;this.burst(334,.181,.26);this.note(112,.081,.051,'triangle',37)
+  if(!p.skating&&p.mode==='walk'&&footfall&&p.zJump===0){
+   const weight=gait.impact,seed=gait.lastSide
+   const ground=env.inHall?723:p.offroad?278:439
+   this.burst(ground+seed*29,.107,.065+.147*weight)
+   this.burst(p.offroad?1736:1124,.075,.019+.069*weight,.029)
+   this.note(118+seed*6,.083,.027+.032*weight,'triangle',46)
   }
   if(!env.inHall&&t>=this.bird&&speed<11&&env.weather!==2){
    this.bird=t+3.5+9*Math.random()

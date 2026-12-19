@@ -68,6 +68,7 @@ export class Motion{
   if(!this.g.within(loc.x,loc.z))loc={...HOME}
   if(mode!=='fly'&&water(this.g,loc.x,loc.z))loc=this.g.spawn(p,p.h)
   Object.assign(this.p,initial(loc),{mode,alt})
+  this.walker.gait?.reset()
   const base=this.g.height(loc.x,loc.z)
   this.p.y=mode==='fly'?base+alt:this.g.support(loc.x,loc.z,Number.isFinite(loc.surface)?base+loc.surface:null)
   if(inMall(this.p)){
@@ -154,6 +155,7 @@ export class Motion{
    }
    this.resetParking()
   }
+  this.walker.gait?.reset()
   p.mode=mode;p.skating=false;p.skatePush=0;p.speed=0;p.v=0;p.zJump=0;p.pitch=0;p.bank=0;p.steer=0;p.squat=0;p.skid=0;p.roll=0;p.side=0;p.boosting=false;p.braking=false
   const arriving=mode==='walk'&&this.camera.open
   if(arriving)p.h=this.camera.yaw
@@ -286,7 +288,7 @@ export class Motion{
   }else{
    if(this.parked&&dist2(p,this.parked)<700**2)this.car.update(this.parked,dt,false)
    else{this.car.root.visible=false;this.car.cockpit.g.visible=false}
-   this.walker.update(p,dt,game.env.time,inside)
+   this.walker.update(p,dt,game.env.time,inside,this.g,from)
   }
  }
  drive(dt,input){
@@ -337,12 +339,28 @@ export class Motion{
   const p=this.p
   if(this.game.buddy?.locked){p.speed=0;return}
   const move=clamp(hypot(input.gas,input.lr)),yaw=this.camera.yaw
-  const dir=yaw+atan2(input.lr,input.gas)
-  p.speed=damp(p.speed,move*(input.fast?6.17:2.67),14,dt)
-  if(move>.04){
-   if(this.camera.mode!==2)p.h=turn(p.h,dir,17,dt)
-   else p.h=this.camera.yaw
-   p.x+=sin(dir)*p.speed*dt;p.z-=cos(dir)*p.speed*dt
+  const first=this.camera.mode===2,dir=yaw+atan2(input.lr,input.gas)
+  const held=move>.04,old=p.speed
+  const angle=held&&!first?wrap(dir-p.h):0
+  // Face into a turn before driving off the outside foot. Hard reversals
+  // use a short pivot rather than translating backwards at full speed.
+  const rate=mix(10.6,7.6,clamp(old/6.17))
+  if(first)p.h=yaw
+  else if(held)p.h+=clamp(angle*(1-Math.exp(-17*dt)),-rate*dt,rate*dt)
+  const start=1-ease(.275,1.39,abs(angle))
+  const target=held?move*(input.fast?6.17:1.66)*start:0
+  const a=target>old?(input.fast?12.6:7.88):min(36,8.65+old*4.67)+23*ease(.87,1.87,abs(angle))
+  // Linear braking reaches a real zero. Integrate the whole deceleration
+  // instead of pinning the pelvis as soon as the player lifts a finger.
+  const change=stepToward(old-target,dt*a)
+  p.speed=target+change
+  const moving=p.speed||old
+  if(moving){
+   const guide=first?dir:p.h+wrap(dir-p.h)*(1-ease(.15,1.58,abs(angle)))
+   const h=held&&(first||abs(angle)<1.54||!old)?guide:(p.paceDir??p.h)
+   p.paceDir=h
+   const ds=p.speed*dt+(old-p.speed)*min(dt,abs(old-target)/a)*.5
+   p.x+=sin(h)*ds;p.z-=cos(h)*ds
   }
   this.jump(input,dt,5.42)
  }

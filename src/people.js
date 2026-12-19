@@ -4,6 +4,7 @@ import {Batch,Kit,white,tint,lineShape} from './mesh.js'
 
 import {bicycle} from './cycle.js'
 import {Human} from './human.js'
+import {Footwork} from './gait.js'
 export {Human}
 const dark=0x181a20
 function wing(m){
@@ -35,6 +36,7 @@ export class Traveller{
   const m=env.mats
   this.root=new T.Group()
   this.person=new Human(m.fiber,1996,true)
+  this.gait=new Footwork(this.person)
   this.blades=[]
   for(const s of ['L','R']){
    const blade=new Kit(m),b=blade.get('metal')
@@ -50,13 +52,18 @@ export class Traveller{
   this.shadow=k.make(null,false,false);this.root.add(this.shadow)
   env.scene.add(this.root)
  }
- update(p,dt,t,inside=false){
+ update(p,dt,t,inside=false,terrain,from){
+  const walking=p.mode==='walk'&&!p.skating
   this.root.visible=!inside
-  this.root.position.set(p.x,p.y+(p.mode==='bike'?.009:.016),p.z);this.root.rotation.set(p.pitch||0,-p.h,p.roll||0,'YXZ')
+  this.root.position.set(p.x,p.y+(p.mode==='bike'?.009:.016),p.z);this.root.rotation.set(walking?0:p.pitch||0,-p.h,walking?0:p.roll||0,'YXZ')
   this.bike.visible=p.mode==='bike';this.wing.visible=p.mode==='fly';this.shadow.visible=p.mode!=='fly'&&!p.zJump
   for(const mesh of this.blades)mesh.visible=!!p.skating
   this.shadow.position.y=p.skating?-.052:0
-  this.person.animate(dt,p.speed,p.skating?'skate':p.zJump&&p.mode==='walk'?'jump':p.mode,t)
+  if(walking)this.gait.update(dt,p,t,terrain,from)
+  else{
+   if(this.gait.ready)this.gait.reset()
+   this.person.animate(dt,p.speed,p.skating?'skate':p.mode,t)
+  }
   if(p.skating)this.person.seatBlades(p.y-.056)
   else this.person.mesh.position.y=0
   if(this.bike.visible)this.bike.spin(dt,p.speed,this.person.phase,p.steer)

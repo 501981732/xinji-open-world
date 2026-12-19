@@ -71,7 +71,8 @@ export function stepRetail(g,p,from,dt){
  if(flight?.ride&&flightLevel>=0&&flightLevel<3){
   // Step off the moving belt onto the horizontal comb plate before the
   // player's own walking input takes over again.
-  d+=dt*.937*flight.ride
+  from.beltX=dt*.937*flight.ride
+  d+=from.beltX
  }
  const candidate=(u,d)=>{
   const y=floorHeight(u,d,ref)

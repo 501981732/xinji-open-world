@@ -447,7 +447,7 @@ export class Human{
    const leg=this['thigh'+side],upper=this['arm'+side]
    leg.rotation.set(bend+.043*s,-s*.055,.134*s,'YXZ')
    this['shin'+side].rotation.x=-2*bend
-   this['foot'+side].rotation.x=bend-.05*s-.296*jump
+   this['foot'+side].rotation.set(bend-.05*s-.296*jump,0,0)
    const down=right?.565+.34*dribble:.019
    const gather=.785
    const follow=right?2.38:2.169
@@ -456,12 +456,20 @@ export class Human{
    const bent=mix(mix(right?.472+.239*dribble:.16,1.29,load),right?.075:.132,extending)
    const spread=mix(right?.293:-.196,right?-.276:.087,clamp(load+lift))
    upper.rotation.set(ang,0,spread,'XZY')
-   this['fore'+side].rotation.x=bent
+   this['fore'+side].rotation.set(bent,0,0)
    this['hand'+side].rotation.x=right?-.217+.716*curl-1.09*flick:-.21
    this['hand'+side].rotation.z=right?.11:-.229
   }
  }
  animate(dt,speed=0,mode='walk',time=0,extra=0){
+  if(this.hero){
+   this.head.rotation.z=0
+   for(const name of ['L','R']){
+    this['fore'+name].rotation.set(0,0,0)
+    this['hand'+name].rotation.set(0,0,0)
+    this['foot'+name].rotation.set(0,0,0)
+   }
+  }
   const p=this.p,skate=mode==='skate',bike=mode==='bike',flight=mode==='fly',jump=mode==='jump'
   const v=abs(speed)/p.height,go=clamp(v*1.61)
   const run=this.run=damp(this.run,smooth((v-1.6)/2.13),13,dt)

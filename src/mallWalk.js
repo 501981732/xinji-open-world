@@ -126,7 +126,12 @@ export function stepMall(p,from,dt){
  let u=current.u,d=-current.v
  if(belt){
   const n=round((ref-plaza.base)/plaza.rise-clamp((d0-belt.a)/(belt.b-belt.a)))
-  if(n>=0&&n<2)d+=dt*beltRate*belt.ride
+  if(n>=0&&n<2){
+   const travel=dt*beltRate*belt.ride
+   d+=travel
+   from.beltX=travel*Math.sin(MALL.a)
+   from.beltZ=-travel*Math.cos(MALL.a)
+  }
  }
  function follow(x,z){
   const y=mallSurface(x,z,ref)
