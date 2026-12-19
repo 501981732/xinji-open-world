@@ -24,6 +24,7 @@ git diff --stat v55 v56
 
 | 版本 | 此次变更 | 单文件 | 源码 | SHA-256 前 12 位 |
 | ---: | --- | --- | --- | --- |
+| [v58](https://github.com/501981732/xinji-open-world/tree/v58) | 苗家营百年梨园、四季游园与步道核对 | [试玩](https://github.com/501981732/xinji-open-world/blob/4f7a06e11cd2232768439dba91282309913cbdbb/index.html) | [`b84aa83`](https://github.com/501981732/xinji-open-world/tree/b84aa83d14ec8f053087001f3b08662ba43e2edd) | `e81a72ea0414` |
 | [v57](https://github.com/501981732/xinji-open-world/tree/v57) | 二楼夹梨宝及六款车内挂件 | [试玩](https://github.com/501981732/xinji-open-world/blob/2eb47c02df1fd6b9fc8725f19ee673c480a33794/index.html) | [`06be088`](https://github.com/501981732/xinji-open-world/tree/06be0886d3352d671ebca14314cb32c690f3bd89) | `8f479cbbbbf0` |
 | [v56](https://github.com/501981732/xinji-open-world/tree/v56) | 万达三层中庭、扶梯和影城 | [试玩](https://github.com/501981732/xinji-open-world/blob/93890de8ac9e6841fe7d91f31fbd278cc973b455/index.html) | [`be8bae9`](https://github.com/501981732/xinji-open-world/tree/be8bae9246e5c5466a51efb77dd96221075531ad) | `649c5b6b4d1f` |
 | [v55](https://github.com/501981732/xinji-open-world/tree/v55) | 校准万达双塔、裙楼与教育路出入口 | [试玩](https://github.com/501981732/xinji-open-world/blob/48c5305f25092021f31b0a20043429c910c51b0a/index.html) | [`ec2d92e`](https://github.com/501981732/xinji-open-world/tree/ec2d92e8deffc0eb06174d01050b53e649a74cc4) | `961c6ed99db7` |
